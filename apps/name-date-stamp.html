@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; font-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; font-src 'none'; img-src blob: data:; base-uri 'none'; form-action 'none'">
 <title>姓名章產生器｜離線 HTML 工具箱</title>
 <style>
 :root{color-scheme:light;--ink:#25211e;--muted:#645b54;--line:#ded6cc;--accent:#9a302d;--paper:#fbf8f4}
@@ -26,6 +26,10 @@ button:disabled{opacity:.47;cursor:not-allowed} :focus-visible{outline:3px solid
 #stamp{display:block;width:min(100%,272px);height:auto;overflow:visible}
 #stamp-name,#stamp-date{pointer-events:none}
 #font-file{min-height:0;font-size:.86rem}
+.notice{margin:0 0 1rem;padding:.75rem;border:1px solid #c99078;border-radius:8px;background:#fff0e7;color:#61271c}
+#save-result{margin-top:.9rem;border-top:1px solid var(--line);padding-top:.8rem}
+#save-result a{color:var(--accent);font-weight:700}
+#save-image{display:block;width:min(180px,100%);height:auto;margin-top:.55rem;border:1px solid var(--line);background:white}
 .version{font-size:.76em;color:var(--muted);letter-spacing:0}
 #date-preview{font-size:.88rem;margin:.55rem 0 1rem;overflow-wrap:anywhere}
 #status{font-size:.86rem;min-height:1.4em;margin-bottom:0}.primary{background:var(--accent);color:white;border-color:var(--accent)}
@@ -36,7 +40,8 @@ small{display:block;color:var(--muted);font-size:.8rem;margin-top:.4rem;font-wei
 </head>
 <body>
 <main>
-<header><p class="kicker">離線 HTML 工具箱 <span class="version">v1.2.0</span></p><h1>姓名章產生器</h1><p>輸入姓名即可製作姓名章；需要日期時，再切換成姓名日期章。</p></header>
+<header><p class="kicker">離線 HTML 工具箱 <span class="version">v1.2.1</span></p><h1>姓名章產生器</h1><p>輸入姓名即可製作姓名章；需要日期時，再切換成姓名日期章。</p></header>
+<p class="notice" id="startup" role="status">若這行一直顯示，代表這裡沒有執行網頁程式。請先下載／解壓縮 HTML，再用瀏覽器開啟原檔；不要只在 ChatGPT、GitHub 或檔案管理器裡預覽。</p>
 <div class="work">
 <section class="panel" aria-labelledby="settings-title">
 <h2 id="settings-title">印章設定</h2>
@@ -54,7 +59,20 @@ small{display:block;color:var(--muted);font-size:.8rem;margin-top:.4rem;font-wei
 </select></label>
 </div>
 <label>外框<select id="shape"><option value="round">圓章</option><option value="square" selected>方章</option><option value="oval">橢圓章</option><option value="wide">長方章</option></select></label>
-<label>字體<select id="font"></select></label>
+<label>字體<select id="font">
+<option value="serif">明體｜新細明體</option>
+<option value="sans">黑體｜微軟正黑體</option>
+<option value="kai">楷體｜標楷體</option>
+<option value="round">圓體｜圓體／圓黑</option>
+<option value="song">宋體｜宋體／思源宋體</option>
+<option value="ming">明體｜思源宋體粗字</option>
+<option value="noto">黑體｜思源黑體粗字</option>
+<option value="ping">黑體｜蘋方體</option>
+<option value="fang">仿宋｜仿宋／宋體</option>
+<option value="hand">手寫｜手札體／楷體</option>
+<option value="mono">等寬｜思源等寬黑體</option>
+<option value="book">西文字體｜Georgia</option>
+</select></label>
 <label class="span">加用本機字型檔（選用）
 <input id="font-file" type="file" accept=".ttf,.otf,.woff,.woff2">
 <small>字體選單以本機字型為主；沒安裝時會用替代字體。可匯入自己的 TTF、OTF、WOFF 或 WOFF2，不會上傳。</small>
@@ -78,6 +96,11 @@ small{display:block;color:var(--muted);font-size:.8rem;margin-top:.4rem;font-wei
 <div class="export"><button id="png" class="primary" type="button" disabled>下載 PNG</button><button id="jpeg" type="button" disabled>下載 JPG</button></div>
 <small>PNG 透明底，JPG 白底。輸入不會上傳或留存。</small>
 <p id="status" role="status"></p>
+<div id="save-result" hidden>
+<a id="save-link" download>再試一次儲存</a>
+<small>手機沒有跳出下載時，可以長按下方圖片，再選「儲存圖片」。</small>
+<img id="save-image" alt="剛產生的印章，可長按儲存" width="180">
+</div>
 </section>
 </div>
 </main>
@@ -94,24 +117,28 @@ small{display:block;color:var(--muted);font-size:.8rem;margin-top:.4rem;font-wei
   const serif='"Noto Serif CJK TC","Noto Serif TC",serif';
   const sans='"Noto Sans CJK TC","Noto Sans TC",sans-serif';
   const fonts = new Map([
-    ['serif',['明體｜新細明體', '"PMingLiU","MingLiU","Songti TC",'+serif,700]],
-    ['sans',['黑體｜微軟正黑體', '"Microsoft JhengHei","PingFang TC",'+sans,700]],
-    ['kai',['楷體｜標楷體', '"DFKai-SB","BiauKai","Kaiti TC",'+serif,600]],
-    ['round',['圓體｜圓體／圓黑', '"AR Yuanti","DFYuan-Md","Hiragino Maru Gothic ProN",'+sans,700]],
-    ['song',['宋體｜宋體／思源宋體', '"Songti TC","SimSun","Noto Serif CJK TC",'+serif,600]],
-    ['ming',['明體｜思源宋體粗字', '"Noto Serif CJK TC","Noto Serif TC","MingLiU",'+serif,900]],
-    ['noto',['黑體｜思源黑體粗字', '"Noto Sans CJK TC","Noto Sans TC","Microsoft JhengHei",'+sans,900]],
-    ['ping',['黑體｜蘋方體', '"PingFang TC","Microsoft JhengHei",'+sans,600]],
-    ['fang',['仿宋｜仿宋／宋體', '"FangSong","STFangsong","Songti TC",'+serif,600]],
-    ['hand',['手寫｜手札體／楷體', '"Hannotate TC","HanziPen TC","DFKai-SB",'+serif,700]],
-    ['mono',['等寬｜思源等寬黑體', '"Noto Sans Mono CJK TC","Sarasa Mono TC","MingLiU",monospace',700]],
-    ['book',['西文字體｜Georgia', 'Georgia,"Times New Roman",'+serif,700]]
+    ['serif',['"PMingLiU","MingLiU","Songti TC",'+serif,700]],
+    ['sans',['"Microsoft JhengHei","PingFang TC",'+sans,700]],
+    ['kai',['"DFKai-SB","BiauKai","Kaiti TC",'+serif,600]],
+    ['round',['"AR Yuanti","DFYuan-Md","Hiragino Maru Gothic ProN",'+sans,700]],
+    ['song',['"Songti TC","SimSun","Noto Serif CJK TC",'+serif,600]],
+    ['ming',['"Noto Serif CJK TC","Noto Serif TC","MingLiU",'+serif,900]],
+    ['noto',['"Noto Sans CJK TC","Noto Sans TC","Microsoft JhengHei",'+sans,900]],
+    ['ping',['"PingFang TC","Microsoft JhengHei",'+sans,600]],
+    ['fang',['"FangSong","STFangsong","Songti TC",'+serif,600]],
+    ['hand',['"Hannotate TC","HanziPen TC","DFKai-SB",'+serif,700]],
+    ['mono',['"Noto Sans Mono CJK TC","Sarasa Mono TC","MingLiU",monospace',700]],
+    ['book',['Georgia,"Times New Roman",'+serif,700]]
   ]);
-  for (const [key,[label]] of fonts) font.add(new Option(label,key));
+
   let imported, fontVersion = 0;
   byId('font-file').addEventListener('change',async event => {
     const file=event.target.files[0];
     if (!file) return;
+    if (typeof FontFace!=='function'||!document.fonts||typeof file.arrayBuffer!=='function') {
+      byId('font-status').textContent='這個瀏覽器不能載入自選字型；仍可選內建字體。';
+      event.target.value='';return;
+    }
     const request=++fontVersion, info=byId('font-status');
     if (file.size>25*1024*1024) {info.textContent='請選擇不超過 25 MB 的字型檔。';return;}
     info.textContent='正在讀取本機字型…';
@@ -123,11 +150,11 @@ small{display:block;color:var(--muted);font-size:.8rem;margin-top:.4rem;font-wei
       if (imported) document.fonts.delete(imported);
       imported=face;
       if (!fonts.has('custom')) font.add(new Option('已匯入字型','custom'));
-      fonts.set('custom',['已匯入字型',family+','+sans,400]);
+      fonts.set('custom',[family+','+sans,400]);
       font.value='custom';
       info.textContent='已載入：'+file.name;
       render();
-    } catch {
+    } catch (error) {
       if (request===fontVersion) info.textContent='讀不到這個字型，請換另一個 TTF、OTF、WOFF 或 WOFF2。';
     } finally {
       if (request===fontVersion) event.target.value='';
@@ -155,23 +182,23 @@ small{display:block;color:var(--muted);font-size:.8rem;margin-top:.4rem;font-wei
   }
   function layout(w) {
     const curved=shape.value==='round'||shape.value==='oval';
-    const h=Math.round(w*(shape.value==='oval'||shape.value==='wide'?.66:1));
-    const [,family,weight]=fonts.get(font.value);
+    const h=Math.round(w*(shape.value==='oval'||shape.value==='wide' ? .66 : 1));
+    const [family,weight]=fonts.get(font.value)||fonts.get('serif');
     const title=name.value.trim().replace(/\s+/g,' ');
     const withDate=mode.value==='dated',day=withDate?dateLabel():'';
     const vertical=!withDate&&nameLayout.value==='vertical';
     const value=title||'姓名';
     let glyphs=vertical
-      ? (typeof Intl.Segmenter==='function'?[...new Intl.Segmenter('zh-Hant',{granularity:'grapheme'}).segment(value)].map(x=>x.segment):Array.from(value))
+      ? (typeof Intl!=='undefined'&&typeof Intl.Segmenter==='function'?[...new Intl.Segmenter('zh-Hant',{granularity:'grapheme'}).segment(value)].map(x=>x.segment):Array.from(value))
       : [value];
     if(vertical) glyphs=glyphs.filter(c=>c.trim());
     const nameSize=vertical?Math.min(h*.25,h*.61/glyphs.length):(withDate?h*.205:h*.30);
     const advance=nameSize*1.02;
     const nameRows=glyphs.map((text,i)=>[text,
       withDate?h*.405:h*.5+(vertical?(i-(glyphs.length-1)/2)*advance:0),
-      nameSize,w*(curved?.65:.72),title?1:.47]);
+      nameSize,w*(curved ? .65 : .72),title?1:.47]);
     return {w,h,curved,family,weight,title,day,withDate,color:ink.value,nameRows,
-      dateRows:withDate?[[day||'日期',h*.676,h*.135,w*(curved?.60:.72),1]]:[]};
+      dateRows:withDate?[[day||'日期',h*.676,h*.135,w*(curved ? .60 : .72),1]]:[]};
   }
   function borderPath({w,h,curved},inset) {
     const x=inset,y=inset,r=w-inset,b=h-inset;
@@ -188,6 +215,7 @@ small{display:block;color:var(--muted);font-size:.8rem;margin-top:.4rem;font-wei
     return 'M '+w*.23+' '+h*.565+' H '+w*.77;
   }
   function render() {
+    clearSave();
     const state=layout(600),{w,h,family,weight,title,day,color,withDate,nameRows,dateRows}=state;
     byId('date-fields').hidden=!withDate;
     byId('name-layout-field').hidden=withDate;
@@ -206,7 +234,12 @@ small{display:block;color:var(--muted);font-size:.8rem;margin-top:.4rem;font-wei
         span.setAttribute('font-family',family);span.setAttribute('font-weight',weight);
         span.setAttribute('font-size',maxFont);
         node.append(span);
-        const length=span.getComputedTextLength();
+        let length=maxFont*Array.from(value).length;
+        try {
+          if(typeof span.getComputedTextLength==='function') {
+            length=span.getComputedTextLength()||length;
+          }
+        } catch(error) { /* Some local file previews do not support SVG measurement. */ }
         if(length>maxWidth) span.setAttribute('font-size',maxFont*maxWidth/length);
       }
     }
@@ -214,7 +247,7 @@ small{display:block;color:var(--muted);font-size:.8rem;margin-top:.4rem;font-wei
     ['stamp-border','stamp-inner','stamp-rule'].forEach((id,i) => {
       const node=byId(id);
       node.setAttribute('d',paths[i]);node.setAttribute('stroke',color);
-      node.setAttribute('stroke-width',h*(i===0?.023:.009));
+      node.setAttribute('stroke-width',h*(i===0 ? .023 : .009));
     });
     const summary=byId('date-preview');
     summary.hidden=!withDate;
@@ -222,40 +255,79 @@ small{display:block;color:var(--muted);font-size:.8rem;margin-top:.4rem;font-wei
     buttons.forEach(button => {button.disabled=!title||(withDate&&!day);});
     status.textContent='';
   }
+  let savedUrl='';
+  function clearSave() {
+    if(!savedUrl) return;
+    const img=byId('save-image'),link=byId('save-link');
+    img.removeAttribute('src');link.removeAttribute('href');
+    byId('save-result').hidden=true;
+    if(savedUrl.indexOf('blob:')===0) URL.revokeObjectURL(savedUrl);
+    savedUrl='';
+  }
+  function drawBorder(ctx,state,inset) {
+    const {w,h,curved}=state;
+    ctx.beginPath();
+    if(curved) {
+      ctx.save();
+      ctx.translate(w/2,h/2);ctx.scale((w/2-inset)/(h/2-inset),1);
+      ctx.arc(0,0,h/2-inset,0,Math.PI*2);
+      ctx.restore();
+    } else {
+      const x=inset,y=inset,r=w-inset,b=h-inset,c=h*.055;
+      ctx.moveTo(x+c,y);ctx.lineTo(r-c,y);ctx.quadraticCurveTo(r,y,r,y+c);
+      ctx.lineTo(r,b-c);ctx.quadraticCurveTo(r,b,r-c,b);
+      ctx.lineTo(x+c,b);ctx.quadraticCurveTo(x,b,x,b-c);
+      ctx.lineTo(x,y+c);ctx.quadraticCurveTo(x,y,x+c,y);
+    }
+    ctx.closePath();ctx.stroke();
+  }
   function download(type) {
     const state=layout(Number(size.value)),{w,h,family,weight,title,day,withDate,color,nameRows,dateRows}=state;
     if(!title||(withDate&&!day)) return;
-    const jpg=type==='jpeg',output=document.createElement('canvas');
-    output.width=w;output.height=h;
-    const ctx=output.getContext('2d');
-    if(!ctx){status.textContent='這個瀏覽器無法輸出圖片，請用 Chrome 或 Edge 開啟 HTML。';return;}
-    if(jpg){ctx.fillStyle='#fff';ctx.fillRect(0,0,w,h);}
-    ctx.strokeStyle=ctx.fillStyle=color;ctx.lineCap='round';ctx.lineJoin='round';
-    ctx.lineWidth=h*.023;ctx.stroke(new Path2D(borderPath(state,h*.075)));
-    ctx.lineWidth=h*.009;ctx.stroke(new Path2D(borderPath(state,h*.118)));
-    if(withDate) ctx.stroke(new Path2D(rulePath(state)));
-    ctx.textAlign='center';ctx.textBaseline='middle';
-    for(const [text,y,maxFont,maxWidth] of [...nameRows,...dateRows]) {
-      ctx.font=weight+' '+maxFont+'px '+family;
-      const width=ctx.measureText(text).width;
-      if(width>maxWidth) ctx.font=weight+' '+maxFont*maxWidth/width+'px '+family;
-      ctx.fillText(text,w/2,y,maxWidth);
+    try {
+      const jpg=type==='jpeg',output=document.createElement('canvas');
+      output.width=w;output.height=h;
+      const ctx=output.getContext('2d');
+      if(!ctx) throw new Error('Canvas unavailable');
+      if(jpg){ctx.fillStyle='#fff';ctx.fillRect(0,0,w,h);}
+      ctx.strokeStyle=ctx.fillStyle=color;ctx.lineCap='round';ctx.lineJoin='round';
+      ctx.lineWidth=h*.023;drawBorder(ctx,state,h*.075);
+      ctx.lineWidth=h*.009;drawBorder(ctx,state,h*.118);
+      if(withDate){ctx.beginPath();ctx.moveTo(w*.23,h*.565);ctx.lineTo(w*.77,h*.565);ctx.stroke();}
+      ctx.textAlign='center';ctx.textBaseline='middle';
+      for(const [value,y,maxFont,maxWidth] of nameRows.concat(dateRows)) {
+        ctx.font=weight+' '+maxFont+'px '+family;
+        const width=ctx.measureText(value).width;
+        if(width>maxWidth) ctx.font=weight+' '+maxFont*maxWidth/width+'px '+family;
+        ctx.fillText(value,w/2,y,maxWidth);
+      }
+      const data=output.toDataURL('image/'+type,jpg ? .94 : undefined);
+      if(!data.startsWith('data:image/'+type+';')) throw new Error('Format unavailable');
+      clearSave();
+      if(typeof URL.createObjectURL==='function') {
+        const raw=atob(data.slice(data.indexOf(',')+1)),bytes=new Uint8Array(raw.length);
+        for(let i=0;i<raw.length;i++) bytes[i]=raw.charCodeAt(i);
+        savedUrl=URL.createObjectURL(new Blob([bytes],{type:'image/'+type}));
+      } else {
+        savedUrl=data;
+      }
+      const link=byId('save-link');
+      link.href=savedUrl;
+      link.download=(withDate?'姓名日期章-'+date.value:'姓名章')+'.'+(jpg?'jpg':'png');
+      byId('save-image').src=savedUrl;
+      byId('save-result').hidden=false;
+      status.textContent='圖片已產生；若未自動下載，可用下方方式儲存。';
+      link.click();
+    } catch(error) {
+      status.textContent='目前的開啟方式不能輸出圖片，請下載原始 HTML，再用瀏覽器開啟。';
     }
-    const filename=(withDate?'姓名日期章-'+date.value:'姓名章')+'.'+(jpg?'jpg':'png');
-    output.toBlob(blob => {
-      if(!blob){status.textContent='無法輸出圖片，請重試。';return;}
-      const link=document.createElement('a'),url=URL.createObjectURL(blob);
-      link.href=url;link.download=filename;
-      document.body.append(link);link.click();link.remove();
-      setTimeout(()=>URL.revokeObjectURL(url),30000);
-      status.textContent='已產生 '+(jpg?'JPG':'PNG')+' 下載。';
-    },'image/'+type,jpg?.94:undefined);
   }
   [...fields,mode,nameLayout].forEach(field => ['input','change'].forEach(event => field.addEventListener(event,render)));
   byId('today').addEventListener('click',()=>{setToday();render();});
   buttons[0].addEventListener('click',()=>download('png'));
   buttons[1].addEventListener('click',()=>download('jpeg'));
   setToday();render();
+  byId('startup').hidden=true;
 })();
 </script>
 </body>
