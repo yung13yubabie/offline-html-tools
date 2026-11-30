@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; font-src 'none'; base-uri 'none'; form-action 'none'">
 <title>印章產生器｜離線 HTML 工具箱</title>
 <style>
 :root{color-scheme:light;--ink:#25211e;--muted:#645b54;--line:#ded6cc;--accent:#9a302d;--paper:#fbf8f4}
@@ -23,38 +23,53 @@ button{cursor:pointer;font-weight:700} button:hover:not(:disabled){filter:bright
 button:disabled{opacity:.47;cursor:not-allowed} :focus-visible{outline:3px solid #974345;outline-offset:2px}
 .date-row,.export{display:flex;gap:.55rem;align-items:end}.date-row input{flex:1}.date-row button{white-space:nowrap}
 .checker{position:relative;display:grid;place-items:center;min-height:252px;aspect-ratio:4/3;border:1px solid var(--line);border-radius:10px;background-color:white;background-image:conic-gradient(#eee8e1 25%,white 0 50%,#eee8e1 0 75%,white 0);background-size:24px 24px;padding:1rem}
-canvas{display:block;max-width:100%;max-height:235px;object-fit:contain}
+#stamp{display:block;width:min(100%,272px);height:auto;overflow:visible}
+#stamp-name,#stamp-date{pointer-events:none}
+#font-file{min-height:0;font-size:.86rem}
+.version{font-size:.76em;color:var(--muted);letter-spacing:0}
 #date-preview{font-size:.88rem;margin:.55rem 0 1rem;overflow-wrap:anywhere}
 #status{font-size:.86rem;min-height:1.4em;margin-bottom:0}.primary{background:var(--accent);color:white;border-color:var(--accent)}
 small{display:block;color:var(--muted);font-size:.8rem;margin-top:.4rem;font-weight:400}
-@media(max-width:700px){.work{grid-template-columns:1fr}.checker{min-height:200px}canvas{max-height:210px}}
+@media(max-width:700px){.work{grid-template-columns:1fr}.checker{min-height:200px}#stamp{width:min(100%,235px)}}
 @media(max-width:355px){.grid{grid-template-columns:1fr}.export{flex-wrap:wrap}}
 </style>
 </head>
 <body>
 <main>
-<header><p class="kicker">離線 HTML 工具箱</p><h1>印章產生器</h1><p>輸入名稱、選日期，即時預覽。下載後的圖片可直接貼進文件。</p></header>
+<header><p class="kicker">離線 HTML 工具箱 <span class="version">v1.1.0</span></p><h1>印章產生器</h1><p>輸入名稱、選日期，即時預覽。下載後的圖片可直接貼進文件。</p></header>
 <div class="work">
 <section class="panel" aria-labelledby="settings-title">
 <h2 id="settings-title">印章設定</h2>
 <div class="grid">
 <label class="span">名稱<input id="name" type="text" maxlength="30" placeholder="例如：收件確認" autocomplete="off" spellcheck="false"></label>
-<label class="span">日期
-<span class="date-row"><input id="date" type="date" min="0001-01-01" max="9999-12-31" required><button id="today" type="button">今天</button></span>
-</label>
+<div class="span"><label for="date">日期</label>
+<div class="date-row"><input id="date" type="date" min="0001-01-01" max="9999-12-31" required><button id="today" type="button">今天</button></div>
+</div>
 <label>紀年<select id="era"><option value="roc">民國</option><option value="ad">西元</option></select></label>
 <label>日期格式<select id="date-format">
 <option value="slash">年/月/日</option><option value="dash">年-月-日</option><option value="dot">年.月.日</option><option value="zh">年月日（含紀年）</option><option value="compact">年月日（純數字）</option><option value="month-day">月／日（不含年）</option><option value="year-month">年／月（不含日）</option>
 </select></label>
 <label>外框<select id="shape"><option value="round">圓章</option><option value="square">方章</option><option value="oval">橢圓章</option><option value="wide">長方章</option></select></label>
-<label>字體<select id="font"><option value="serif">明體</option><option value="sans">黑體</option><option value="kai">楷體</option><option value="round">圓體</option></select><small>依本機已安裝的字體顯示。</small></label>
+<label>字體<select id="font"></select></label>
+<label class="span">加用本機字型檔（選用）
+<input id="font-file" type="file" accept=".ttf,.otf,.woff,.woff2">
+<small>字體選單以本機字型為主；沒安裝時會用替代字體。可匯入自己的 TTF、OTF、WOFF 或 WOFF2，不會上傳。</small>
+<small id="font-status" role="status"></small></label>
 <label>印色<input id="ink" type="color" value="#a52d2d"></label>
 <label>尺寸<select id="size"><option value="600">長邊 600 px</option><option value="1200" selected>長邊 1200 px</option><option value="2000">長邊 2000 px</option></select></label>
 </div>
 </section>
 <section class="panel" aria-labelledby="preview-title">
 <h2 id="preview-title">即時預覽</h2>
-<div class="checker"><canvas id="stamp" role="img" aria-label="印章預覽"></canvas></div>
+<div class="checker">
+<svg id="stamp" viewBox="0 0 600 600" role="img" aria-label="印章預覽">
+<path id="stamp-border" fill="none"></path>
+<path id="stamp-inner" fill="none"></path>
+<path id="stamp-rule" fill="none" stroke-linecap="round"></path>
+<text id="stamp-name" text-anchor="middle" dominant-baseline="central">名稱</text>
+<text id="stamp-date" text-anchor="middle" dominant-baseline="central">日期</text>
+</svg>
+</div>
 <p id="date-preview"></p>
 <div class="export"><button id="png" class="primary" type="button" disabled>下載 PNG</button><button id="jpeg" type="button" disabled>下載 JPG</button></div>
 <small>PNG 透明底，JPG 白底。輸入不會上傳或留存。</small>
@@ -68,16 +83,51 @@ small{display:block;color:var(--muted);font-size:.8rem;margin-top:.4rem;font-wei
   const byId = id => document.getElementById(id);
   const fields = ['name','date','era','date-format','shape','font','ink','size'].map(byId);
   const [name,date,era,dateFormat,shape,font,ink,size] = fields;
-  const canvas = byId('stamp');
-  const ctx = canvas.getContext('2d');
+  const preview = byId('stamp');
   const status = byId('status');
   const buttons = [byId('png'),byId('jpeg')];
-  const fonts = {
-    serif: '"PMingLiU","MingLiU","Songti TC","Noto Serif CJK TC",serif',
-    sans: '"Microsoft JhengHei","PingFang TC","Noto Sans CJK TC",sans-serif',
-    kai: '"DFKai-SB","BiauKai","Kaiti TC","Noto Serif CJK TC",serif',
-    round: '"AR Yuanti","DFYuan-Md","Microsoft JhengHei","PingFang TC","Noto Sans CJK TC",sans-serif'
-  };
+  const serif='"Noto Serif CJK TC","Noto Serif TC",serif';
+  const sans='"Noto Sans CJK TC","Noto Sans TC",sans-serif';
+  const fonts = new Map([
+    ['serif',['明體｜新細明體', '"PMingLiU","MingLiU","Songti TC",'+serif,700]],
+    ['sans',['黑體｜微軟正黑體', '"Microsoft JhengHei","PingFang TC",'+sans,700]],
+    ['kai',['楷體｜標楷體', '"DFKai-SB","BiauKai","Kaiti TC",'+serif,600]],
+    ['round',['圓體｜圓體／圓黑', '"AR Yuanti","DFYuan-Md","Hiragino Maru Gothic ProN",'+sans,700]],
+    ['song',['宋體｜宋體／思源宋體', '"Songti TC","SimSun","Noto Serif CJK TC",'+serif,600]],
+    ['ming',['明體｜思源宋體粗字', '"Noto Serif CJK TC","Noto Serif TC","MingLiU",'+serif,900]],
+    ['noto',['黑體｜思源黑體粗字', '"Noto Sans CJK TC","Noto Sans TC","Microsoft JhengHei",'+sans,900]],
+    ['ping',['黑體｜蘋方體', '"PingFang TC","Microsoft JhengHei",'+sans,600]],
+    ['fang',['仿宋｜仿宋／宋體', '"FangSong","STFangsong","Songti TC",'+serif,600]],
+    ['hand',['手寫｜手札體／楷體', '"Hannotate TC","HanziPen TC","DFKai-SB",'+serif,700]],
+    ['mono',['等寬｜思源等寬黑體', '"Noto Sans Mono CJK TC","Sarasa Mono TC","MingLiU",monospace',700]],
+    ['book',['西文字體｜Georgia', 'Georgia,"Times New Roman",'+serif,700]]
+  ]);
+  for (const [key,[label]] of fonts) font.add(new Option(label,key));
+  let imported, fontVersion = 0;
+  byId('font-file').addEventListener('change',async event => {
+    const file=event.target.files[0];
+    if (!file) return;
+    const request=++fontVersion, info=byId('font-status');
+    if (file.size>25*1024*1024) {info.textContent='請選擇不超過 25 MB 的字型檔。';return;}
+    info.textContent='正在讀取本機字型…';
+    try {
+      const family='StampLocal'+request;
+      const face=await new FontFace(family,await file.arrayBuffer()).load();
+      if (request!==fontVersion) return;
+      document.fonts.add(face);
+      if (imported) document.fonts.delete(imported);
+      imported=face;
+      if (!fonts.has('custom')) font.add(new Option('已匯入字型','custom'));
+      fonts.set('custom',['已匯入字型',family+','+sans,400]);
+      font.value='custom';
+      info.textContent='已載入：'+file.name;
+      render();
+    } catch {
+      if (request===fontVersion) info.textContent='讀不到這個字型，請換另一個 TTF、OTF、WOFF 或 WOFF2。';
+    } finally {
+      if (request===fontVersion) event.target.value='';
+    }
+  });
   const pad = value => String(value).padStart(2,'0');
   function setToday() {
     const now = new Date();
@@ -98,65 +148,87 @@ small{display:block;color:var(--muted);font-size:.8rem;margin-top:.4rem;font-wei
       default: return prefix+[y,m,d].join({slash:'/',dash:'-',dot:'.'}[dateFormat.value]);
     }
   }
-  function printLine(text,x,y,maxSize,maxWidth,weight,family) {
-    ctx.font = weight+' '+maxSize+'px '+family;
-    const width = ctx.measureText(text).width;
-    if (width > maxWidth) ctx.font = weight+' '+maxSize*(maxWidth/width)+'px '+family;
-    ctx.fillText(text,x,y,maxWidth);
+  function layout(w) {
+    const curved=shape.value==='round'||shape.value==='oval';
+    const h=Math.round(w*(shape.value==='oval'||shape.value==='wide'?.66:1));
+    const [,family,weight]=fonts.get(font.value);
+    const title=name.value.trim().replace(/\s+/g,' ');
+    return {w,h,curved,family,weight,title,day:dateLabel(),color:ink.value,
+      lines:[
+        ['stamp-name',title||'名稱',h*.405,h*.205,w*(curved?.65:.72),title?1:.47],
+        ['stamp-date',dateLabel()||'日期',h*.676,h*.135,w*(curved?.60:.72),1]
+      ]};
+  }
+  function borderPath({w,h,curved},inset) {
+    const x=inset,y=inset,r=w-inset,b=h-inset;
+    if (curved) {
+      const rx=w/2-inset,ry=h/2-inset;
+      return 'M '+x+' '+h/2+' A '+rx+' '+ry+' 0 1 0 '+r+' '+h/2+' A '+rx+' '+ry+' 0 1 0 '+x+' '+h/2+' Z';
+    }
+    const c=h*.055;
+    return 'M '+(x+c)+' '+y+' H '+(r-c)+' Q '+r+' '+y+' '+r+' '+(y+c)+
+      ' V '+(b-c)+' Q '+r+' '+b+' '+(r-c)+' '+b+' H '+(x+c)+' Q '+x+' '+b+' '+x+' '+(b-c)+
+      ' V '+(y+c)+' Q '+x+' '+y+' '+(x+c)+' '+y+' Z';
+  }
+  function rulePath({w,h}) {
+    return 'M '+w*.23+' '+h*.565+' H '+w*.77;
   }
   function render() {
-    const label = dateLabel(), customName = name.value.trim().replace(/\s+/g,' ');
-    const w = Number(size.value);
-    const wide = shape.value === 'oval' || shape.value === 'wide';
-    const curved = shape.value === 'round' || shape.value === 'oval';
-    const h = Math.round(w * (wide ? .66 : 1));
-    canvas.width=w;canvas.height=h;
-    const pad = .075*h, x=w/2, y=h/2;
-    ctx.strokeStyle=ink.value;ctx.fillStyle=ink.value;ctx.lineWidth=.023*h;ctx.lineJoin='round';ctx.lineCap='round';
-    function border(inset) {
-      ctx.beginPath();
-      if(curved) ctx.ellipse(x,y,x-inset,y-inset,0,0,Math.PI*2);
-      else ctx.roundRect(inset,inset,w-2*inset,h-2*inset,.055*h);
-      ctx.stroke();
+    const state=layout(600),{w,h,family,weight,title,day,color,lines}=state;
+    preview.setAttribute('viewBox','0 0 '+w+' '+h);
+    preview.setAttribute('aria-label',(title||'名稱')+'，'+(day||'日期未設定')+'，印章預覽');
+    for (const [id,text,y,maxFont,maxWidth,opacity] of lines) {
+      const node=byId(id);
+      node.textContent=text;
+      node.setAttribute('x',w/2);node.setAttribute('y',y);
+      node.setAttribute('fill',color);node.setAttribute('opacity',opacity);
+      node.setAttribute('font-family',family);node.setAttribute('font-weight',weight);
+      node.setAttribute('font-size',maxFont);
+      const length=node.getComputedTextLength();
+      if(length>maxWidth) node.setAttribute('font-size',maxFont*maxWidth/length);
     }
-    border(pad);
-    ctx.lineWidth=.009*h;border(pad+.043*h);
-    ctx.beginPath();ctx.moveTo(.23*w,.565*h);ctx.lineTo(.77*w,.565*h);ctx.stroke();
-    ctx.textAlign='center';ctx.textBaseline='middle';
-    if(!customName) ctx.globalAlpha=.47;
-    printLine(customName || '名稱',x,.405*h,.205*h,(curved ? .65 : .72)*w,700,fonts[font.value]);
-    ctx.globalAlpha=1;
-    printLine(label || '日期',x,.676*h,.135*h,(curved ? .6 : .72)*w,600,fonts[font.value]);
-    canvas.setAttribute('aria-label',(customName || '名稱')+'，'+(label || '日期未設定')+'，印章預覽');
-    byId('date-preview').textContent=label ? '日期預覽：'+label : '請輸入有效日期。';
-    buttons.forEach(button => { button.disabled = !customName || !label; });
+    const paths=[borderPath(state,h*.075),borderPath(state,h*.118),rulePath(state)];
+    ['stamp-border','stamp-inner','stamp-rule'].forEach((id,i) => {
+      const node=byId(id);
+      node.setAttribute('d',paths[i]);node.setAttribute('stroke',color);
+      node.setAttribute('stroke-width',h*(i===0?.023:.009));
+    });
+    byId('date-preview').textContent=day?'日期預覽：'+day:'請輸入有效日期。';
+    buttons.forEach(button => {button.disabled=!title||!day;});
     status.textContent='';
   }
   function download(type) {
-    if (buttons[0].disabled) return;
-    const jpg=type==='jpeg';
-    let output=canvas;
-    if (jpg) {
-      output=document.createElement('canvas');
-      output.width=canvas.width;output.height=canvas.height;
-      const background=output.getContext('2d');
-      background.fillStyle='#fff';background.fillRect(0,0,output.width,output.height);
-      background.drawImage(canvas,0,0);
+    const state=layout(Number(size.value)),{w,h,family,weight,title,day,color,lines}=state;
+    if(!title||!day) return;
+    const jpg=type==='jpeg',output=document.createElement('canvas');
+    output.width=w;output.height=h;
+    const ctx=output.getContext('2d');
+    if(!ctx){status.textContent='這個瀏覽器無法輸出圖片，請用 Chrome 或 Edge 開啟 HTML。';return;}
+    if(jpg){ctx.fillStyle='#fff';ctx.fillRect(0,0,w,h);}
+    ctx.strokeStyle=ctx.fillStyle=color;ctx.lineCap='round';ctx.lineJoin='round';
+    ctx.lineWidth=h*.023;ctx.stroke(new Path2D(borderPath(state,h*.075)));
+    ctx.lineWidth=h*.009;ctx.stroke(new Path2D(borderPath(state,h*.118)));ctx.stroke(new Path2D(rulePath(state)));
+    ctx.textAlign='center';ctx.textBaseline='middle';
+    for(const [,text,y,maxFont,maxWidth] of lines) {
+      ctx.font=weight+' '+maxFont+'px '+family;
+      const width=ctx.measureText(text).width;
+      if(width>maxWidth) ctx.font=weight+' '+maxFont*maxWidth/width+'px '+family;
+      ctx.fillText(text,w/2,y,maxWidth);
     }
+    const filename='印章-'+date.value+'.'+(jpg?'jpg':'png');
     output.toBlob(blob => {
-      if (!blob) {status.textContent='無法輸出圖片，請重試。';return;}
-      const link=document.createElement('a');
-      const url=URL.createObjectURL(blob);
-      link.href=url;link.download='印章-'+date.value+'.'+(jpg?'jpg':'png');
+      if(!blob){status.textContent='無法輸出圖片，請重試。';return;}
+      const link=document.createElement('a'),url=URL.createObjectURL(blob);
+      link.href=url;link.download=filename;
       document.body.append(link);link.click();link.remove();
-      setTimeout(() => URL.revokeObjectURL(url),30000);
+      setTimeout(()=>URL.revokeObjectURL(url),30000);
       status.textContent='已產生 '+(jpg?'JPG':'PNG')+' 下載。';
     },'image/'+type,jpg?.94:undefined);
   }
-  fields.forEach(field => field.addEventListener('input',render));
-  byId('today').addEventListener('click',() => {setToday();render();});
-  buttons[0].addEventListener('click',() => download('png'));
-  buttons[1].addEventListener('click',() => download('jpeg'));
+  fields.forEach(field => ['input','change'].forEach(event => field.addEventListener(event,render)));
+  byId('today').addEventListener('click',()=>{setToday();render();});
+  buttons[0].addEventListener('click',()=>download('png'));
+  buttons[1].addEventListener('click',()=>download('jpeg'));
   setToday();render();
 })();
 </script>
