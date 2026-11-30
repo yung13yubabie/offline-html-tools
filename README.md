@@ -14,13 +14,18 @@
 | 會計計算機 | [開啟檔案／下載](apps/accounting-calculator.html) | 1.10.0 | 一般計算、方程式、比例換算、數字池、金額分攤、日期帳期、稅額、勞健保 |
 | 稅務新聞整理台 | [開啟檔案／下載](apps/tax-news.html) | 2026-11-27 快照 | 五站新聞、分類、重複刊登日期、內文版本、複製與處理紀錄 |
 | 內網資料檢索器 | [開啟檔案／下載](apps/intranet-file-finder.html) | 1.2.0 | 搜尋與排除、檔案排序、建立日期篩選、複製路徑、開啟位置 |
-| 姓名章產生器 | [開啟檔案／下載](apps/name-date-stamp.html) | 1.2.1 | 純姓名章橫排／直排、選配日期、透明 PNG 與 JPG |
+| 姓名章產生器 | [開啟檔案／下載](apps/name-date-stamp.html) | 1.3.0 | 姓名章與三段日期章、朱文／白文、PNG／JPG／SVG |
 
 進入檔案頁後，按 GitHub 右上方 **Download raw file**，保留 `.html` 副檔名。不要把 GitHub 的檔案檢視網頁另存為 HTML。`apps/` 內就是可用成品，所有程式與樣式已內嵌，不需另抓相依檔案。
 
 ## 姓名章產生器
 
 以 Chrome 或 Edge 直接開啟 HTML，輸入姓名即可預覽。預設只蓋姓名，不加日期或分隔線，可選橫排或直排。切換至「姓名日期章」後，日期預設為本機今天，可選民國或西元，以及斜線、連字號、點、年月日等格式。可選圓章、方章、橢圓章或長方章，並調整印色、字體和輸出尺寸。提供 12 種本機字體設定，未安裝的字體會替代顯示，也可自選 TTF、OTF、WOFF 或 WOFF2。PNG 透明底，JPG 白底。不需網路，不上傳或儲存輸入。手機請先下載原始 HTML（ZIP 附件須先解壓縮），再從下載資料夾用可執行 JavaScript 的瀏覽器開啟。GitHub 原始碼頁與附件靜態預覽不能操作。若瀏覽器未開始下載，點畫面上的儲存連結，或長按產出的圖片另存。
+
+
+v1.3.0 新增實物版型：小扁章 12×6 mm、簽名章 30×10 mm、回墨長方章 38×14 mm。這些是印面長寬比例參考，不是印表機的列印尺寸。三段日期章可排「上姓名／中日期／下備註」；支援不補零的民國點分格式與英文月縮寫。朱文可選單框、雙框或無框；白文採實色印面，PNG 的文字透空、JPG 在白底上呈白字。SVG 可縮放但不附字型；需鎖住自選字型外觀時請用 PNG、JPG。這是一般印圖工具，不是印鑑登記或電子簽章。
+
+版型參考：[好福印姓名印章](https://howfuin.com.tw/index.php/product-category/all_product/name_stamp/) · [好福印圓形日期章](https://howfuin.com.tw/index.php/product/datestamps-cricle/) · [Shiny S-842 原廠規格](https://www.shinystamp.com/en/product_specifications.php?G0=52&Sn=116) · [台北璽印朱文、白文說明](https://www.chop.com.tw/news_detail/120.htm)。
 
 ## 內網資料檢索器
 
