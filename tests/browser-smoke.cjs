@@ -93,10 +93,17 @@ async function mobileLayout(p,id){
    assert(await locator.evaluate(e=>{const r=e.getBoundingClientRect(),hit=document.elementFromPoint(r.x+r.width/2,r.y+r.height/2);return hit===e||e.contains(hit)}),'Control center must not be intercepted');
    if(trial)await locator.click({trial:true});
   }
-  if(id==='accounting-calculator'||id==='ledger-analyzer'){
+  if(id==='accounting-calculator'){
    await p.evaluate(()=>window.scrollTo(0,document.documentElement.scrollHeight));
-   const last=p.locator(id==='accounting-calculator'?'#copyBatchBtn':'#emptyWorkspace button');
-   await reachable(last);await p.screenshot({path:path.join(OUT,id+'-mobile-bottom-controls.png')});
+   await reachable(p.locator('#copyBatchBtn'));await p.screenshot({path:path.join(OUT,id+'-mobile-bottom-controls.png')});
+  }else if(id==='ledger-analyzer'){
+   await reachable(p.locator('#fileInput'),{trial:false});
+   await reachable(p.locator('[data-action="demo"]'));
+   await p.locator('[data-action="demo"]').click();await visible(p,'#datasetStats');await reachable(p.locator('#nav-amountCombo'));
+   await p.locator('#nav-amountCombo').click();await p.locator('#comboTarget').fill('1200');
+   await reachable(p.locator('#comboSubmit'));await p.locator('#comboSubmit').click();
+   await visible(p,'#comboCopyPanel');await reachable(p.locator('#comboCopy'));
+   await p.screenshot({path:path.join(OUT,id+'-mobile-bottom-controls.png')});
   }else if(id==='vat-workbench'){
    await p.locator('.nav-btn[data-view="today"]').click();
    await reachable(p.locator('#newWorkTask210'));
@@ -295,9 +302,14 @@ async function ledger(p){
  for(const mode of ['summary','offset','search','years','duplicates','summary']){await p.locator('#nav-'+mode).click();await visible(p,'#'+mode);assert.equal(await p.locator('#nav-'+mode).getAttribute('aria-selected'),'true');}
  await p.locator('[data-action="analyze"]').click();await p.locator('#nav-search').click();await p.locator('#searchKeyword').fill('電話費');await p.locator('#searchKeyword').press('Enter');assert(await p.locator('.record-summary').count()>0);
  // Import only synthetic CSV; canary sets a flag if unsafely interpreted as HTML.
- const csv='項目,日期,傳票號碼,摘要,借方,貸方\n測試費用(借),114-01-01,TEST001,"<img src=x onerror=window.__qaXSS=1>",100,0\n';
+ const csv='項目,日期,傳票號碼,摘要,借方,貸方\n測試費用(借),114-01-01,TEST001,"<img src=x onerror=window.__qaXSS=1>",100,0\n測試費用(借),114-01-02,TEST002,合成應付,120.05,0\n測試費用(借),114-01-03,TEST003,合成退款,0,20.05\n';
  await p.locator('#changeDataset').click();await p.locator('#fileInput').setInputFiles({name:'synthetic.csv',mimeType:'text/csv',buffer:Buffer.from('\uFEFF'+csv)});await p.locator('#importButton').click();await p.waitForFunction(()=>document.querySelector('#fileBadge')?.textContent.includes('synthetic.csv') && document.querySelector('#importButton')?.getAttribute('aria-busy')!=='true');
  await p.locator('#nav-search').click();await p.locator('#searchKeyword').fill('');await p.locator('#searchKeyword').press('Enter');assert.equal(await p.evaluate(()=>window.__qaXSS),undefined);assert.equal(await p.locator('.record-summary img').count(),0);assert.match(await p.locator('.record-summary').first().textContent(),/<img/);
+ await p.locator('#nav-amountCombo').click();await p.locator('#comboSide').selectOption('net');assert.equal(await p.locator('#comboNature').inputValue(),'debit');
+ await p.locator('#comboTarget').fill('100');await p.locator('#comboSubmit').click();await p.waitForFunction(()=>document.querySelector('#comboStatus')?.textContent.includes('找到 2 組'));
+ const choices=p.locator('[data-combo-pick]');assert.equal(await choices.count(),2);await choices.nth(1).click();assert.equal(await p.locator('#comboCopyText').inputValue(),'合成應付(120.05)、合成退款(-20.05)');
+ await p.locator('#comboTarget').fill('101');assert(await p.locator('#comboCopyPanel').isHidden());
+
 }
 async function vat(p){
  for(const mode of ['today','calendar','clients','work','accounting','templates','pdf','backup','settings','today']){await p.locator(`.nav-btn[data-view="${mode}"]`).click();await visible(p,'#view-'+mode);}

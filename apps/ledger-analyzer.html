@@ -31,6 +31,164 @@
  .import-settings>summary,.usage-help>summary{min-height:40px;display:flex;align-items:center;gap:6px}.import-settings>summary::before,.usage-help>summary::before{content:'＋';color:var(--accent)}.import-settings[open]>summary::before,.usage-help[open]>summary::before{content:'−'}
  .button{transition:background-color .14s,border-color .14s,box-shadow .14s}.button:active:not(:disabled){box-shadow:inset 0 2px 4px #142e4d22}.empty-workspace h3{font-size:1.0625rem}.empty-workspace p{line-height:1.8}
 }
+
+/* Ledger desk: a single title, quiet tools, and a compact import-to-results hierarchy. */
+@media screen{
+ :root{--ink:#162a29;--muted:#4f6561;--line:#d9e4de;--paper:#f4f7f3;--white:#fff;--accent:#125c49;--accent-soft:#e6f2eb;--mint:#d8ede1;--nav-width:190px;--radius:10px;--focus:#166f58;--shadow:0 1px 2px #1a302912}
+ body{font-family:system-ui,-apple-system,"Segoe UI","Noto Sans CJK TC","Microsoft JhengHei",sans-serif;font-variant-numeric:tabular-nums}
+ :is(button,a,input,select,textarea,summary,[tabindex]):focus-visible{outline:2px solid var(--focus);outline-offset:3px}
+ input[type=range],input[type=checkbox]{accent-color:var(--accent)}
+ .sidebar{background:#f9fbf8;padding:25px 13px 18px}
+ .brand{font-size:1.055rem;gap:9px;padding:0 8px 24px}
+ .brand svg{width:24px;height:27px;stroke-width:2}
+ .nav-label,.nav-arrow,.page-intro,.workspace-heading .eyebrow,.workspace-meta>.pill{display:none}
+ .sidebar-footer{padding:14px 8px;color:var(--muted);border-top:1px solid var(--line)}
+ #navigation{display:flex;flex-direction:column;gap:3px}
+ #navigation button{display:flex;align-items:center;justify-content:flex-start;min-height:44px;gap:9px;border:1px solid transparent;border-radius:7px;padding:7px 10px;font-size:.85rem;line-height:1.25;transition:background-color .15s ease,color .15s ease}
+ #navigation button small{display:none}
+ #navigation button:hover{background:#eef4ef}
+ #navigation button[aria-selected=true]{color:#0d4e3d;background:#e5f0e8;border-color:#d0e3d7;font-weight:700}
+ #navigation button[aria-selected=true] .nav-number{color:#285e50}
+ .topbar{height:auto;min-height:46px;padding:5px clamp(17px,2.6vw,34px);background:transparent;border-color:var(--line)}
+ .breadcrumb{display:flex;gap:8px;align-items:baseline;color:var(--muted)}
+ .breadcrumb strong{color:var(--ink)}
+ .topbar-tools{font-size:.72rem;min-height:35px}
+ .stage{max-width:1510px;padding:20px clamp(18px,2.6vw,34px) 26px}
+ .import-card{padding:16px;box-shadow:var(--shadow)}
+ .import-card.compact{padding:10px 13px}
+ .section-top{margin-bottom:12px;gap:8px}
+ .section-top h2{font-size:1rem}
+ .import-card.compact .section-top h2{font-size:.84rem}
+ .import-layout{grid-template-columns:minmax(0,1fr) auto;gap:12px;align-items:center}
+ .dropzone{padding:12px 14px;min-height:0;background:#f7faf7;border:1px dashed #a1b8ab;border-radius:7px}
+ .dropzone.drag{border-color:var(--accent);background:var(--accent-soft)}
+ .import-actions{flex-direction:row;gap:7px}
+ .import-settings,.diagnostics{margin-top:10px;padding-top:6px}
+ .import-settings>summary,.diagnostics>summary{min-height:33px;cursor:pointer}
+ .file-field input::file-selector-button{border-radius:6px;padding:6px 10px;border:1px solid #9eb8ac;background:#fff;color:var(--ink)}
+ .file-field input::file-selector-button:hover{background:var(--accent-soft)}
+ .pill.ready{color:#275d4a;background:var(--accent-soft)}
+ .import-badge-row .pill{color:var(--muted);font-size:.75rem}
+ .dataset-stats{margin:10px 0 19px;border-radius:8px;background:#f8fbf8}
+ .dataset-stats>div{padding:7px 12px}
+ .dataset-stats .stat-value{font-size:1.15rem;line-height:1.25}
+ .dataset-stats .stat-caption{display:none}
+ .workspace-heading{margin:15px 0 10px;gap:10px;align-items:center}
+ .workspace-heading h2{font-size:clamp(1.25rem,2.2vw,1.72rem);letter-spacing:-.018em;line-height:1.25}
+ .workspace-meta{margin-left:auto}
+ .usage-help>summary{min-height:36px}
+ .usage-content{z-index:20}
+ .empty-workspace{border:0;border-radius:0;text-align:left;min-height:0;display:block;padding:14px 0;color:var(--muted);background:transparent;border-top:1px solid var(--line)}
+
+ .empty-workspace p{font-size:.85rem;margin:0}
+ .controls,.period-bar,.item-filter,.year-selector{margin-bottom:9px;border-color:var(--line);border-radius:8px}
+ .controls{gap:10px;padding:11px 12px}
+ .period-bar,.year-selector,.item-filter{background:transparent;padding:8px 10px}
+ .period-head{margin-bottom:4px;gap:7px}
+ .period-head h3{font-size:.8rem}
+ .period-actions .button{font-size:.74rem;padding-inline:5px}
+ .period-chips,.chips{gap:5px}
+ .chips .chip,.item-chip{border-radius:6px}
+ .chip[aria-pressed=true],.item-chip[aria-pressed=true]{background:var(--accent-soft);border-color:#9cbbaa;color:#104d3c}
+ .secondary-filter{margin:0 0 9px;border-bottom:1px solid var(--line);padding:0 0 2px}
+ .secondary-filter>summary{display:flex;align-items:center;gap:7px;min-height:37px;padding:4px 2px;font-size:.81rem;font-weight:600;color:var(--muted);cursor:pointer}
+ .secondary-filter>summary::before{content:'›';display:inline-block;color:var(--accent);font-size:1.1rem;transition:transform .15s var(--ease)}
+ .secondary-filter[open]>summary::before{transform:rotate(90deg)}
+ .secondary-filter .item-filter{margin-bottom:7px}
+ .item-filter-query{max-width:min(100%,16rem)}
+ .item-filter .field input{min-height:34px}
+ .analysis-scope{margin:5px 0 8px}
+ .config-panel{margin-bottom:10px}
+ .analysis-grid,.offset-grid{gap:10px}
+ .list-panel,.output-panel,.year-card,.config-panel{border-color:var(--line);border-radius:8px;box-shadow:var(--shadow)}
+ .panel-heading{min-height:42px;padding:7px 11px;background:#f8fbf8}
+ .panel-heading h3{font-size:.87rem}
+ .record-list{padding:6px;min-height:84px;scrollbar-gutter:stable}
+ .record,.record-group,.pair{border-radius:6px;min-width:0}
+ .record{padding-block:8px}
+ .record-meta,.record-source{color:var(--muted)}
+ .record-account{color:#2c634f}
+ .record-group>summary{background:#f1f7f2}
+ .record-amounts,.stat-value,.count{font-variant-numeric:tabular-nums}
+ .mini-metrics{margin:9px 0;gap:6px}
+ .mini-metrics>div{padding:7px 10px}
+ .output-panel{padding:11px;margin-top:12px}
+ .output-panel .panel-heading{padding:0 0 6px;background:transparent}
+ .output-panel textarea{min-height:5rem;font-size:.85rem}
+ .button{min-height:42px;border-radius:7px;transition:background-color .16s var(--ease),border-color .16s var(--ease),transform .16s var(--ease)}
+ .button.primary{box-shadow:none}
+ .button.primary:hover:not(:disabled){background:#0d4a3a;border-color:#0d4a3a}
+ .button.secondary{border-color:#bdcfc4}
+ .button.secondary:hover:not(:disabled),.button.quiet:hover:not(:disabled){background:#eaf1eb}
+ .button.quiet{color:#315d50}
+ .button:active:not(:disabled){box-shadow:none}
+ .button span[aria-hidden=true]{display:none}
+ .page-footer{margin-top:17px;padding-top:8px}
+ .toast{bottom:62px;left:auto;right:12px;transform:none;width:max-content;max-width:min(32rem,calc(100% - 24px));background:#263a32}
+ :is(.button,.chip,.item-chip):active:not(:disabled){transform:translateY(1px)}
+ #amountCombo .controls{grid-template-columns:repeat(auto-fit,minmax(min(100%,11rem),1fr))}
+}
+@media screen and (max-width:850px){
+ :root{--nav-width:170px}
+ .sidebar{position:static;padding:9px 12px 8px}
+ .brand{padding:0 0 7px;font-size:.92rem}
+ .brand svg{width:19px;height:21px}
+ #navigation{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:3px;overflow:visible}
+ #navigation button{min-width:0;min-height:43px;gap:4px;padding:5px;white-space:normal;justify-content:center;text-align:center;font-size:.79rem}
+ .nav-number,.mobile-nav-hint,.sidebar-footer,.breadcrumb{display:none}
+ .topbar{min-height:34px;padding:2px 12px;justify-content:flex-end}
+ .topbar-tools{min-height:31px}
+ .stage{padding:12px 12px 22px}
+ .import-layout{grid-template-columns:minmax(0,1fr)}
+ .import-actions{justify-content:flex-start}
+ .import-badge-row{max-width:65%}
+ .dataset-stats{margin:8px 0 14px}
+ .output-panel textarea{font-size:16px}
+ .toast{max-width:calc(100vw - 24px)}
+}
+@media screen and (max-width:480px){
+ .topbar-tools input{width:62px}
+ .import-card{padding:11px}
+ .import-badge-row .pill{font-size:.7rem}
+ .workspace-heading{margin:12px 0 8px}
+ .workspace-heading h2{font-size:1.23rem}
+ .dataset-stats>div{display:flex;gap:3px;justify-content:space-between;align-items:baseline;flex-wrap:wrap;padding:5px 8px}
+ .dataset-stats .stat-label{margin:0;flex:1 1 auto}
+ .dataset-stats .stat-value{font-size:.9rem}
+ .controls>.button,.import-actions .button,.output-panel .panel-heading .button-row .button{min-height:44px}
+ .panel-heading h3{max-width:100%}
+ .record-list{max-height:min(500px,63vh);min-height:84px}
+ .empty-workspace h3{display:none}
+}
+@media screen and (prefers-reduced-motion:no-preference){
+ @keyframes ledger-arrival{from{opacity:.82;transform:translateY(3px)}to{opacity:1;transform:translateY(0)}}
+ .data-ready .dataset-stats:not([hidden]),.output-panel:not([hidden]),#amountCombo .combo-result:not([hidden]){animation:ledger-arrival .17s var(--ease) both}
+}
+@media print{.data-ready .page-intro,.workspace-meta,.workspace-heading .eyebrow,.empty-workspace{display:none!important}}
+
+/* Amount matching workspace: controls → candidates → copy. */
+.combo-tool{display:grid;gap:.85rem}
+.combo-tool[hidden],.combo-form [hidden],.combo-copy-panel[hidden],.combo-status[hidden]{display:none!important}
+.combo-form{display:grid;grid-template-columns:minmax(9rem,1.35fr) repeat(3,minmax(6rem,1fr)) auto;align-items:end}
+.combo-form:has(#comboNatureField:not([hidden])){grid-template-columns:repeat(auto-fit,minmax(min(100%,8.7rem),1fr))}
+.combo-form .field{min-width:0}
+.combo-status{margin:0;padding:.5rem .1rem;color:var(--muted,#495a55);font-variant-numeric:tabular-nums}
+.combo-results:empty{display:none}
+.combo-results{display:grid;gap:.55rem}
+.combo-match{min-width:0}
+.combo-match .panel-heading{gap:.5rem}
+.combo-match .panel-heading h3{display:flex;align-items:center;gap:.5rem}
+.combo-match details>summary{padding:.55rem .9rem;cursor:pointer}
+.combo-match button[aria-pressed="true"]{box-shadow:inset 0 0 0 1px currentColor;font-weight:700}
+.combo-lines{list-style:none;margin:0;padding:0 .9rem;max-height:19rem;overflow:auto}
+.combo-lines li{display:flex;justify-content:space-between;gap:1rem;padding:.58rem 0;border-top:1px solid var(--line,#dce5e0);font-variant-numeric:tabular-nums}
+.combo-lines li>span:first-child{min-width:0;overflow-wrap:anywhere}
+.combo-lines small{display:block;color:var(--muted,#495a55)}
+.combo-copy-panel{border-top:1px solid var(--line,#dce5e0);padding-top:.45rem}
+.combo-copy-panel textarea{width:100%;resize:vertical;min-height:3.4rem}
+@media(max-width:1000px){.combo-form{grid-template-columns:repeat(auto-fit,minmax(min(100%,8.7rem),1fr))}}
+@media(max-width:480px){.combo-form,.combo-form:has(#comboNatureField:not([hidden])){grid-template-columns:repeat(2,minmax(0,1fr))}.combo-form>.button{grid-column:1/-1}}
+
 </style>
   <script>
 
@@ -269,66 +427,82 @@ t.sheetStubs=true}if(t.type=="array"){t.type="binary";var a=xk(e,t);t.type="arra
 </head>
 <body>
 <a class="skip-link" href="#workspace">跳至分析區</a>
-<aside class="sidebar" data-review-id="ledger-analyzer-aside-1" data-review-name="側邊工具 1">
-  <a class="brand" href="#workspace" aria-label="摘要工作台首頁"><svg viewbox="0 0 32 32" aria-hidden="true"><path d="M5 7h22M5 16h15M5 25h22"></path><path class="brand-accent" d="M25 13v6"></path></svg><span>摘要工作台<small>LEDGER / LOCAL</small></span></a>
-  <div class="nav-label">分析工具 <span>01—05</span></div>
-  <span class="mobile-nav-hint" aria-hidden="true">左右滑動切換 →</span>
+<aside class="sidebar" data-review-id="ledger-analyzer-aside-1" data-review-name="功能導覽">
+  <a class="brand" href="#workspace" aria-label="摘要工作台首頁"><svg viewbox="0 0 32 32" aria-hidden="true"><path d="M5 7h22M5 16h15M5 25h22"></path><path class="brand-accent" d="M25 13v6"></path></svg><span>摘要工作台</span></a>
+
+
   <nav id="navigation" role="tablist" aria-label="分析功能" aria-orientation="vertical" data-review-id="ledger-analyzer-navigation" data-review-name="工具切換">
-    <button id="nav-summary" role="tab" aria-controls="summary" aria-selected="true" data-action="navigate" data-mode="summary" type="button"><span class="nav-number">01</span><span>摘要整合<small>分類・調整・輸出</small></span><span class="nav-arrow" aria-hidden="true">↗</span></button>
-    <button id="nav-offset" role="tab" aria-controls="offset" aria-selected="false" tabindex="-1" data-action="navigate" data-mode="offset" type="button"><span class="nav-number">02</span><span>借貸沖銷<small>配對・確認・追蹤</small></span><span class="nav-arrow" aria-hidden="true">↗</span></button>
-    <button id="nav-search" role="tab" aria-controls="search" aria-selected="false" tabindex="-1" data-action="navigate" data-mode="search" type="button"><span class="nav-number">03</span><span>關鍵字搜尋<small>檢索・跨項目分析</small></span><span class="nav-arrow" aria-hidden="true">↗</span></button>
-    <button id="nav-years" role="tab" aria-controls="years" aria-selected="false" tabindex="-1" data-action="navigate" data-mode="years" type="button"><span class="nav-number">04</span><span>年度對比<small>差異・基準比對</small></span><span class="nav-arrow" aria-hidden="true">↗</span></button>
-    <button id="nav-duplicates" role="tab" aria-controls="duplicates" aria-selected="false" tabindex="-1" data-action="navigate" data-mode="duplicates" type="button"><span class="nav-number">05</span><span>重複檢核<small>摘要・金額・來源</small></span><span class="nav-arrow" aria-hidden="true">↗</span></button>
+    <button id="nav-summary" role="tab" aria-controls="summary" aria-selected="true" data-action="navigate" data-mode="summary" type="button"><span class="nav-number">01</span><span>摘要整合</span><span class="nav-arrow" aria-hidden="true">↗</span></button>
+    <button id="nav-offset" role="tab" aria-controls="offset" aria-selected="false" tabindex="-1" data-action="navigate" data-mode="offset" type="button"><span class="nav-number">02</span><span>借貸沖銷</span><span class="nav-arrow" aria-hidden="true">↗</span></button>
+    <button id="nav-search" role="tab" aria-controls="search" aria-selected="false" tabindex="-1" data-action="navigate" data-mode="search" type="button"><span class="nav-number">03</span><span>關鍵字搜尋</span><span class="nav-arrow" aria-hidden="true">↗</span></button>
+    <button id="nav-years" role="tab" aria-controls="years" aria-selected="false" tabindex="-1" data-action="navigate" data-mode="years" type="button"><span class="nav-number">04</span><span>年度對比</span><span class="nav-arrow" aria-hidden="true">↗</span></button>
+    <button id="nav-duplicates" role="tab" aria-controls="duplicates" aria-selected="false" tabindex="-1" data-action="navigate" data-mode="duplicates" type="button"><span class="nav-number">05</span><span>重複檢核</span><span class="nav-arrow" aria-hidden="true">↗</span></button>
+    <button id="nav-amountCombo" role="tab" aria-controls="amountCombo" aria-selected="false" tabindex="-1" data-action="navigate" data-mode="amountCombo" type="button"><span class="nav-number">06</span><span>金額組合</span><span class="nav-arrow" aria-hidden="true">↗</span></button>
   </nav>
-  <div class="sidebar-footer"><span class="local-dot"></span> 本機處理，資料不上傳</div>
+  <div class="sidebar-footer"><span class="local-dot"></span> 本機離線</div>
 </aside>
-<main data-review-id="ledger-analyzer-main-3" data-review-name="主要工作區 3">
-  <header class="topbar" data-review-id="ledger-analyzer-header-4" data-review-name="頂端操作 4"><span class="breadcrumb">工作空間 <span aria-hidden="true">/</span> <strong id="breadcrumbMode">摘要整合</strong></span><div class="topbar-tools"><label for="fontScale">字級</label><input id="fontScale" type="range" min="100" max="130" step="5" value="100" aria-label="介面字級"><output id="fontValue" for="fontScale">100%</output></div></header>
+<main data-review-id="ledger-analyzer-main-3" data-review-name="分析工作區">
+  <header class="topbar" data-review-id="ledger-analyzer-header-4" data-review-name="介面字級"><span class="breadcrumb">工作空間 <span aria-hidden="true">/</span> <strong id="breadcrumbMode">摘要整合</strong></span><div class="topbar-tools"><label for="fontScale">字級</label><input id="fontScale" type="range" min="100" max="130" step="5" value="100" aria-label="介面字級"><output id="fontValue" for="fontScale">100%</output></div></header>
   <div class="stage">
-    <section class="page-intro" data-review-id="ledger-analyzer-section-5" data-review-name="功能區塊 5"><div><p class="eyebrow">EXCEL WORKSPACE</p><h1>帳冊分析，清楚到每一筆。</h1><p>匯入 Excel，開始分類與核對。</p></div><div class="intro-mark" aria-hidden="true"><span>借</span><i></i><span>貸</span></div></section>
-    <section class="import-card" aria-labelledby="importTitle" data-review-id="ledger-analyzer-section-6" data-review-name="功能區塊 6">
-      <div class="section-top"><div><h2 id="importTitle">從一份帳冊開始</h2></div><div class="import-badge-row"><span id="fileBadge" class="pill">尚未匯入</span><button id="changeDataset" class="button quiet small" data-action="toggle-import" aria-expanded="false" hidden type="button">更換資料</button></div></div>
-      <div class="import-layout"><div id="dropzone" class="dropzone"><svg class="file-icon" viewbox="0 0 32 40" aria-hidden="true"><path d="M5 1h15l10 10v27H5zM20 1v10h10M10 19h14M10 25h14M10 31h8"></path></svg><div class="file-field"><label for="fileInput">選擇 Excel，或拖曳至此</label><input id="fileInput" type="file" accept=".xlsx,.xls,.csv"><p id="fileHint">XLSX、XLS、CSV（UTF-8） · 所有工作表 · 本機離線解析</p></div></div><div class="import-actions"><button id="importButton" class="button primary" data-action="import" disabled type="button">解析檔案 <span aria-hidden="true">↗</span></button><button class="button quiet" data-action="demo" type="button">載入示範帳冊</button></div></div>
-      <details class="import-settings"><summary>匯入規則與格式說明</summary><div class="settings-grid"><div><label for="ignoreRules">忽略列規則</label><textarea id="ignoreRules" rows="5">分    類    帳
+    <section class="import-card" aria-labelledby="importTitle" data-review-id="ledger-analyzer-section-6" data-review-name="匯入帳冊">
+      <div class="section-top"><div><h2 id="importTitle">匯入帳冊</h2></div><div class="import-badge-row"><span id="fileBadge" class="pill">尚未匯入</span><button id="changeDataset" class="button quiet small" data-action="toggle-import" aria-expanded="false" hidden type="button">更換資料</button></div></div>
+      <div class="import-layout"><div id="dropzone" class="dropzone"><svg class="file-icon" viewbox="0 0 32 40" aria-hidden="true"><path d="M5 1h15l10 10v27H5zM20 1v10h10M10 19h14M10 25h14M10 31h8"></path></svg><div class="file-field"><label for="fileInput">選擇或拖入帳冊</label><input id="fileInput" type="file" accept=".xlsx,.xls,.csv"><p id="fileHint">XLSX、XLS、UTF-8 CSV</p></div></div><div class="import-actions"><button id="importButton" class="button primary" data-action="import" disabled type="button">解析檔案 <span aria-hidden="true">↗</span></button><button class="button quiet" data-action="demo" type="button">載入示範帳冊</button></div></div>
+      <details class="import-settings"><summary>匯入設定</summary><div class="settings-grid"><div><label for="ignoreRules">忽略列規則</label><textarea id="ignoreRules" rows="5">分    類    帳
 製表日期
 期間：
 上期結轉
 月計:
-累計:</textarea><p class="hint">每行一個文字片段；命中的列會列入匯入紀錄。</p></div><div class="format-guide"><h3>兩種帳冊格式</h3><p>分類帳：以「項目：科目名稱」分段，後接日期、傳票號碼、摘要、借方、貸方欄位。</p><p>一般表格：首列包含上述欄位，另有「項目」或「科目」欄。未指定科目的資料以工作表名稱分組。</p><p>日期支援民國、西元與 Excel 日期值。金額最多兩位小數。空白與表頭會自動略過；異常列可下載核對。</p></div></div></details>
+累計:</textarea><p class="hint">只比對非交易列開頭；排除列可在匯入紀錄核對。</p></div><div class="format-guide"><h3>兩種帳冊格式</h3><p>分類帳：以「項目：科目名稱」分段，後接日期、傳票號碼、摘要、借方、貸方欄位。</p><p>一般表格：首列包含上述欄位，另有「項目」或「科目」欄。未指定科目的資料以工作表名稱分組。</p><p>日期支援民國、西元與 Excel 日期值。金額最多兩位小數。空白與表頭會自動略過；異常列可下載核對。</p></div></div></details>
       <div id="importStatus" class="status" role="status" aria-live="polite" hidden></div>
       <details id="diagnostics" class="diagnostics" hidden><summary id="diagnosticsTitle">匯入紀錄</summary><div id="diagnosticsContent"></div><button class="button secondary" data-action="diagnostics" type="button">下載完整匯入紀錄</button></details>
     </section>
     <section id="datasetStats" class="dataset-stats" aria-label="帳冊概況" hidden data-review-id="ledger-analyzer-datasetStats" data-review-name="資料統計"></section>
     <div id="workspace" class="workspace" tabindex="-1">
       <div class="workspace-heading"><div><p id="modeIndex" class="eyebrow">01 / ORGANIZE</p><h2 id="modeTitle">摘要整合</h2></div><div class="workspace-meta"><span id="workspaceTag" class="pill">等待資料</span><details class="usage-help"><summary>操作提示</summary><div class="usage-content"><p id="modeDescription">將相近摘要歸組，調整標題，保留每筆來源。</p></div></details></div></div>
-      <div id="emptyWorkspace" class="empty-workspace"><div class="empty-ledger" aria-hidden="true"><span></span><span></span><span></span><i></i></div><h3>你的帳冊，從這裡展開。</h3><p>先選擇檔案並解析，或載入示範帳冊，<br>即可探索五項分析工具。</p><button class="button secondary" data-action="choose" type="button">選擇檔案 <span aria-hidden="true">↑</span></button></div>
-      <section id="summary" role="tabpanel" aria-labelledby="nav-summary" tabindex="0" hidden data-review-id="ledger-analyzer-summary" data-review-name="分類帳總覽">
-        <section class="period-bar" aria-labelledby="summaryPeriodTitle" data-review-id="ledger-analyzer-section-9" data-review-name="功能區塊 9"><div class="period-head"><h3 id="summaryPeriodTitle">年度</h3><span id="summaryPeriodStatus" class="period-status" role="status" aria-live="polite"></span><div class="period-actions"><button class="button quiet small" data-action="period-all" data-mode="summary" type="button">全部年度</button><button class="button quiet small" data-action="period-none" data-mode="summary" type="button">清除</button></div></div><div id="summaryYearChips" class="chips period-chips" role="group" aria-label="summary 年度篩選"></div></section><div class="controls summary-controls"><div class="field"><label for="summaryItem">科目</label><select id="summaryItem"></select></div><div class="field"><label for="summaryKeywords">關鍵字 <span class="label-hint">空格分隔，可留白</span></label><input id="summaryKeywords" placeholder="電話費 郵電費 牌照稅" autocomplete="off"></div><button class="button primary" data-action="analyze" type="button">分析關鍵字 <span aria-hidden="true">→</span></button></div>
-        <details id="summaryConfig" class="config-panel" hidden><summary class="config-summary">分類條件 <span id="summaryConfigInfo" class="hint"></span></summary><div class="config-content"><div class="config-top"><h3>確認分類條件</h3><span class="hint">關鍵字較長者優先匹配</span></div><div class="config-top"><span class="field-label">關鍵字</span><button class="button quiet small" data-action="add-keyword" type="button">＋ 新增關鍵字</button></div><div id="keywordEditor" class="keyword-editor"></div><button class="button primary" data-action="classify" type="button">確認並分類 <span aria-hidden="true">→</span></button></div></details>
-        <div class="analysis-grid"><section class="list-panel" data-review-id="ledger-analyzer-section-10" data-review-name="功能區塊 10"><div class="panel-heading"><h3>原始摘要</h3><span id="summaryCount" class="count">0 筆</span></div><div id="summaryOriginal" class="record-list" tabindex="0" aria-label="明細清單"></div></section><section class="list-panel" data-review-id="ledger-analyzer-section-11" data-review-name="功能區塊 11"><div class="panel-heading"><h3>分類結果</h3><button id="undoButton" class="button quiet small" data-action="undo" disabled type="button">撤銷調整</button></div><div id="batchToolbar" class="batch-toolbar" hidden><span id="batchCount"></span><label class="sr-only" for="batchTarget">移動至分組</label><select id="batchTarget"></select><button class="button secondary small" data-action="batch-move" type="button">移動</button><button class="button quiet small" data-action="clear-selection" type="button">清除</button></div><div id="summaryGroups" class="record-list result-list" tabindex="0" aria-label="分類明細清單"></div></section></div>
+      <div id="emptyWorkspace" class="empty-workspace"><p>匯入帳冊後即可開始分析。</p></div>
+      <section id="summary" role="tabpanel" aria-labelledby="nav-summary" tabindex="0" hidden data-review-id="ledger-analyzer-summary" data-review-name="摘要整合">
+        <section class="period-bar" aria-labelledby="summaryPeriodTitle" data-review-id="ledger-analyzer-section-9" data-review-name="摘要整合年度"><div class="period-head"><h3 id="summaryPeriodTitle">年度</h3><span id="summaryPeriodStatus" class="period-status" role="status" aria-live="polite"></span><div class="period-actions"><button class="button quiet small" data-action="period-all" data-mode="summary" type="button">全部年度</button><button class="button quiet small" data-action="period-none" data-mode="summary" type="button">清除</button></div></div><div id="summaryYearChips" class="chips period-chips" role="group" aria-label="年度篩選"></div></section><div class="controls summary-controls"><div class="field"><label for="summaryItem">科目</label><select id="summaryItem"></select></div><div class="field"><label for="summaryKeywords">關鍵字 <span class="label-hint">空格分隔，可留白</span></label><input id="summaryKeywords" placeholder="電話費 郵電費 牌照稅" autocomplete="off"></div><button class="button primary" data-action="analyze" type="button">分析關鍵字 <span aria-hidden="true">→</span></button></div>
+        <details id="summaryConfig" class="config-panel" hidden data-review-id="ledger-analyzer-summaryConfig" data-review-name="分類條件"><summary class="config-summary">分類條件 <span id="summaryConfigInfo" class="hint"></span></summary><div class="config-content"><div class="config-top"><h3>確認分類條件</h3><span class="hint">關鍵字較長者優先匹配</span></div><div class="config-top"><span class="field-label">關鍵字</span><button class="button quiet small" data-action="add-keyword" type="button">＋ 新增關鍵字</button></div><div id="keywordEditor" class="keyword-editor"></div><button class="button primary" data-action="classify" type="button">確認並分類 <span aria-hidden="true">→</span></button></div></details>
+        <div class="analysis-grid"><section class="list-panel" data-review-id="ledger-analyzer-section-10" data-review-name="原始摘要"><div class="panel-heading"><h3>原始摘要</h3><span id="summaryCount" class="count">0 筆</span></div><div id="summaryOriginal" class="record-list" tabindex="0" aria-label="明細清單"></div></section><section class="list-panel" data-review-id="ledger-analyzer-section-11" data-review-name="分類結果"><div class="panel-heading"><h3>分類結果</h3><button id="undoButton" class="button quiet small" data-action="undo" disabled type="button">撤銷調整</button></div><div id="batchToolbar" class="batch-toolbar" hidden><span id="batchCount"></span><label class="sr-only" for="batchTarget">移動至分組</label><select id="batchTarget"></select><button class="button secondary small" data-action="batch-move" type="button">移動</button><button class="button quiet small" data-action="clear-selection" type="button">清除</button></div><div id="summaryGroups" class="record-list result-list" tabindex="0" aria-label="分類明細清單"></div></section></div>
       </section>
       <section id="offset" role="tabpanel" aria-labelledby="nav-offset" tabindex="0" hidden data-review-id="ledger-analyzer-offset" data-review-name="沖銷配對">
-        <section class="period-bar" aria-labelledby="offsetPeriodTitle" data-review-id="ledger-analyzer-section-13" data-review-name="功能區塊 13"><div class="period-head"><h3 id="offsetPeriodTitle">年度</h3><span id="offsetPeriodStatus" class="period-status" role="status" aria-live="polite"></span><div class="period-actions"><button class="button quiet small" data-action="period-all" data-mode="offset" type="button">全部年度</button><button class="button quiet small" data-action="period-none" data-mode="offset" type="button">清除</button></div></div><div id="offsetYearChips" class="chips period-chips" role="group" aria-label="offset 年度篩選"></div></section><div class="controls offset-controls"><div class="field"><label for="offsetItem">科目</label><select id="offsetItem"></select></div><div class="field"><label for="offsetNature">淨額正負基準</label><select id="offsetNature"><option value="debit">借方為正</option><option value="credit">貸方為正</option></select></div><button class="button primary" data-action="offset" type="button">建立沖銷配對 <span aria-hidden="true">→</span></button></div>
-        <div id="offsetMetrics" class="mini-metrics" hidden></div><div class="offset-grid"><section class="list-panel" data-review-id="ledger-analyzer-section-14" data-review-name="功能區塊 14"><div class="panel-heading"><h3>已沖銷</h3><span id="completeCount" class="count">0 組</span></div><div id="offsetComplete" class="record-list" tabindex="0" aria-label="明細清單"></div></section><section class="list-panel" data-review-id="ledger-analyzer-section-15" data-review-name="功能區塊 15"><div class="panel-heading"><h3>待確認</h3><span id="pendingCount" class="count">0 組</span></div><div id="offsetPending" class="record-list" tabindex="0" aria-label="明細清單"></div></section><section class="list-panel" data-review-id="ledger-analyzer-section-16" data-review-name="功能區塊 16"><div class="panel-heading"><h3>未沖銷</h3><span id="remainingCount" class="count">0 筆</span></div><div class="amount-search"><label for="amountTarget">依淨額搜尋 <span class="label-hint">含 2–3 筆組合</span></label><div class="input-action"><input id="amountTarget" inputmode="decimal" placeholder="例：1200 或 -500"><button class="button secondary small" data-action="amount-search" type="button">搜尋</button><button class="button quiet small" data-action="amount-clear" type="button">清除</button></div><div id="amountResults"></div></div><div id="offsetRemaining" class="record-list" tabindex="0" aria-label="明細清單"></div></section></div>
+        <section class="period-bar" aria-labelledby="offsetPeriodTitle" data-review-id="ledger-analyzer-section-13" data-review-name="借貸沖銷年度"><div class="period-head"><h3 id="offsetPeriodTitle">年度</h3><span id="offsetPeriodStatus" class="period-status" role="status" aria-live="polite"></span><div class="period-actions"><button class="button quiet small" data-action="period-all" data-mode="offset" type="button">全部年度</button><button class="button quiet small" data-action="period-none" data-mode="offset" type="button">清除</button></div></div><div id="offsetYearChips" class="chips period-chips" role="group" aria-label="年度篩選"></div></section><div class="controls offset-controls"><div class="field"><label for="offsetItem">科目</label><select id="offsetItem"></select></div><div class="field"><label for="offsetNature">淨額正負基準</label><select id="offsetNature"><option value="debit">借方為正</option><option value="credit">貸方為正</option></select></div><button class="button primary" data-action="offset" type="button">建立沖銷配對 <span aria-hidden="true">→</span></button></div>
+        <div id="offsetMetrics" class="mini-metrics" hidden></div><div class="offset-grid"><section class="list-panel" data-review-id="ledger-analyzer-section-14" data-review-name="已沖銷"><div class="panel-heading"><h3>已沖銷</h3><span id="completeCount" class="count">0 組</span></div><div id="offsetComplete" class="record-list" tabindex="0" aria-label="明細清單"></div></section><section class="list-panel" data-review-id="ledger-analyzer-section-15" data-review-name="待確認配對"><div class="panel-heading"><h3>待確認</h3><span id="pendingCount" class="count">0 組</span></div><div id="offsetPending" class="record-list" tabindex="0" aria-label="明細清單"></div></section><section class="list-panel" data-review-id="ledger-analyzer-section-16" data-review-name="未沖銷明細"><div class="panel-heading"><h3>未沖銷</h3><span id="remainingCount" class="count">0 筆</span></div><div class="amount-search" data-review-id="ledger-analyzer-amountSearch" data-review-name="沖銷金額搜尋"><label for="amountTarget">依淨額搜尋 <span class="label-hint">含 2–3 筆組合</span></label><div class="input-action"><input id="amountTarget" inputmode="decimal" placeholder="例：1200 或 -500"><button class="button secondary small" data-action="amount-search" type="button">搜尋</button><button class="button quiet small" data-action="amount-clear" type="button">清除</button></div><div id="amountResults"></div></div><div id="offsetRemaining" class="record-list" tabindex="0" aria-label="明細清單"></div></section></div>
       </section>
       <section id="search" role="tabpanel" aria-labelledby="nav-search" tabindex="0" hidden data-review-id="ledger-analyzer-search" data-review-name="摘要查詢">
-        <section class="period-bar" aria-labelledby="searchPeriodTitle" data-review-id="ledger-analyzer-section-18" data-review-name="功能區塊 18"><div class="period-head"><h3 id="searchPeriodTitle">年度</h3><span id="searchPeriodStatus" class="period-status" role="status" aria-live="polite"></span><div class="period-actions"><button class="button quiet small" data-action="period-all" data-mode="search" type="button">全部年度</button><button class="button quiet small" data-action="period-none" data-mode="search" type="button">清除</button></div></div><div id="searchYearChips" class="chips period-chips" role="group" aria-label="search 年度篩選"></div></section><section class="item-filter" aria-labelledby="searchItemTitle" data-review-id="ledger-analyzer-section-19" data-review-name="功能區塊 19"><div class="item-filter-head"><div><h3 id="searchItemTitle">科目 <span id="searchItemCount" class="count"></span></h3></div><div class="field item-filter-query"><label class="sr-only" for="searchItemQuery">查找篩選科目名稱</label><input id="searchItemQuery" type="search" placeholder="查找科目名稱"></div></div><div id="searchItemChips" class="item-filter-chips" role="group" aria-label="搜尋科目篩選" tabindex="0" title="可複選科目；跨科目分組保留對照明細"></div><p id="searchItemStatus" class="item-filter-status" role="status" aria-live="polite"></p></section>
+        <section class="period-bar" aria-labelledby="searchPeriodTitle" data-review-id="ledger-analyzer-section-18" data-review-name="搜尋年度"><div class="period-head"><h3 id="searchPeriodTitle">年度</h3><span id="searchPeriodStatus" class="period-status" role="status" aria-live="polite"></span><div class="period-actions"><button class="button quiet small" data-action="period-all" data-mode="search" type="button">全部年度</button><button class="button quiet small" data-action="period-none" data-mode="search" type="button">清除</button></div></div><div id="searchYearChips" class="chips period-chips" role="group" aria-label="年度篩選"></div></section><details class="secondary-filter"><summary>科目篩選</summary><section class="item-filter" aria-labelledby="searchItemTitle" data-review-id="ledger-analyzer-section-19" data-review-name="搜尋科目篩選"><div class="item-filter-head"><div><h3 id="searchItemTitle">科目 <span id="searchItemCount" class="count"></span></h3></div><div class="field item-filter-query"><label class="sr-only" for="searchItemQuery">查找篩選科目名稱</label><input id="searchItemQuery" type="search" placeholder="查找科目名稱"></div></div><div id="searchItemChips" class="item-filter-chips" role="group" aria-label="搜尋科目篩選" tabindex="0" title="可複選科目；跨科目分組保留對照明細"></div><p id="searchItemStatus" class="item-filter-status" role="status" aria-live="polite"></p></section></details>
         <form id="searchForm" class="controls search-controls" data-review-id="ledger-analyzer-searchForm" data-review-name="查詢條件"><div class="field"><label for="searchKeyword">摘要關鍵字 <span class="label-hint">可留白</span></label><input id="searchKeyword" type="search" placeholder="輸入關鍵字；留白查看全帳冊"></div><div class="field"><label for="searchSide">借／貸方向</label><select id="searchSide"><option value="same">借貸分開</option><option value="debit">只借方</option><option value="credit">只貸方</option><option value="all">全部借貸</option></select></div><button class="button primary" type="submit">查看結果 <span aria-hidden="true">↗</span></button></form>
         <div class="search-options"><label class="check-label"><input id="crossSearch" type="checkbox" checked> 關鍵字搜尋時，同時分析跨項目</label><button class="button secondary small" data-action="cross-scan" type="button">查看全部相同摘要</button></div>
         <p id="searchScope" class="analysis-scope" role="status" aria-live="polite"></p>
-        <div class="analysis-grid"><section class="list-panel" data-review-id="ledger-analyzer-section-21" data-review-name="功能區塊 21"><div class="panel-heading"><h3 id="searchResultsTitle">帳冊明細</h3><span id="searchCount" class="count">0 筆</span></div><div id="searchResults" class="record-list" tabindex="0" aria-label="明細清單"></div></section><section class="list-panel" data-review-id="ledger-analyzer-section-22" data-review-name="功能區塊 22"><div class="panel-heading"><h3>跨項目分析</h3><span id="crossCount" class="count">0 組</span></div><div id="crossResults" class="record-list" tabindex="0" aria-label="明細清單"></div></section></div>
+        <div class="analysis-grid"><section class="list-panel" data-review-id="ledger-analyzer-section-21" data-review-name="搜尋結果"><div class="panel-heading"><h3 id="searchResultsTitle">帳冊明細</h3><span id="searchCount" class="count">0 筆</span></div><div id="searchResults" class="record-list" tabindex="0" aria-label="明細清單"></div></section><section class="list-panel" data-review-id="ledger-analyzer-section-22" data-review-name="跨科目分析"><div class="panel-heading"><h3>跨項目分析</h3><span id="crossCount" class="count">0 組</span></div><div id="crossResults" class="record-list" tabindex="0" aria-label="明細清單"></div></section></div>
       </section>
       <section id="years" role="tabpanel" aria-labelledby="nav-years" tabindex="0" hidden data-review-id="ledger-analyzer-years" data-review-name="年度比較">
-        <div class="controls year-controls"><div class="field"><label for="yearItem">科目</label><select id="yearItem"></select></div><div class="field"><label for="baseYear">基準年度 <span class="label-hint">可選</span></label><select id="baseYear"></select></div><button class="button primary" data-action="compare" type="button">執行對比 <span aria-hidden="true">→</span></button></div><fieldset class="year-selector"><legend>對比年度 <span class="label-hint">可選兩個以上</span></legend><div class="year-selection-head"><p id="yearSelectionInfo" class="hint" role="status"></p><div class="button-row"><button class="button secondary small" data-action="years-all" type="button">全部年度</button><button class="button quiet small" data-action="years-available" type="button">有資料年度</button></div></div><div id="compareYearChips" class="chips"></div></fieldset><div id="yearResults"></div>
+        <div class="controls year-controls"><div class="field"><label for="yearItem">科目</label><select id="yearItem"></select></div><div class="field"><label for="baseYear">基準年度 <span class="label-hint">可選</span></label><select id="baseYear"></select></div><button class="button primary" data-action="compare" type="button">執行對比 <span aria-hidden="true">→</span></button></div><fieldset class="year-selector"><legend>對比年度 <span class="label-hint">可選兩個以上</span></legend><div class="year-selection-head"><p id="yearSelectionInfo" class="hint" role="status"></p><div class="button-row"><button class="button secondary small" data-action="years-all" type="button">全部年度</button><button class="button quiet small" data-action="years-available" type="button">有資料年度</button></div></div><div id="compareYearChips" class="chips"></div></fieldset><div id="yearResults" data-review-id="ledger-analyzer-yearResults" data-review-name="年度對比結果"></div>
       </section>
-      <section id="duplicates" role="tabpanel" aria-labelledby="nav-duplicates" tabindex="0" hidden data-review-id="ledger-analyzer-duplicates" data-review-name="重複檢查">
-        <section class="period-bar" aria-labelledby="duplicatesPeriodTitle" data-review-id="ledger-analyzer-section-25" data-review-name="功能區塊 25"><div class="period-head"><h3 id="duplicatesPeriodTitle">年度</h3><span id="duplicatesPeriodStatus" class="period-status" role="status" aria-live="polite"></span><div class="period-actions"><button class="button quiet small" data-action="period-all" data-mode="duplicates" type="button">全部年度</button><button class="button quiet small" data-action="period-none" data-mode="duplicates" type="button">清除</button></div></div><div id="duplicatesYearChips" class="chips period-chips" role="group" aria-label="duplicates 年度篩選"></div></section><section class="item-filter" aria-labelledby="duplicatesItemTitle" data-review-id="ledger-analyzer-section-26" data-review-name="功能區塊 26"><div class="item-filter-head"><div><h3 id="duplicatesItemTitle">科目 <span id="duplicatesItemCount" class="count"></span></h3></div><div class="field item-filter-query"><label class="sr-only" for="duplicatesItemQuery">查找篩選科目名稱</label><input id="duplicatesItemQuery" type="search" placeholder="查找科目名稱"></div></div><div id="duplicatesItemChips" class="item-filter-chips" role="group" aria-label="重複檢核科目篩選" tabindex="0" title="可複選科目；跨科目分組保留對照明細"></div><p id="duplicatesItemStatus" class="item-filter-status" role="status" aria-live="polite"></p></section>
-        <div class="controls duplicate-controls"><div class="field"><label for="duplicateType">檢核條件</label><select id="duplicateType"><option value="amount">同摘要＋同金額</option><option value="summary" selected>同摘要</option><option value="keyword">輸入關鍵字（不限金額）</option></select></div><div class="field"><label for="duplicateSide">借／貸方向</label><select id="duplicateSide"><option value="same">借貸分開</option><option value="debit">只借方</option><option value="credit">只貸方</option><option value="all">全部借貸</option></select></div><div class="field"><label for="duplicateKeyword">摘要關鍵字 <span id="duplicateKeywordHint" class="label-hint">可留白</span></label><input id="duplicateKeyword" type="search" placeholder="例：某某公司、王先生"></div><button class="button primary" data-action="duplicates" type="button">執行重複檢核 <span aria-hidden="true">→</span></button></div>
-        <p id="duplicateScope" class="analysis-scope" role="status" aria-live="polite"></p><div id="duplicateMetrics" class="mini-metrics" hidden></div><div id="duplicateResults" class="record-list wide-list" tabindex="0" aria-label="檢核明細清單"></div>
+      <section id="duplicates" role="tabpanel" aria-labelledby="nav-duplicates" tabindex="0" hidden data-review-id="ledger-analyzer-duplicates" data-review-name="重複檢核">
+        <section class="period-bar" aria-labelledby="duplicatesPeriodTitle" data-review-id="ledger-analyzer-section-25" data-review-name="重複檢核年度"><div class="period-head"><h3 id="duplicatesPeriodTitle">年度</h3><span id="duplicatesPeriodStatus" class="period-status" role="status" aria-live="polite"></span><div class="period-actions"><button class="button quiet small" data-action="period-all" data-mode="duplicates" type="button">全部年度</button><button class="button quiet small" data-action="period-none" data-mode="duplicates" type="button">清除</button></div></div><div id="duplicatesYearChips" class="chips period-chips" role="group" aria-label="年度篩選"></div></section><details class="secondary-filter"><summary>科目篩選</summary><section class="item-filter" aria-labelledby="duplicatesItemTitle" data-review-id="ledger-analyzer-section-26" data-review-name="重複檢核科目篩選"><div class="item-filter-head"><div><h3 id="duplicatesItemTitle">科目 <span id="duplicatesItemCount" class="count"></span></h3></div><div class="field item-filter-query"><label class="sr-only" for="duplicatesItemQuery">查找篩選科目名稱</label><input id="duplicatesItemQuery" type="search" placeholder="查找科目名稱"></div></div><div id="duplicatesItemChips" class="item-filter-chips" role="group" aria-label="重複檢核科目篩選" tabindex="0" title="可複選科目；跨科目分組保留對照明細"></div><p id="duplicatesItemStatus" class="item-filter-status" role="status" aria-live="polite"></p></section></details>
+        <div class="controls duplicate-controls"><div class="field"><label for="duplicateScopeSelect">檢核範圍</label><select id="duplicateScopeSelect"><option value="cross">跨科目對照</option><option value="same">同科目疑似重複</option></select></div><div class="field"><label for="duplicateType">檢核條件</label><select id="duplicateType"><option value="amount">同摘要＋同金額</option><option value="summary" selected>同摘要</option><option value="keyword">輸入關鍵字（不限金額）</option></select></div><div class="field"><label for="duplicateSide">借／貸方向</label><select id="duplicateSide"><option value="same">借貸分開</option><option value="debit">只借方</option><option value="credit">只貸方</option><option value="all">全部借貸</option></select></div><div class="field"><label for="duplicateKeyword">摘要關鍵字 <span id="duplicateKeywordHint" class="label-hint">可留白</span></label><input id="duplicateKeyword" type="search" placeholder="例：某某公司、王先生"></div><button class="button primary" data-action="duplicates" type="button">執行重複檢核 <span aria-hidden="true">→</span></button></div>
+        <p id="duplicateScope" class="analysis-scope" role="status" aria-live="polite"></p><div id="duplicateMetrics" class="mini-metrics" hidden></div><div id="duplicateResults" class="record-list wide-list" tabindex="0" aria-label="檢核明細清單" data-review-id="ledger-analyzer-duplicateResults" data-review-name="重複檢核明細"></div>
+      </section>
+      <section id="amountCombo" class="combo-tool" role="tabpanel" aria-labelledby="nav-amountCombo" tabindex="0" hidden data-review-id="ledger-combination" data-review-name="金額組合">
+        <form id="comboForm" class="controls combo-form" data-review-id="ledger-combination-form" data-review-name="金額組合條件">
+          <div class="field"><label for="comboItem">科目</label><select id="comboItem"></select></div>
+          <div class="field"><label for="comboYear">年度</label><select id="comboYear"></select></div>
+          <div class="field"><label for="comboSide">計算方式</label><select id="comboSide"><option value="debit">借方加總</option><option value="credit">貸方加總</option><option value="net">總額（借貸相減）</option></select></div>
+          <div id="comboNatureField" class="field" hidden><label for="comboNature">科目正常餘額</label><select id="comboNature"><option value="">選擇借方或貸方</option><option value="debit">借方為正：借－貸</option><option value="credit">貸方為正：貸－借</option></select></div>
+          <div class="field"><label for="comboTarget">目標金額</label><input id="comboTarget" inputmode="decimal" required placeholder="例如 3,250"></div>
+          <button id="comboSubmit" class="button primary" type="submit">找金額組合</button>
+        </form>
+        <p id="comboStatus" class="combo-status" role="status" aria-live="polite" hidden></p>
+        <div id="comboResults" class="combo-results" data-review-id="ledger-combination-results" data-review-name="比對結果"></div>
+        <div id="comboCopyPanel" class="combo-copy-panel" data-review-id="ledger-combination-summary" data-review-name="組合摘要" hidden>
+          <div class="panel-heading"><label for="comboCopyText">可複製摘要</label><button id="comboCopy" class="button secondary small" type="button">複製摘要</button></div>
+          <textarea id="comboCopyText" readonly rows="2"></textarea>
+        </div>
       </section>
       <section id="outputSection" class="output-panel" aria-labelledby="outputTitle" hidden data-review-id="ledger-analyzer-outputSection" data-review-name="報表匯出"><div class="panel-heading"><div><h3 id="outputTitle">摘要整合輸出</h3></div><div class="button-row"><button id="copyButton" class="button secondary small" data-action="copy" disabled type="button">複製結果</button><button id="downloadButton" class="button quiet small" data-action="download" disabled type="button">下載 TXT <span aria-hidden="true">↓</span></button></div></div><label class="sr-only" for="output">分析輸出文字</label><textarea id="output" readonly rows="6" placeholder=""></textarea></section>
     </div>
-    <footer class="page-footer" data-review-id="ledger-analyzer-footer-28" data-review-name="版本資訊 28"><span>摘要工作台 / v4.4</span><span>本機處理 · 重新整理前請下載結果</span></footer>
+    <footer class="page-footer" data-review-id="ledger-analyzer-footer-28" data-review-name="版本資訊"><span>摘要工作台 / v4.5.0</span><span>本機處理 · 重新整理前請下載結果</span></footer>
   </div>
 </main>
 <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
@@ -347,6 +521,7 @@ t.sheetStubs=true}if(t.type=="array"){t.type="binary";var a=xk(e,t);t.type="arra
   const total = (entries, side) => entries.reduce((sum, e) => add(sum, e[side]), 0);
   const pause = () => new Promise(resolve => setTimeout(resolve, 0));
   const MODES = {
+    amountCombo: ['06 / MATCH','金額組合','依科目與借貸方向，找出符合目標金額的明細。'],
     summary: ['01 / ORGANIZE','摘要整合','將相近摘要歸組，調整標題，保留每筆來源。'],
     offset: ['02 / RECONCILE','借貸沖銷','找出借貸配對，逐筆確認，追蹤尚未沖銷的金額。'],
     search: ['03 / EXPLORE','關鍵字搜尋','直接查看全帳冊相同摘要的跨項目記錄，也可輸入關鍵字縮小範圍。'],
@@ -453,12 +628,13 @@ t.sheetStubs=true}if(t.type=="array"){t.type="binary";var a=xk(e,t);t.type="arra
         const diag = reason => result.diagnostics.push({sheet:name,row:rowIndex+1,reason,content:row.map(tidy).join(' | ')});
         const header=detectHeader(row);
         if (header) {columns=header;result.headers++;continue;}
-        const itemMatch=text.match(/(?:^|\s)項\s*目\s*[:：]\s*(.+)$/) || text.match(/^項\s*目\s*[:：]\s*(.+)$/);
-        if (itemMatch) {currentItem=tidy(itemMatch[1]);result.headers++;continue;}
-        if (compactRules.some(rule => clean(text).includes(rule))) {diag('忽略規則命中');continue;}
-        if (!columns) {diag('未找到可辨識的欄位表頭');continue;}
-        const date=parseDate(row[columns.date]);
-        if (!date) {diag('日期無法辨識或不合法');continue;}
+        const date=columns ? parseDate(row[columns.date]) : null;
+        if(!date){
+          const itemMatch=text.match(/^項\s*目\s*[:：]\s*(.+)$/);
+          if (itemMatch) {currentItem=tidy(itemMatch[1]);result.headers++;continue;}
+          if (compactRules.some(rule => clean(text).startsWith(rule))) {diag('非交易列：忽略規則命中');continue;}
+          diag(columns?'日期無法辨識或不合法':'未找到可辨識的欄位表頭');continue;
+        }
         let debit,credit;
         try {debit=parseMoney(row[columns.debit]);credit=parseMoney(row[columns.credit]);}
         catch(error) {diag(error.message);continue;}
@@ -504,6 +680,7 @@ t.sheetStubs=true}if(t.type=="array"){t.type="binary";var a=xk(e,t);t.type="arra
         }};
       });
       const result=await parseSheets(sheets,$('ignoreRules').value.split('\n'));
+      if(!approveDatasetReplacement()){status('已取消更換；原帳冊和調整仍保留。','warning');return;}
       installDataset(result,file.name);
       status(`匯入完成：${result.entries.length.toLocaleString()} 筆、${result.items.size} 個項目、${sheets.length} 張工作表。${result.diagnostics.length ? `另有 ${result.diagnostics.length} 列未納入，請展開匯入紀錄核對。` : '所有有效日期明細已納入。'}`,result.diagnostics.length ? 'warning' : 'success');
     } catch(error) {
@@ -520,19 +697,28 @@ t.sheetStubs=true}if(t.type=="array"){t.type="binary";var a=xk(e,t);t.type="arra
     $('diagnosticsTitle').textContent=`最近匯入紀錄 · ${list.length.toLocaleString()} 列未納入`;
     $('diagnosticsContent').innerHTML=list.slice(0,50).map(d => `<div class="diagnostic-row"><span>${esc(d.sheet)} / 第 ${d.row} 列</span><div>${esc(d.reason)}<p class="hint">${esc(d.content)}</p></div></div>`).join('')+(list.length>50 ? '<p class="hint">此處顯示前 50 列。下載可查看完整紀錄。</p>' : '');
   }
+  function hasLedgerEdits() {
+    return state.summary.undo.length>0||state.offset.complete.length>0||
+      [...summaryDrafts.values()].some(d=>d.undo.length>0)||[...offsetDrafts.values()].some(d=>d.complete.length>0);
+  }
+  function approveDatasetReplacement(){
+    return !hasLedgerEdits()||window.confirm('更換帳冊會清除這頁的手動分組與沖銷確認。確定更換？');
+  }
+  window.addEventListener('beforeunload',e=>{if(hasLedgerEdits()){e.preventDefault();e.returnValue='';}});
   function installDataset(result, filename) {
     state.entries=result.entries; state.items=result.items; state.diagnostics=result.diagnostics; state.filename=filename;
     document.body.classList.add('data-ready');$('changeDataset').hidden=false;$('changeDataset').setAttribute('aria-expanded','false');document.querySelector('.import-card').classList.add('compact');$('importTitle').textContent='目前帳冊';
-    state.outputs={}; state.limits.clear(); state.expanded.clear();
+    state.outputs={}; state.limits.clear(); state.expanded.clear();summaryDrafts.clear();offsetDrafts.clear();
     state.periods=Object.fromEntries(['summary','offset','search','duplicates'].map(mode=>[mode,new Set(bookYears())]));
     state.itemFilters={search:new Set(),duplicates:new Set()};$('searchItemQuery').value=$('duplicatesItemQuery').value='';
     state.summary={item:'',keywords:[],years:new Set(),groups:[],selected:new Set(),undo:[],analyzed:false,classified:false,nextId:0};
     state.offset={item:'',nature:'debit',legs:[],complete:[],rejected:new Set(),pending:[],remaining:[],selected:new Set(),hits:new Set(),combos:[],ready:false};
     state.search={results:null,cross:null,keyword:'',scanned:false};state.years={item:'',selected:new Set(),result:null};state.duplicates={result:null,type:'summary'};
     $('summaryKeywords').value='';$('searchKeyword').value='';$('amountTarget').value='';$('crossSearch').checked=true;
-    $('duplicateType').value='summary';$('duplicateKeyword').value='';$('searchSide').value=$('duplicateSide').value='same';$('summaryConfig').hidden=true;
+    $('duplicateScopeSelect').value='cross';$('duplicateType').value='summary';$('duplicateKeyword').value='';$('searchSide').value=$('duplicateSide').value='same';$('summaryConfig').hidden=true;
     const names=[...state.items.keys()]; const options=names.map(name => `<option value="${esc(name)}">${esc(name)} (${state.items.get(name).length} 筆)</option>`).join('');
     for (const id of ['summaryItem','offsetItem','yearItem']) $(id).innerHTML=options;
+    installComboOptions();
     const years=[...new Set(state.entries.map(e => e.year))].sort((a,b)=>a-b);
     for(const mode of Object.keys(state.periods))renderPeriod(mode);
     $('fileBadge').textContent=filename; $('fileBadge').className='pill ready';
@@ -547,7 +733,7 @@ t.sheetStubs=true}if(t.type=="array"){t.type="binary";var a=xk(e,t);t.type="arra
     renderDiagnostics();selectSummaryItem();selectOffsetItem();selectYearItem();renderSearch();renderDuplicates();navigate(state.mode);
   }
   async function demo() {
-    if (state.importing) return;
+    if (state.importing||!approveDatasetReplacement()) return;
     const rows=[['項目','日期','傳票號碼','摘要','借方','貸方'],
       ['郵電費(借)','113-01-05','113010001','11301電話費',1200,0],['郵電費(借)','113-02-05','113020001','11302電話費',1200,0],
       ['郵電費(借)','113-03-05','113030001','11303電話費',1350,0],['郵電費(借)','114-01-05','114010001','11401電話費',1250,0],
@@ -587,14 +773,31 @@ t.sheetStubs=true}if(t.type=="array"){t.type="binary";var a=xk(e,t);t.type="arra
   }
   function applyPeriod(mode) {
     renderPeriod(mode);
-    if(mode==='summary'){const s=state.summary;s.years=state.periods.summary;s.classified=false;s.groups=[];s.selected.clear();s.undo=[];clearResultView('summary-');setOutput('summary','');renderSummary();if(s.analyzed)renderSummaryConfig();}
-    if(mode==='offset'){resetOffsetResults();renderOffset();}
+    if(mode==='summary')selectSummaryItem();
+    if(mode==='offset')selectOffsetItem();
     if(mode==='search')searchEntries(state.search.scanned);
     if(mode==='duplicates')checkDuplicates();
   }
+  const summaryDrafts=new Map();
   function selectSummaryItem() {
-    const s=state.summary;s.item=$('summaryItem').value;s.years=state.periods.summary;s.keywords=[];s.groups=[];s.selected.clear();s.undo=[];s.analyzed=s.classified=false;s.nextId=0;
-    $('summaryConfig').hidden=true;state.expanded.clear();setOutput('summary','');renderSummary();
+    const item=$('summaryItem').value,years=new Set(state.periods.summary);
+    const key=JSON.stringify([item,[...years].sort((a,b)=>a-b)]);
+    const old=state.summary;
+    if(old.scope===key)return;
+    if(old.scope&&(old.analyzed||old.classified||$('summaryKeywords').value.trim())){
+      old.keywordText=$('summaryKeywords').value;old.configOpen=$('summaryConfig').open;
+      summaryDrafts.set(old.scope,old);
+    }
+    const restored=summaryDrafts.get(key);
+    summaryDrafts.delete(key);
+    state.summary=restored||{scope:key,item,years,keywords:[],groups:[],selected:new Set(),undo:[],analyzed:false,classified:false,nextId:0};
+    const current=state.summary;
+    $('summaryKeywords').value=current.keywordText||'';$('summaryConfig').hidden=!current.analyzed;
+    $('summaryConfig').open=!!current.configOpen;
+    clearResultView('summary-');setOutput('summary','');
+    if(current.classified&&current.groups.length)state.expanded.add(`summary-${current.groups[0].id}`);
+    if(current.analyzed)renderSummaryConfig();
+    renderSummary();
   }
   function renderSummary() {
     const s=state.summary;const entries=itemEntries(s.item).filter(e=>s.years.has(e.year));
@@ -648,7 +851,8 @@ t.sheetStubs=true}if(t.type=="array"){t.type="binary";var a=xk(e,t);t.type="arra
     const keywords=[...new Set(s.keywords.map(tidy).filter(Boolean))].sort((a,b)=>b.length-a.length);
     for(const keyword of keywords) {const matched=entries.filter(e=>!used.has(e.id)&&e.summary.includes(keyword));if(matched.length){matched.forEach(e=>used.add(e.id));groups.push({id:s.nextId++,key:keyword,title:groupTitle(keyword,matched),entries:matched});}}
     const other=entries.filter(e=>!used.has(e.id));if(other.length)groups.push({id:s.nextId++,key:'其他',title:'其他',entries:other});
-    s.groups=groups;s.classified=true;s.undo=[];s.selected.clear();state.expanded.clear();if(groups.length)state.expanded.add(`summary-${groups[0].id}`);$('summaryConfig').open=false;renderSummary();toast(`已分類 ${entries.length} 筆，共 ${groups.length} 組。`);
+    if(s.classified)snapshotGroups();
+    s.groups=groups;s.classified=true;s.selected.clear();clearResultView('summary-');if(groups.length)state.expanded.add(`summary-${groups[0].id}`);$('summaryConfig').open=false;renderSummary();toast(`已分類 ${entries.length} 筆，共 ${groups.length} 組。`);
   }
   function snapshotGroups() {
     const s=state.summary;s.undo.push({groups:s.groups.map(g=>({...g,entries:[...g.entries]})),selected:new Set(s.selected)});if(s.undo.length>30)s.undo.shift();
@@ -675,11 +879,19 @@ t.sheetStubs=true}if(t.type=="array"){t.type="binary";var a=xk(e,t);t.type="arra
     });
     setOutput('summary',`【摘要整合】\n來源：${state.filename}\n項目：${s.item}\n年度：${[...s.years].sort((a,b)=>a-b).join('、')}\n${lines.join('、')}\n【總計】借 ${money(total(entries,'debit'))} / 貸 ${money(total(entries,'credit'))} / ${entries.length} 筆\n未納入本次分類：${itemEntries(s.item).filter(e=>s.years.has(e.year)).length-entries.length} 筆`);
   }
-  function resetOffsetResults() {
-    amountSearchToken++;const o=state.offset;o.legs=[];o.complete=[];o.pending=[];o.remaining=[];o.rejected.clear();o.selected.clear();o.hits.clear();o.combos=[];o.amountSearched=false;o.ready=false;$('amountTarget').value='';setOutput('offset','');
-  }
+  const offsetDrafts=new Map();
   function selectOffsetItem() {
-    const o=state.offset;o.item=$('offsetItem').value;o.nature=/[（(]貸[）)]/.test(o.item)?'credit':'debit';$('offsetNature').value=o.nature;resetOffsetResults();renderOffset();
+    const item=$('offsetItem').value,key=JSON.stringify([item,[...state.periods.offset].sort((a,b)=>a-b)]);
+    const old=state.offset;
+    if(old.scope===key)return;
+    if(old.scope&&old.ready)offsetDrafts.set(old.scope,old);
+    amountSearchToken++;
+    const restored=offsetDrafts.get(key);
+    offsetDrafts.delete(key);
+    const nature=/[（(]貸[）)]/.test(item)?'credit':'debit';
+    state.offset=restored||{scope:key,item,nature,legs:[],complete:[],pending:[],remaining:[],rejected:new Set(),selected:new Set(),hits:new Set(),combos:[],ready:false};
+    clearOffsetAmount();$('amountTarget').value='';$('offsetNature').value=state.offset.nature;clearResultView('offset-');
+    setOutput('offset','');renderOffset();
   }
   const amountOf = leg => leg.amount * (leg.side===state.offset.nature ? 1 : -1);
   function makeLegs(entries) {
@@ -687,13 +899,16 @@ t.sheetStubs=true}if(t.type=="array"){t.type="binary";var a=xk(e,t);t.type="arra
     return entries.flatMap(entry=>['debit','credit'].filter(side=>entry[side]!==0).map(side=>({id:`${entry.id}-${side}`,entry,side,amount:Math.abs(entry[side]),effective:entry[side]<0?(side==='debit'?'credit':'debit'):side}))).map(leg=>({...leg,side:leg.effective}));
   }
   function pairKey(d,c) {return `${d.id}|${c.id}`;}
+  function clearOffsetAmount() {
+    amountSearchToken++;const o=state.offset;o.hits.clear();o.combos=[];o.amountSearched=false;o.amountLimited=false;
+  }
   function buildOffset() {
-    amountSearchToken++;const o=state.offset;if(!state.periods.offset.size){toast('請至少選擇一個年度。','warning');return;}o.legs=makeLegs(itemEntries(o.item).filter(e=>inPeriod('offset',e)));o.complete=[];o.rejected.clear();o.selected.clear();o.hits.clear();o.combos=[];o.amountSearched=false;o.ready=true;
-    const debits=o.legs.filter(l=>l.side==='debit'),credits=o.legs.filter(l=>l.side==='credit');
-    const creditIndex=new Map();for(const c of credits){const key=JSON.stringify([c.amount,clean(c.entry.summary)]);if(!creditIndex.has(key))creditIndex.set(key,[]);creditIndex.get(key).push(c);}
-    const used=new Set();
-    for(const d of debits){if(!clean(d.entry.summary))continue;const queue=creditIndex.get(JSON.stringify([d.amount,clean(d.entry.summary)]));const index=queue?.findIndex(c=>c.entry.id!==d.entry.id) ?? -1;if(index>=0){const c=queue.splice(index,1)[0];o.complete.push({debit:d,credit:c,type:'摘要與金額一致'});used.add(d.id);used.add(c.id);}}
-    o.remaining=o.legs.filter(l=>!used.has(l.id));refreshCandidates();renderOffset();toast(`已沖銷 ${o.complete.length} 組，候選配對請逐筆核對。`);
+    const o=state.offset;
+    if(!state.periods.offset.size){toast('請至少選擇一個年度。','warning');return;}
+    if(o.complete.length&&!window.confirm('重建會清除已確認的配對，繼續嗎？'))return;
+    clearOffsetAmount();
+    o.legs=makeLegs(itemEntries(o.item).filter(e=>inPeriod('offset',e)));o.complete=[];o.rejected.clear();o.selected.clear();o.ready=true;o.remaining=[...o.legs];
+    refreshCandidates();renderOffset();toast(`已列出 ${o.pending.length}${o.candidateLimited?'＋':''} 組候選。`);
   }
   function similarity(a,b) {
     const x=clean(a).replace(/^沖/,''),y=clean(b).replace(/^沖/,'');if(!x||!y)return 0;if(x===y)return 1;
@@ -707,21 +922,23 @@ t.sheetStubs=true}if(t.type=="array"){t.type="binary";var a=xk(e,t);t.type="arra
     outer:for(const d of o.remaining.filter(l=>l.side==='debit'))for(const c of byAmount.get(d.amount)||[]){
       if(d.entry.id===c.entry.id || o.rejected.has(pairKey(d,c)))continue;
       if(pairs.length>=500){o.candidateLimited=true;break outer;}
-      pairs.push({debit:d,credit:c,score:similarity(d.entry.summary,c.entry.summary)});
+      const score=similarity(d.entry.summary,c.entry.summary),sameVoucher=!!d.entry.voucher&&d.entry.voucher===c.entry.voucher;
+      const sameYear=d.entry.year===c.entry.year;
+      pairs.push({debit:d,credit:c,score,sameVoucher,sameYear});
     }
-    o.pending=pairs.sort((a,b)=>b.score-a.score);
+    o.pending=pairs.sort((a,b)=>Number(b.sameYear&&b.sameVoucher)-Number(a.sameYear&&a.sameVoucher)||b.score-a.score||Number(b.sameYear)-Number(a.sameYear));
   }
   function confirmPair(index) {
     const o=state.offset;const pair=o.pending[index];if(!pair)return;
     if(!o.remaining.some(l=>l.id===pair.debit.id)||!o.remaining.some(l=>l.id===pair.credit.id))return;
-    o.complete.push({...pair,type:'手動確認'});const ids=new Set([pair.debit.id,pair.credit.id]);o.remaining=o.remaining.filter(l=>!ids.has(l.id));ids.forEach(id=>o.selected.delete(id));o.hits.clear();o.combos=[];refreshCandidates();renderOffset();toast('已確認配對。每筆借貸明細只使用一次。');
+    o.complete.push({...pair,type:'手動確認'});const ids=new Set([pair.debit.id,pair.credit.id]);o.remaining=o.remaining.filter(l=>!ids.has(l.id));ids.forEach(id=>o.selected.delete(id));clearOffsetAmount();refreshCandidates();renderOffset();toast('已確認配對。每筆借貸明細只使用一次。');
   }
   function unpair(index) {
-    const o=state.offset;const pair=o.complete[index];if(!pair)return;o.complete.splice(index,1);o.remaining.push(pair.debit,pair.credit);o.remaining.sort((a,b)=>a.entry.id-b.entry.id);o.hits.clear();o.combos=[];refreshCandidates();renderOffset();toast('已撤回配對，明細回到未沖銷。');
+    const o=state.offset;const pair=o.complete[index];if(!pair)return;o.complete.splice(index,1);o.remaining.push(pair.debit,pair.credit);o.remaining.sort((a,b)=>a.entry.id-b.entry.id);clearOffsetAmount();refreshCandidates();renderOffset();toast('已撤回配對，明細回到未沖銷。');
   }
   function renderPair(pair,index,pending) {
     const legText=leg=>`<div class="record">${recordMarkup(leg.entry)}<p class="leg-context">本次配對：${leg.side==='debit'?'借':'貸'} ${money(leg.amount)}</p></div>`;
-    return `<article class="pair ${pending?'pending':''}"><div class="pair-label"><span>${pending?(pair.score>=.7?'摘要接近 · 待確認':'同額 · 待確認'):esc(pair.type)}</span><span>${money(pair.debit.amount)}</span></div>${legText(pair.debit)}${legText(pair.credit)}<div class="button-row">${pending?`<button class="button secondary small" data-action="confirm-pair" data-index="${index}">確認沖銷</button><button class="button quiet small" data-action="reject-pair" data-index="${index}">排除此配對</button>`:`<button class="button quiet small" data-action="unpair" data-index="${index}">撤回配對</button>`}</div></article>`;
+    return `<article class="pair ${pending?'pending':''}"><div class="pair-label"><span>${pending?['同額',pair.sameVoucher?'同傳票':'',pair.score===1?'摘要一致':pair.score>=.7?'摘要接近':'',pair.sameYear?'':'跨年度'].filter(Boolean).join(' · '):esc(pair.type)}</span><span>${money(pair.debit.amount)}</span></div>${legText(pair.debit)}${legText(pair.credit)}<div class="button-row">${pending?`<button class="button secondary small" data-action="confirm-pair" data-index="${index}">確認沖銷</button><button class="button quiet small" data-action="reject-pair" data-index="${index}">排除此配對</button>`:`<button class="button quiet small" data-action="unpair" data-index="${index}">撤回配對</button>`}</div></article>`;
   }
   function renderOffset() {
     const o=state.offset;$('offsetMetrics').hidden=!o.ready;
@@ -777,17 +994,17 @@ t.sheetStubs=true}if(t.type=="array"){t.type="binary";var a=xk(e,t);t.type="arra
     const sides=side==='same'?['debit','credit']:[side];
     return entries.flatMap(e=>sides.filter(s=>e[s]!==0).map(s=>({...e,analysisSide:s,analysisAmount:e[s]})));
   }
-  function groupedCross(entries,withAmount=false,side='same',keyword='') {
+  function groupedCross(entries,withAmount=false,side='same',keyword='',scope='cross') {
     const groups=new Map();
     for(const e of analysisEntries(entries,side)) {
       if(!keyword&&!clean(e.summary))continue;
       if(keyword&&!e.summary.includes(keyword))continue;
       const amount=e.analysisSide==='all'?(e.debit&&e.credit?[e.debit,e.credit]:e.debit||e.credit):e.analysisAmount;
-      const key=JSON.stringify([e.analysisSide,keyword?'keyword':clean(e.summary),withAmount?amount:null]);
+      const key=JSON.stringify([e.analysisSide,keyword?'keyword':clean(e.summary),withAmount?amount:null,scope==='same'?e.item:null]);
       if(!groups.has(key))groups.set(key,{label:keyword?`關鍵字「${keyword}」`:e.summary,side:e.analysisSide,keyword,entries:[]});
       groups.get(key).entries.push(e);
     }
-    return [...groups.values()].filter(group=>new Set(group.entries.map(e=>e.item)).size>1).sort((a,b)=>b.entries.length-a.entries.length);
+    return [...groups.values()].filter(group=>scope==='same'?new Set(group.entries.map(e=>e.id)).size>1:new Set(group.entries.map(e=>e.item)).size>1).sort((a,b)=>b.entries.length-a.entries.length);
   }
   function comparisonBadge(entry) {
     if(!entry.analysisSide)return '';
@@ -822,7 +1039,7 @@ t.sheetStubs=true}if(t.type=="array"){t.type="binary";var a=xk(e,t);t.type="arra
     $(mode+'ItemCount').textContent=`${counts.size} 個科目`;
     const scrollTop=$(mode+'ItemChips').scrollTop;$(mode+'ItemChips').innerHTML=`<button class="item-chip all-items" data-action="filter-items-all" data-mode="${mode}" aria-pressed="${!selected.size}">全部科目 <span>${entries.length.toLocaleString()}</span></button>`+shown.map(name=>`<button class="item-chip" data-action="filter-item" data-mode="${mode}" data-item-index="${itemIndices.get(name)}" aria-pressed="${selected.has(name)}"><span class="item-chip-name">${esc(name)}</span><span class="item-chip-count">${(counts.get(name)||0).toLocaleString()}</span></button>`).join('')+(!shown.length?'<p class="hint">沒有符合名稱的科目。可清除名稱查找，或點「全部科目」重設篩選。</p>':'');
     $(mode+'ItemChips').scrollTop=scrollTop;
-    $(mode+'ItemStatus').textContent=selected.size?`已選 ${selected.size} 科目 · 保留跨科目對照`:'全部科目';
+    $(mode+'ItemStatus').textContent=selected.size?`已選 ${selected.size} 科目${mode==='duplicates'&&state.duplicates.scope==='same'?'':' · 保留跨科目對照'}`:'全部科目';
   }
   function refreshItemFilter(mode) {
     clearResultView(mode==='search'?'search-':'duplicates');
@@ -895,22 +1112,36 @@ t.sheetStubs=true}if(t.type=="array"){t.type="binary";var a=xk(e,t);t.type="arra
     $('yearResults').innerHTML=html;setOutput('years',output.join('\n'));
   }
   function checkDuplicates() {
-    const type=$('duplicateType').value,side=$('duplicateSide').value,keyword=$('duplicateKeyword').value.trim();
+    const type=$('duplicateType').value,side=$('duplicateSide').value,keyword=$('duplicateKeyword').value.trim(),scope=$('duplicateScopeSelect').value;
     if(type==='keyword'&&!keyword){state.duplicates={result:null,type};setOutput('duplicates','');renderDuplicates();toast('此條件需要輸入摘要關鍵字。','warning');$('duplicateKeyword').focus();return;}
     const entries=state.entries.filter(e=>inPeriod('duplicates',e)&&matchesSide(e,side)&&(!keyword||e.summary.includes(keyword)));
-    const groups=groupedCross(entries,type==='amount',side,type==='keyword'?keyword:'');
-    state.duplicates={result:groups,entries,type,side,keyword};clearResultView('duplicates');renderDuplicates();
+    const groups=groupedCross(entries,type==='amount',side,type==='keyword'?keyword:'',scope);
+    state.duplicates={result:groups,entries,type,side,keyword,scope};clearResultView('duplicates');renderDuplicates();
   }
   function renderDuplicates() {
     const required=$('duplicateType').value==='keyword';$('duplicateKeyword').required=required;$('duplicateKeywordHint').textContent=required?'必填':'可留白';
-    const d=state.duplicates;renderItemFilter('duplicates',d.entries||[]);$('duplicateMetrics').hidden=d.result===null;
-    $('duplicateScope').textContent=d.side?`${SIDE_LABELS[d.side]} · ${periodText('duplicates')} · ${d.keyword?`關鍵字「${d.keyword}」`:'全帳冊 · 未限定關鍵字'} · ${selectedItemText('duplicates')}${d.side==='all'?' · 借貸混合可能包含正常分錄的對方科目':''}`:'';
-    if(!d.result){$('duplicateResults').innerHTML=empty('選擇檢核條件，開始核對跨項目記錄。');return;}
+    const d=state.duplicates,scopeName=d.scope==='same'?'同科目疑似重複':'跨科目對照';renderItemFilter('duplicates',d.entries||[]);$('duplicateMetrics').hidden=d.result===null;
+    $('duplicateScope').textContent=d.side?`${scopeName} · ${SIDE_LABELS[d.side]} · ${periodText('duplicates')} · ${d.keyword?`關鍵字「${d.keyword}」`:'全帳冊 · 未限定關鍵字'} · ${selectedItemText('duplicates')}${d.side==='all'?' · 借貸混合可能包含正常分錄的對方科目':''}`:'';
+    if(!d.result){$('duplicateResults').innerHTML=empty('選擇檢核條件。');return;}
     const groups=itemFilteredGroups(d.result,'duplicates'),entries=groups.flatMap(g=>g.entries),count=new Set(entries.map(e=>e.id)).size,items=new Set(entries.map(e=>e.item));
-    $('duplicateMetrics').innerHTML=[['需核對的組數',groups.length],['涉及明細（含對照）',count],['涉及科目（含對照）',items.size]].map(([l,v])=>`<div><span class="stat-label">${l}</span><span class="stat-value">${v.toLocaleString()}</span></div>`).join('');
+    $('duplicateMetrics').innerHTML=[['需核對的組數',groups.length],['涉及明細',count],['涉及科目',items.size]].map(([l,v])=>`<div><span class="stat-label">${l}</span><span class="stat-value">${v.toLocaleString()}</span></div>`).join('');
     $('duplicateResults').innerHTML=crossMarkup(groups,'duplicates',d.keyword,state.itemFilters.duplicates);
     const condition={amount:'同摘要＋同金額',summary:'僅同摘要（關鍵字留白時檢核全帳冊）',keyword:'命中輸入關鍵字（不限金額）'}[d.type];
-    setOutput('duplicates',`【跨項目重複檢核】\n來源：${state.filename}\n條件：${condition}\n方向：${SIDE_LABELS[d.side]}\n摘要關鍵字：${d.keyword||'未限定'}\n年度：${periodText('duplicates')}\n篩選科目：${selectedItemText('duplicates')}\n${state.itemFilters.duplicates.size?'分組保留其他科目作為對照。\n':''}共 ${groups.length} 組，僅列核對線索\n${crossReport(groups)||'目前條件下，沒有跨項目的記錄。'}`);
+    setOutput('duplicates',`【${scopeName}】\n來源：${state.filename}\n條件：${condition}\n方向：${SIDE_LABELS[d.side]}\n摘要關鍵字：${d.keyword||'未限定'}\n年度：${periodText('duplicates')}\n篩選科目：${selectedItemText('duplicates')}\n${state.itemFilters.duplicates.size&&d.scope!=='same'?'分組保留其他科目作為對照。\n':''}共 ${groups.length} 組，僅列核對線索\n${crossReport(groups)||'沒有符合條件的記錄。'}`);
+  }
+  function auditableOutput() {
+    const report=state.outputs[state.mode]||'';
+    const source=e=>`${e.date} / ${e.voucher||'未提供傳票'} / ${e.summary} / 借 ${money(e.debit)} 貸 ${money(e.credit)} [${e.sheet} 第${e.row}列]`;
+    if(state.mode==='summary'){
+      const s=state.summary, included=new Set(s.groups.flatMap(g=>g.entries.map(e=>e.id)));
+      const omitted=itemEntries(s.item).filter(e=>s.years.has(e.year)&&!included.has(e.id));
+      return [report,...s.groups.map(g=>`【${g.title||g.key}｜來源明細】\n${g.entries.map(source).join('\n')}`),...(omitted.length?[`【未納入分類】\n${omitted.map(source).join('\n')}`]:[])].join('\n\n');
+    }
+    if(state.mode==='offset'){
+      const o=state.offset;
+      return [report,'【已確認配對】',...o.complete.map((p,i)=>`${i+1}. ${p.type} / ${money(p.debit.amount)}\n沖銷借方：${source(p.debit.entry)}\n沖銷貸方：${source(p.credit.entry)}`),'【全部未沖銷明細】',...o.remaining.map(l=>`${l.side==='debit'?'沖銷借方':'沖銷貸方'} / ${signed(amountOf(l))} / ${source(l.entry)}`)].join('\n');
+    }
+    return report;
   }
   function downloadText(text,name,type='text/plain;charset=utf-8') {
     const blob=new Blob(['\ufeff',text],{type});const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);
@@ -922,7 +1153,7 @@ t.sheetStubs=true}if(t.type=="array"){t.type="binary";var a=xk(e,t);t.type="arra
   }
   function renderCurrentResults() {({summary:renderSummary,offset:renderOffset,search:renderSearch,years:renderYears,duplicates:renderDuplicates}[state.mode])();}
   const actions = {
-    navigate:el=>navigate(el.dataset.mode), import:importFile,demo,choose:()=>$('fileInput').click(),
+    navigate:el=>navigate(el.dataset.mode), import:importFile,demo,
     'toggle-import':()=>{const compact=document.querySelector('.import-card').classList.toggle('compact');$('changeDataset').setAttribute('aria-expanded',String(!compact));$('changeDataset').textContent=compact?'更換資料':'收合匯入區';},
     analyze, 'add-keyword':()=>{state.summary.keywords.push('');renderSummaryConfig();$('keywordEditor').lastElementChild?.querySelector('input')?.focus();},
     'remove-keyword':el=>{state.summary.keywords.splice(Number(el.dataset.index),1);renderSummaryConfig();},
@@ -939,12 +1170,12 @@ t.sheetStubs=true}if(t.type=="array"){t.type="binary";var a=xk(e,t);t.type="arra
     'amount-clear':()=>{amountSearchToken++;const o=state.offset;o.hits.clear();o.combos=[];o.amountSearched=false;$('amountTarget').value='';renderOffset();},
     'select-hits':()=>{state.offset.hits.forEach(id=>state.offset.selected.add(id));renderOffset();},
     'select-combo':el=>{(state.offset.combos[Number(el.dataset.index)]||[]).forEach(id=>state.offset.selected.add(id));renderOffset();},
-    'cross-scan':()=>searchEntries(true),compare:compareYears,
+    'cross-scan':()=>{$('searchKeyword').value='';searchEntries(true);},compare:compareYears,
     'filter-item':el=>{const mode=el.dataset.mode,name=[...state.items.keys()][Number(el.dataset.itemIndex)];if(!name||!state.itemFilters[mode])return;const selected=state.itemFilters[mode];selected.has(name)?selected.delete(name):selected.add(name);refreshItemFilter(mode);$(mode+'ItemChips').querySelector(`[data-item-index="${el.dataset.itemIndex}"]`)?.focus({preventScroll:true});},
     'filter-items-all':el=>{const mode=el.dataset.mode;state.itemFilters[mode].clear();refreshItemFilter(mode);$(mode+'ItemChips').querySelector('.all-items')?.focus({preventScroll:true});},
     'years-all':()=>chooseCompareYears(false),'years-available':()=>chooseCompareYears(true),
     'compare-year':el=>{const y=Number(el.dataset.year),selected=state.years.selected;selected.has(y)?selected.delete(y):selected.add(y);renderYearChips();$('compareYearChips').querySelector(`[data-year="${y}"]`)?.focus({preventScroll:true});state.years.result=null;setOutput('years','');renderYears();},
-    duplicates:checkDuplicates,copy,download:()=>downloadText(state.outputs[state.mode]||'',`${MODES[state.mode][1]}_結果.txt`),
+    duplicates:checkDuplicates,copy,download:()=>downloadText(auditableOutput(),`${MODES[state.mode][1]}_結果.txt`),
     diagnostics:()=>downloadText(['工作表\t列號\t原因\t原始內容',...(state.lastDiagnostics||[]).map(d=>[d.sheet,d.row,d.reason,d.content].map(v=>String(v).replace(/[\t\r\n]/g,' ')).join('\t'))].join('\n'),'匯入未納入列紀錄.txt'),
     more:el=>{const scroll=el.closest('.record-list'),pos=scroll?.scrollTop || 0;state.limits.set(el.dataset.list,(state.limits.get(el.dataset.list)||60)+60);const id=scroll?.id;renderCurrentResults();if(id)$(id).scrollTop=pos;}
   };
@@ -955,6 +1186,7 @@ t.sheetStubs=true}if(t.type=="array"){t.type="binary";var a=xk(e,t);t.type="arra
   });
   document.addEventListener('input',event=>{
     const el=event.target;
+    if(el.id==='amountTarget'){clearOffsetAmount();renderOffset();}
     if(el.id==='searchItemQuery')renderItemFilter('search',state.search.results||[]);
     if(el.id==='duplicatesItemQuery')renderItemFilter('duplicates',state.duplicates.entries||[]);
     if(el.id==='fontScale') {document.documentElement.style.setProperty('--scale',`${el.value}%`);$('fontValue').textContent=`${el.value}%`;}
@@ -971,12 +1203,147 @@ t.sheetStubs=true}if(t.type=="array"){t.type="binary";var a=xk(e,t);t.type="arra
     if(el.id==='yearItem')selectYearItem();
     if(el.id==='baseYear'){state.years.result=null;setOutput('years','');renderYears();}
     if(['crossSearch','searchSide'].includes(el.id)){if(state.search.results!==null||state.search.scanned)searchEntries(state.search.scanned);}
-    if(['duplicateType','duplicateSide','duplicateKeyword'].includes(el.id)){if(state.duplicates.result!==null)checkDuplicates();else renderDuplicates();}
+    if(['duplicateType','duplicateSide','duplicateKeyword','duplicateScopeSelect'].includes(el.id)){if(state.duplicates.result!==null)checkDuplicates();else renderDuplicates();}
     if(el.dataset.entrySelect!==undefined){const id=Number(el.dataset.entrySelect);el.checked?state.summary.selected.add(id):state.summary.selected.delete(id);renderSummary();}
     if(el.dataset.groupSelect!==undefined){const g=state.summary.groups.find(g=>g.id===Number(el.dataset.groupSelect));g?.entries.forEach(e=>el.checked?state.summary.selected.add(e.id):state.summary.selected.delete(e.id));renderSummary();}
     if(el.dataset.legSelect!==undefined){const id=el.dataset.legSelect;el.checked?state.offset.selected.add(id):state.offset.selected.delete(id);renderOffset();}
   });
   document.addEventListener('toggle',event=>{const el=event.target;if(el.matches('details[data-kind]')){const key=`${el.dataset.kind}-${el.dataset.group}`;el.open?state.expanded.add(key):state.expanded.delete(key);}},true);
+  let comboGeneration=0;
+  const comboNatures=new Map();
+  let comboMatches=[], comboEntries=[], comboSelected=-1;
+  const COMBO_LIMIT=20;
+  const COMBO_EXACT_LIMIT=30;
+  function comboNature(item) {
+    return comboNatures.get(item) || item.match(/[（(]\s*(借|貸)(?:方)?\s*[）)]\s*$/)?.[1]?.replace('借','debit').replace('貸','credit') || '';
+  }
+  function installComboOptions() {
+    comboNatures.clear();
+    $('comboSide').value='debit';$('comboTarget').value='';
+    $('comboItem').innerHTML=[...state.items.keys()].map(n=>`<option value="${esc(n)}">${esc(n)}</option>`).join('');
+    $('comboYear').innerHTML='<option value="">全部年度</option>'+bookYears().map(y=>`<option value="${y}">${y} 年</option>`).join('');
+    $('comboNature').value=comboNature($('comboItem').value);
+    resetCombo();
+  }
+  function resetCombo() {
+    comboGeneration++;
+    comboMatches=[];comboEntries=[];comboSelected=-1;
+    const net=$('comboSide').value==='net';
+    $('comboNatureField').hidden=!net;$('comboNature').required=net;
+    $('comboSubmit').disabled=false;$('comboForm').removeAttribute('aria-busy');
+    $('comboStatus').textContent='';$('comboStatus').hidden=true;
+    $('comboResults').replaceChildren();
+    $('comboCopyPanel').hidden=true;$('comboCopyText').value='';
+  }
+  function comboStatus(text) {$('comboStatus').textContent=text;$('comboStatus').hidden=!text;}
+  function comboValue(e,side,nature) {
+    if(side==='debit'||side==='credit') return BigInt(e[side]);
+    return nature==='credit' ? BigInt(e.credit)-BigInt(e.debit) : BigInt(e.debit)-BigInt(e.credit);
+  }
+  function comboMoney(cents) {
+    const neg=cents<0n;if(neg)cents=-cents;
+    const rem=String(cents%100n).padStart(2,'0').replace(/0$/,'');
+    return `${neg?'-':''}${(cents/100n).toLocaleString('zh-TW')}${cents%100n?'.'+rem:''}`;
+  }
+  async function solveCombo(values,target,cancelled) {
+    const matches=[],seen=new Set();let extra=false;
+    function save(indices) {
+      if(!indices.length)return;
+      const key=indices.join(',');
+      if(seen.has(key))return;
+      if(matches.length===COMBO_LIMIT){extra=true;return;}
+      seen.add(key);matches.push(indices);
+    }
+    values.forEach((v,i)=>{if(v===target)save([i]);});
+    if(values.length<=COMBO_EXACT_LIMIT) {
+      const mid=values.length>>1, leftSize=1<<mid, rightSize=1<<(values.length-mid);
+      const left=new Array(leftSize).fill(0n),right=new Array(rightSize).fill(0n), index=new Map();
+      for(let m=0;m<rightSize;m++) {
+        if(m){const b=m&-m;right[m]=right[m^b]+values[mid+31-Math.clz32(b)];}
+        const bucket=index.get(right[m]);if(!bucket)index.set(right[m],[m]);else if(bucket.length<=COMBO_LIMIT+1)bucket.push(m);
+        if((m&4095)===4095){await pause();if(cancelled())return null;}
+      }
+      const decode=(m,start)=>{const out=[];while(m){const b=m&-m;out.push(start+31-Math.clz32(b));m^=b;}return out;};
+      for(let m=0;m<leftSize&&!extra;m++) {
+        if(m){const b=m&-m;left[m]=left[m^b]+values[31-Math.clz32(b)];}
+        const bucket=index.get(target-left[m]);if(bucket)for(const r of bucket) {
+          save([...decode(m,0),...decode(r,mid)]);if(extra)break;
+        }
+        if((m&4095)===4095){await pause();if(cancelled())return null;}
+      }
+      return {matches:matches.sort((a,b)=>a.length-b.length),limited:false,extra};
+    }
+    // Larger ledgers: check every one-/two-row combination via a complement index, then bounded multi-row search.
+    const previous=new Map();
+    for(let i=0;i<values.length&&!extra;i++){
+      const peers=previous.get(target-values[i]);if(peers)for(const j of peers){save([j,i]);if(extra)break;}
+      const prior=previous.get(values[i]);if(!prior)previous.set(values[i],[i]);else if(prior.length<=COMBO_LIMIT)prior.push(i);
+      if((i&2047)===2047){await pause();if(cancelled())return null;}
+    }
+    let frontier=new Map([[0n,[]]]),work=0;
+    outer:for(let i=0;i<values.length&&!extra;i++){
+      const next=new Map(frontier);
+      for(const [subtotal,ids] of frontier){
+        const sum=subtotal+values[i];
+        if(sum===target)save([...ids,i]);
+        if(!next.has(sum))next.set(sum,[...ids,i]);
+        if(++work>=150000||next.size>=12000||extra)break outer;
+        if((work&4095)===0){await pause();if(cancelled())return null;}
+      }
+      frontier=next;
+    }
+    return {matches:matches.sort((a,b)=>a.length-b.length),limited:true,extra};
+  }
+  function selectCombo(index) {
+    const choice=comboMatches[index];if(!choice)return;
+    comboSelected=index;
+    for(const el of $('comboResults').querySelectorAll('[data-combo-pick]'))el.setAttribute('aria-pressed',String(Number(el.dataset.comboPick)===index));
+    $('comboCopyText').value=choice.map(i=>{
+      const {entry:e,value}=comboEntries[i];
+      return `${e.summary || '（空白摘要）'}(${comboMoney(value)})`;
+    }).join('、');
+    $('comboCopyPanel').hidden=false;
+  }
+  async function searchCombo() {
+    resetCombo();
+    const item=$('comboItem').value,year=$('comboYear').value,side=$('comboSide').value,nature=$('comboNature').value,raw=tidy($('comboTarget').value);
+    if(!item||!raw){comboStatus('先選科目並填寫目標金額。');return;}
+    if(side==='net'&&!nature){comboStatus('請指定這個科目以借方或貸方為正。');return;}
+    let target;
+    try{if(!/[0-9]/.test(raw))throw Error('請輸入有效金額。');target=BigInt(parseMoney(raw));}catch(e){comboStatus(e.message);return;}
+    const token=comboGeneration, cancelled=()=>token!==comboGeneration;
+    const entries=itemEntries(item).filter(e=>!year||e.year===Number(year)).map(entry=>({entry,value:comboValue(entry,side,nature)})).filter(x=>x.value!==0n);
+    if(!entries.length){comboStatus('所選範圍沒有非零金額。');return;}
+    $('comboSubmit').disabled=true;$('comboForm').setAttribute('aria-busy','true');
+    comboStatus(`比對 ${entries.length.toLocaleString('zh-TW')} 筆明細…`);
+    try {
+      await pause();
+      if(cancelled())return;
+      const result=await solveCombo(entries.map(e=>e.value),target,cancelled);
+      if(!result||cancelled())return;
+      comboMatches=result.matches;comboEntries=entries;
+      const caveat=result.limited?' · 明細較多，多筆組合未窮舉':result.extra?` · 僅列前 ${COMBO_LIMIT} 組`:'';
+      comboStatus(comboMatches.length?`目標 ${comboMoney(target)} · 找到 ${comboMatches.length} 組${caveat}`:`未找到符合 ${comboMoney(target)} 的組合${caveat}。`);
+      $('comboResults').innerHTML=comboMatches.map((ids,i)=>`<article class="list-panel combo-match"><div class="panel-heading"><h3>組合 ${i+1} <span class="count">${ids.length} 筆</span></h3><button type="button" class="button secondary small" data-combo-pick="${i}" aria-pressed="false">選用</button></div><details ${i===0?'open':''}><summary>明細與來源</summary><ul class="combo-lines">${ids.map(j=>{const {entry:e,value}=entries[j];return `<li><span><strong>${esc(e.summary||'（空白摘要）')}</strong><small>${esc(e.date)} · ${esc(e.voucher||'無傳票')} · ${esc(e.sheet)} 第 ${e.row} 列</small></span><span class="${value<0n?'credit':'debit'}">${comboMoney(value)}</span></li>`;}).join('')}</ul></details></article>`).join('');
+      if(comboMatches.length)selectCombo(0);
+      if(!motionPreference.matches&&comboMatches.length)$('comboResults').animate([{opacity:.55,transform:'translateY(3px)'},{opacity:1,transform:'none'}],{duration:150,easing:'ease-out'});
+    } finally {
+      if(!cancelled()){$('comboSubmit').disabled=false;$('comboForm').removeAttribute('aria-busy');}
+    }
+  }
+  $('comboForm').addEventListener('submit',event=>{event.preventDefault();searchCombo().catch(error=>comboStatus(error.message));});
+  $('comboForm').addEventListener('input',event=>{
+    if(event.target.id==='comboItem')$('comboNature').value=comboNature($('comboItem').value);
+    if(event.target.id==='comboNature')comboNatures.set($('comboItem').value,$('comboNature').value);
+    resetCombo();
+  });
+  $('comboResults').addEventListener('click',event=>{const b=event.target.closest('[data-combo-pick]');if(b)selectCombo(Number(b.dataset.comboPick));});
+  $('comboCopy').addEventListener('click',async()=>{
+    const field=$('comboCopyText');if(comboSelected<0||!field.value)return;
+    try{await navigator.clipboard.writeText(field.value);toast('摘要已複製。');}
+    catch{field.focus();field.select();let ok=false;try{ok=document.execCommand('copy');}catch{}toast(ok?'摘要已複製。':'已選取摘要，請用系統複製。',ok?'success':'warning');}
+  });
+
   $('searchForm').addEventListener('submit',event=>{event.preventDefault();try{searchEntries();}catch(error){toast(error.message,'error');}});
   $('duplicateKeyword').addEventListener('keydown',event=>{if(event.key==='Enter'){event.preventDefault();try{checkDuplicates();}catch(error){toast(error.message,'error');}}});
   $('amountTarget').addEventListener('keydown',event=>{if(event.key==='Enter'){event.preventDefault();amountSearch().catch(error=>toast(error.message,'error'));}});
@@ -1002,7 +1369,7 @@ t.sheetStubs=true}if(t.type=="array"){t.type="binary";var a=xk(e,t);t.type="arra
 
 
 <!-- OFFLINE_REVIEW_BEGIN -->
-<script>window.OFFLINE_REVIEW_CONFIG={"appId": "ledger-analyzer", "appVersion": "4.4.1-ui.1"};</script>
+<script>window.OFFLINE_REVIEW_CONFIG={"appId": "ledger-analyzer", "appVersion": "4.5.0"};</script>
 <script>
 /* Offline Review 1.1.0 — dependency-free, inline this file before </body>. */
 (() => {
