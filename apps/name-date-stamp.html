@@ -1,0 +1,164 @@
+<!doctype html>
+<html lang="zh-Hant-TW">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>印章產生器｜離線 HTML 工具箱</title>
+<style>
+:root{color-scheme:light;--ink:#25211e;--muted:#645b54;--line:#ded6cc;--accent:#9a302d;--paper:#fbf8f4}
+*{box-sizing:border-box} body{margin:0;background:#eee9e3;color:var(--ink);font:16px/1.55 system-ui,"Microsoft JhengHei",sans-serif}
+main{width:min(1040px,100% - 2rem);margin:clamp(1.5rem,5vw,4rem) auto 2rem}
+header{border-top:3px solid var(--accent);padding-top:1rem;margin-bottom:1.5rem}
+.kicker{margin:0;color:var(--accent);letter-spacing:.12em;font-size:.85rem;font-weight:750}
+h1{font-size:clamp(2.1rem,6vw,3.7rem);letter-spacing:-.04em;line-height:1.08;margin:.4rem 0}
+h2{font-size:1.1rem;margin:0 0 1rem} p{margin:.5rem 0;color:var(--muted)}
+.work{display:grid;grid-template-columns:1fr 1fr;gap:1rem;align-items:start}
+.panel{min-width:0;background:var(--paper);border:1px solid var(--line);border-radius:16px;padding:clamp(1rem,3vw,1.6rem)}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.85rem}
+.span{grid-column:1/-1} label{display:block;font-size:.88rem;font-weight:700}
+input,select,button{font:inherit;color:inherit;min-height:42px;border:1px solid #b9aea4;border-radius:8px;background:#fff;padding:.42rem .6rem}
+input,select{width:100%;margin-top:.25rem;min-width:0} input[type=color]{padding:.3rem;cursor:pointer}
+button{cursor:pointer;font-weight:700} button:hover:not(:disabled){filter:brightness(.94)}
+button:disabled{opacity:.47;cursor:not-allowed} :focus-visible{outline:3px solid #974345;outline-offset:2px}
+.date-row,.export{display:flex;gap:.55rem;align-items:end}.date-row input{flex:1}.date-row button{white-space:nowrap}
+.checker{position:relative;display:grid;place-items:center;min-height:252px;aspect-ratio:4/3;border:1px solid var(--line);border-radius:10px;background-color:white;background-image:conic-gradient(#eee8e1 25%,white 0 50%,#eee8e1 0 75%,white 0);background-size:24px 24px;padding:1rem}
+canvas{display:block;max-width:100%;max-height:235px;object-fit:contain}
+#date-preview{font-size:.88rem;margin:.55rem 0 1rem;overflow-wrap:anywhere}
+#status{font-size:.86rem;min-height:1.4em;margin-bottom:0}.primary{background:var(--accent);color:white;border-color:var(--accent)}
+small{display:block;color:var(--muted);font-size:.8rem;margin-top:.4rem;font-weight:400}
+@media(max-width:700px){.work{grid-template-columns:1fr}.checker{min-height:200px}canvas{max-height:210px}}
+@media(max-width:355px){.grid{grid-template-columns:1fr}.export{flex-wrap:wrap}}
+</style>
+</head>
+<body>
+<main>
+<header><p class="kicker">離線 HTML 工具箱</p><h1>印章產生器</h1><p>輸入名稱、選日期，即時預覽。下載後的圖片可直接貼進文件。</p></header>
+<div class="work">
+<section class="panel" aria-labelledby="settings-title">
+<h2 id="settings-title">印章設定</h2>
+<div class="grid">
+<label class="span">名稱<input id="name" type="text" maxlength="30" placeholder="例如：收件確認" autocomplete="off" spellcheck="false"></label>
+<label class="span">日期
+<span class="date-row"><input id="date" type="date" min="0001-01-01" max="9999-12-31" required><button id="today" type="button">今天</button></span>
+</label>
+<label>紀年<select id="era"><option value="roc">民國</option><option value="ad">西元</option></select></label>
+<label>日期格式<select id="date-format">
+<option value="slash">年/月/日</option><option value="dash">年-月-日</option><option value="dot">年.月.日</option><option value="zh">年月日（含紀年）</option><option value="compact">年月日（純數字）</option><option value="month-day">月／日（不含年）</option><option value="year-month">年／月（不含日）</option>
+</select></label>
+<label>外框<select id="shape"><option value="round">圓章</option><option value="square">方章</option><option value="oval">橢圓章</option><option value="wide">長方章</option></select></label>
+<label>字體<select id="font"><option value="serif">明體</option><option value="sans">黑體</option><option value="kai">楷體</option><option value="round">圓體</option></select><small>依本機已安裝的字體顯示。</small></label>
+<label>印色<input id="ink" type="color" value="#a52d2d"></label>
+<label>尺寸<select id="size"><option value="600">長邊 600 px</option><option value="1200" selected>長邊 1200 px</option><option value="2000">長邊 2000 px</option></select></label>
+</div>
+</section>
+<section class="panel" aria-labelledby="preview-title">
+<h2 id="preview-title">即時預覽</h2>
+<div class="checker"><canvas id="stamp" role="img" aria-label="印章預覽"></canvas></div>
+<p id="date-preview"></p>
+<div class="export"><button id="png" class="primary" type="button" disabled>下載 PNG</button><button id="jpeg" type="button" disabled>下載 JPG</button></div>
+<small>PNG 透明底，JPG 白底。輸入不會上傳或留存。</small>
+<p id="status" role="status"></p>
+</section>
+</div>
+</main>
+<script>
+(() => {
+  'use strict';
+  const byId = id => document.getElementById(id);
+  const fields = ['name','date','era','date-format','shape','font','ink','size'].map(byId);
+  const [name,date,era,dateFormat,shape,font,ink,size] = fields;
+  const canvas = byId('stamp');
+  const ctx = canvas.getContext('2d');
+  const status = byId('status');
+  const buttons = [byId('png'),byId('jpeg')];
+  const fonts = {
+    serif: '"PMingLiU","MingLiU","Songti TC","Noto Serif CJK TC",serif',
+    sans: '"Microsoft JhengHei","PingFang TC","Noto Sans CJK TC",sans-serif',
+    kai: '"DFKai-SB","BiauKai","Kaiti TC","Noto Serif CJK TC",serif',
+    round: '"AR Yuanti","DFYuan-Md","Microsoft JhengHei","PingFang TC","Noto Sans CJK TC",sans-serif'
+  };
+  const pad = value => String(value).padStart(2,'0');
+  function setToday() {
+    const now = new Date();
+    date.value = now.getFullYear() + '-' + pad(now.getMonth()+1) + '-' + pad(now.getDate());
+  }
+  function dateLabel() {
+    if (!date.value || !date.validity.valid) return '';
+    const [year,m,d] = date.value.split('-');
+    const roc = era.value === 'roc', offset = Number(year)-1911;
+    const label = roc ? (offset > 0 ? '民國' : '民前') : '西元';
+    const y = roc ? String(offset > 0 ? offset : 1-offset) : year;
+    const prefix = roc && offset <= 0 ? '民前' : '';
+    switch(dateFormat.value) {
+      case 'zh': return label+y+'年'+Number(m)+'月'+Number(d)+'日';
+      case 'month-day': return m+'/'+d;
+      case 'year-month': return prefix+y+'/'+m;
+      case 'compact': return prefix+(roc ? y.padStart(3,'0') : y)+m+d;
+      default: return prefix+[y,m,d].join({slash:'/',dash:'-',dot:'.'}[dateFormat.value]);
+    }
+  }
+  function printLine(text,x,y,maxSize,maxWidth,weight,family) {
+    ctx.font = weight+' '+maxSize+'px '+family;
+    const width = ctx.measureText(text).width;
+    if (width > maxWidth) ctx.font = weight+' '+maxSize*(maxWidth/width)+'px '+family;
+    ctx.fillText(text,x,y,maxWidth);
+  }
+  function render() {
+    const label = dateLabel(), customName = name.value.trim().replace(/\s+/g,' ');
+    const w = Number(size.value);
+    const wide = shape.value === 'oval' || shape.value === 'wide';
+    const curved = shape.value === 'round' || shape.value === 'oval';
+    const h = Math.round(w * (wide ? .66 : 1));
+    canvas.width=w;canvas.height=h;
+    const pad = .075*h, x=w/2, y=h/2;
+    ctx.strokeStyle=ink.value;ctx.fillStyle=ink.value;ctx.lineWidth=.023*h;ctx.lineJoin='round';ctx.lineCap='round';
+    function border(inset) {
+      ctx.beginPath();
+      if(curved) ctx.ellipse(x,y,x-inset,y-inset,0,0,Math.PI*2);
+      else ctx.roundRect(inset,inset,w-2*inset,h-2*inset,.055*h);
+      ctx.stroke();
+    }
+    border(pad);
+    ctx.lineWidth=.009*h;border(pad+.043*h);
+    ctx.beginPath();ctx.moveTo(.23*w,.565*h);ctx.lineTo(.77*w,.565*h);ctx.stroke();
+    ctx.textAlign='center';ctx.textBaseline='middle';
+    if(!customName) ctx.globalAlpha=.47;
+    printLine(customName || '名稱',x,.405*h,.205*h,(curved ? .65 : .72)*w,700,fonts[font.value]);
+    ctx.globalAlpha=1;
+    printLine(label || '日期',x,.676*h,.135*h,(curved ? .6 : .72)*w,600,fonts[font.value]);
+    canvas.setAttribute('aria-label',(customName || '名稱')+'，'+(label || '日期未設定')+'，印章預覽');
+    byId('date-preview').textContent=label ? '日期預覽：'+label : '請輸入有效日期。';
+    buttons.forEach(button => { button.disabled = !customName || !label; });
+    status.textContent='';
+  }
+  function download(type) {
+    if (buttons[0].disabled) return;
+    const jpg=type==='jpeg';
+    let output=canvas;
+    if (jpg) {
+      output=document.createElement('canvas');
+      output.width=canvas.width;output.height=canvas.height;
+      const background=output.getContext('2d');
+      background.fillStyle='#fff';background.fillRect(0,0,output.width,output.height);
+      background.drawImage(canvas,0,0);
+    }
+    output.toBlob(blob => {
+      if (!blob) {status.textContent='無法輸出圖片，請重試。';return;}
+      const link=document.createElement('a');
+      const url=URL.createObjectURL(blob);
+      link.href=url;link.download='印章-'+date.value+'.'+(jpg?'jpg':'png');
+      document.body.append(link);link.click();link.remove();
+      setTimeout(() => URL.revokeObjectURL(url),30000);
+      status.textContent='已產生 '+(jpg?'JPG':'PNG')+' 下載。';
+    },'image/'+type,jpg?.94:undefined);
+  }
+  fields.forEach(field => field.addEventListener('input',render));
+  byId('today').addEventListener('click',() => {setToday();render();});
+  buttons[0].addEventListener('click',() => download('png'));
+  buttons[1].addEventListener('click',() => download('jpeg'));
+  setToday();render();
+})();
+</script>
+</body>
+</html>
