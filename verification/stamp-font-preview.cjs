@@ -40,6 +40,7 @@ return ink(readFileSync(await d.path()));
 }
 await el('size').selectOption('600');
 const shot=await ink(await el('stamp').screenshot());
+console.log('preview screenshot',shot.w,shot.h,shot.ink,await el('stamp').boundingBox(),await el('stamp-name').boundingBox(),await el('stamp-date').boundingBox());
 assert.ok(shot.ink.every(n=>n>30),'the visible preview has name and date pixels');
 const a=await output('png');
 assert.deepEqual([a.w,a.h,a.corner],[600,600,[0,0,0,0]]);

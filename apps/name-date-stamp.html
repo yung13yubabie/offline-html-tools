@@ -62,7 +62,7 @@ small{display:block;color:var(--muted);font-size:.8rem;margin-top:.4rem;font-wei
 <section class="panel" aria-labelledby="preview-title">
 <h2 id="preview-title">即時預覽</h2>
 <div class="checker">
-<svg id="stamp" viewBox="0 0 600 600" role="img" aria-label="印章預覽">
+<svg id="stamp" width="600" height="600" viewBox="0 0 600 600" role="img" aria-label="印章預覽">
 <path id="stamp-border" fill="none"></path>
 <path id="stamp-inner" fill="none"></path>
 <path id="stamp-rule" fill="none" stroke-linecap="round"></path>
@@ -176,6 +176,7 @@ small{display:block;color:var(--muted);font-size:.8rem;margin-top:.4rem;font-wei
   function render() {
     const state=layout(600),{w,h,family,weight,title,day,color,lines}=state;
     preview.setAttribute('viewBox','0 0 '+w+' '+h);
+    preview.setAttribute('width',w);preview.setAttribute('height',h);
     preview.setAttribute('aria-label',(title||'名稱')+'，'+(day||'日期未設定')+'，印章預覽');
     for (const [id,text,y,maxFont,maxWidth,opacity] of lines) {
       const node=byId(id);

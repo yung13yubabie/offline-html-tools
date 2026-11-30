@@ -9,4 +9,5 @@ jobs:
     steps:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
       - run: npm install --no-save --no-package-lock --ignore-scripts playwright@1.56.1
+      - run: sudo apt-get install -y --no-install-recommends fonts-noto-cjk
       - run: node verification/stamp-font-preview.cjs
