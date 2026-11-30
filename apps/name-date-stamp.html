@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; font-src 'none'; base-uri 'none'; form-action 'none'">
-<title>印章產生器｜離線 HTML 工具箱</title>
+<title>姓名章產生器｜離線 HTML 工具箱</title>
 <style>
 :root{color-scheme:light;--ink:#25211e;--muted:#645b54;--line:#ded6cc;--accent:#9a302d;--paper:#fbf8f4}
 *{box-sizing:border-box} body{margin:0;background:#eee9e3;color:var(--ink);font:16px/1.55 system-ui,"Microsoft JhengHei",sans-serif}
@@ -16,7 +16,7 @@ h2{font-size:1.1rem;margin:0 0 1rem} p{margin:.5rem 0;color:var(--muted)}
 .work{display:grid;grid-template-columns:1fr 1fr;gap:1rem;align-items:start}
 .panel{min-width:0;background:var(--paper);border:1px solid var(--line);border-radius:16px;padding:clamp(1rem,3vw,1.6rem)}
 .grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.85rem}
-.span{grid-column:1/-1} label{display:block;font-size:.88rem;font-weight:700}
+[hidden]{display:none!important}.span{grid-column:1/-1} label{display:block;font-size:.88rem;font-weight:700}
 input,select,button{font:inherit;color:inherit;min-height:42px;border:1px solid #b9aea4;border-radius:8px;background:#fff;padding:.42rem .6rem}
 input,select{width:100%;margin-top:.25rem;min-width:0} input[type=color]{padding:.3rem;cursor:pointer}
 button{cursor:pointer;font-weight:700} button:hover:not(:disabled){filter:brightness(.94)}
@@ -36,12 +36,15 @@ small{display:block;color:var(--muted);font-size:.8rem;margin-top:.4rem;font-wei
 </head>
 <body>
 <main>
-<header><p class="kicker">離線 HTML 工具箱 <span class="version">v1.1.0</span></p><h1>印章產生器</h1><p>輸入名稱、選日期，即時預覽。下載後的圖片可直接貼進文件。</p></header>
+<header><p class="kicker">離線 HTML 工具箱 <span class="version">v1.2.0</span></p><h1>姓名章產生器</h1><p>輸入姓名即可製作姓名章；需要日期時，再切換成姓名日期章。</p></header>
 <div class="work">
 <section class="panel" aria-labelledby="settings-title">
 <h2 id="settings-title">印章設定</h2>
 <div class="grid">
-<label class="span">名稱<input id="name" type="text" maxlength="30" placeholder="例如：收件確認" autocomplete="off" spellcheck="false"></label>
+<label class="span">章種<select id="mode"><option value="name">姓名章（只有姓名）</option><option value="dated">姓名日期章</option></select></label>
+<label class="span">姓名<input id="name" type="text" maxlength="30" placeholder="例如：王小明" autocomplete="off" spellcheck="false"></label>
+<label class="span" id="name-layout-field">姓名排列<select id="name-layout"><option value="horizontal">橫排</option><option value="vertical">直排</option></select></label>
+<div class="span grid" id="date-fields" hidden>
 <div class="span"><label for="date">日期</label>
 <div class="date-row"><input id="date" type="date" min="0001-01-01" max="9999-12-31" required><button id="today" type="button">今天</button></div>
 </div>
@@ -49,7 +52,8 @@ small{display:block;color:var(--muted);font-size:.8rem;margin-top:.4rem;font-wei
 <label>日期格式<select id="date-format">
 <option value="slash">年/月/日</option><option value="dash">年-月-日</option><option value="dot">年.月.日</option><option value="zh">年月日（含紀年）</option><option value="compact">年月日（純數字）</option><option value="month-day">月／日（不含年）</option><option value="year-month">年／月（不含日）</option>
 </select></label>
-<label>外框<select id="shape"><option value="round">圓章</option><option value="square">方章</option><option value="oval">橢圓章</option><option value="wide">長方章</option></select></label>
+</div>
+<label>外框<select id="shape"><option value="round">圓章</option><option value="square" selected>方章</option><option value="oval">橢圓章</option><option value="wide">長方章</option></select></label>
 <label>字體<select id="font"></select></label>
 <label class="span">加用本機字型檔（選用）
 <input id="font-file" type="file" accept=".ttf,.otf,.woff,.woff2">
@@ -70,7 +74,7 @@ small{display:block;color:var(--muted);font-size:.8rem;margin-top:.4rem;font-wei
 <text id="stamp-date" text-anchor="middle" dominant-baseline="central">日期</text>
 </svg>
 </div>
-<p id="date-preview"></p>
+<p id="date-preview" hidden></p>
 <div class="export"><button id="png" class="primary" type="button" disabled>下載 PNG</button><button id="jpeg" type="button" disabled>下載 JPG</button></div>
 <small>PNG 透明底，JPG 白底。輸入不會上傳或留存。</small>
 <p id="status" role="status"></p>
@@ -83,6 +87,7 @@ small{display:block;color:var(--muted);font-size:.8rem;margin-top:.4rem;font-wei
   const byId = id => document.getElementById(id);
   const fields = ['name','date','era','date-format','shape','font','ink','size'].map(byId);
   const [name,date,era,dateFormat,shape,font,ink,size] = fields;
+  const mode=byId('mode'),nameLayout=byId('name-layout');
   const preview = byId('stamp');
   const status = byId('status');
   const buttons = [byId('png'),byId('jpeg')];
@@ -153,11 +158,20 @@ small{display:block;color:var(--muted);font-size:.8rem;margin-top:.4rem;font-wei
     const h=Math.round(w*(shape.value==='oval'||shape.value==='wide'?.66:1));
     const [,family,weight]=fonts.get(font.value);
     const title=name.value.trim().replace(/\s+/g,' ');
-    return {w,h,curved,family,weight,title,day:dateLabel(),color:ink.value,
-      lines:[
-        ['stamp-name',title||'名稱',h*.405,h*.205,w*(curved?.65:.72),title?1:.47],
-        ['stamp-date',dateLabel()||'日期',h*.676,h*.135,w*(curved?.60:.72),1]
-      ]};
+    const withDate=mode.value==='dated',day=withDate?dateLabel():'';
+    const vertical=!withDate&&nameLayout.value==='vertical';
+    const value=title||'姓名';
+    let glyphs=vertical
+      ? (typeof Intl.Segmenter==='function'?[...new Intl.Segmenter('zh-Hant',{granularity:'grapheme'}).segment(value)].map(x=>x.segment):Array.from(value))
+      : [value];
+    if(vertical) glyphs=glyphs.filter(c=>c.trim());
+    const nameSize=vertical?Math.min(h*.25,h*.61/glyphs.length):(withDate?h*.205:h*.30);
+    const advance=nameSize*1.02;
+    const nameRows=glyphs.map((text,i)=>[text,
+      withDate?h*.405:h*.5+(vertical?(i-(glyphs.length-1)/2)*advance:0),
+      nameSize,w*(curved?.65:.72),title?1:.47]);
+    return {w,h,curved,family,weight,title,day,withDate,color:ink.value,nameRows,
+      dateRows:withDate?[[day||'日期',h*.676,h*.135,w*(curved?.60:.72),1]]:[]};
   }
   function borderPath({w,h,curved},inset) {
     const x=inset,y=inset,r=w-inset,b=h-inset;
@@ -174,33 +188,43 @@ small{display:block;color:var(--muted);font-size:.8rem;margin-top:.4rem;font-wei
     return 'M '+w*.23+' '+h*.565+' H '+w*.77;
   }
   function render() {
-    const state=layout(600),{w,h,family,weight,title,day,color,lines}=state;
+    const state=layout(600),{w,h,family,weight,title,day,color,withDate,nameRows,dateRows}=state;
+    byId('date-fields').hidden=!withDate;
+    byId('name-layout-field').hidden=withDate;
     preview.setAttribute('viewBox','0 0 '+w+' '+h);
     preview.setAttribute('width',w);preview.setAttribute('height',h);
-    preview.setAttribute('aria-label',(title||'名稱')+'，'+(day||'日期未設定')+'，印章預覽');
-    for (const [id,text,y,maxFont,maxWidth,opacity] of lines) {
+    preview.setAttribute('aria-label',(title||'姓名')+(withDate?'，'+(day||'日期未設定'):'')+'，印章預覽');
+    for (const [id,rows] of [['stamp-name',nameRows],['stamp-date',dateRows]]) {
       const node=byId(id);
-      node.textContent=text;
-      node.setAttribute('x',w/2);node.setAttribute('y',y);
-      node.setAttribute('fill',color);node.setAttribute('opacity',opacity);
-      node.setAttribute('font-family',family);node.setAttribute('font-weight',weight);
-      node.setAttribute('font-size',maxFont);
-      const length=node.getComputedTextLength();
-      if(length>maxWidth) node.setAttribute('font-size',maxFont*maxWidth/length);
+      node.style.display=rows.length?'':'none';
+      node.textContent='';
+      for(const [value,y,maxFont,maxWidth,opacity] of rows) {
+        const span=document.createElementNS(preview.namespaceURI,'tspan');
+        span.textContent=value;
+        span.setAttribute('x',w/2);span.setAttribute('y',y);
+        span.setAttribute('fill',color);span.setAttribute('opacity',opacity);
+        span.setAttribute('font-family',family);span.setAttribute('font-weight',weight);
+        span.setAttribute('font-size',maxFont);
+        node.append(span);
+        const length=span.getComputedTextLength();
+        if(length>maxWidth) span.setAttribute('font-size',maxFont*maxWidth/length);
+      }
     }
-    const paths=[borderPath(state,h*.075),borderPath(state,h*.118),rulePath(state)];
+    const paths=[borderPath(state,h*.075),borderPath(state,h*.118),withDate?rulePath(state):''];
     ['stamp-border','stamp-inner','stamp-rule'].forEach((id,i) => {
       const node=byId(id);
       node.setAttribute('d',paths[i]);node.setAttribute('stroke',color);
       node.setAttribute('stroke-width',h*(i===0?.023:.009));
     });
-    byId('date-preview').textContent=day?'日期預覽：'+day:'請輸入有效日期。';
-    buttons.forEach(button => {button.disabled=!title||!day;});
+    const summary=byId('date-preview');
+    summary.hidden=!withDate;
+    summary.textContent=withDate?(day?'日期預覽：'+day:'請輸入有效日期。'):'';
+    buttons.forEach(button => {button.disabled=!title||(withDate&&!day);});
     status.textContent='';
   }
   function download(type) {
-    const state=layout(Number(size.value)),{w,h,family,weight,title,day,color,lines}=state;
-    if(!title||!day) return;
+    const state=layout(Number(size.value)),{w,h,family,weight,title,day,withDate,color,nameRows,dateRows}=state;
+    if(!title||(withDate&&!day)) return;
     const jpg=type==='jpeg',output=document.createElement('canvas');
     output.width=w;output.height=h;
     const ctx=output.getContext('2d');
@@ -208,15 +232,16 @@ small{display:block;color:var(--muted);font-size:.8rem;margin-top:.4rem;font-wei
     if(jpg){ctx.fillStyle='#fff';ctx.fillRect(0,0,w,h);}
     ctx.strokeStyle=ctx.fillStyle=color;ctx.lineCap='round';ctx.lineJoin='round';
     ctx.lineWidth=h*.023;ctx.stroke(new Path2D(borderPath(state,h*.075)));
-    ctx.lineWidth=h*.009;ctx.stroke(new Path2D(borderPath(state,h*.118)));ctx.stroke(new Path2D(rulePath(state)));
+    ctx.lineWidth=h*.009;ctx.stroke(new Path2D(borderPath(state,h*.118)));
+    if(withDate) ctx.stroke(new Path2D(rulePath(state)));
     ctx.textAlign='center';ctx.textBaseline='middle';
-    for(const [,text,y,maxFont,maxWidth] of lines) {
+    for(const [text,y,maxFont,maxWidth] of [...nameRows,...dateRows]) {
       ctx.font=weight+' '+maxFont+'px '+family;
       const width=ctx.measureText(text).width;
       if(width>maxWidth) ctx.font=weight+' '+maxFont*maxWidth/width+'px '+family;
       ctx.fillText(text,w/2,y,maxWidth);
     }
-    const filename='印章-'+date.value+'.'+(jpg?'jpg':'png');
+    const filename=(withDate?'姓名日期章-'+date.value:'姓名章')+'.'+(jpg?'jpg':'png');
     output.toBlob(blob => {
       if(!blob){status.textContent='無法輸出圖片，請重試。';return;}
       const link=document.createElement('a'),url=URL.createObjectURL(blob);
@@ -226,7 +251,7 @@ small{display:block;color:var(--muted);font-size:.8rem;margin-top:.4rem;font-wei
       status.textContent='已產生 '+(jpg?'JPG':'PNG')+' 下載。';
     },'image/'+type,jpg?.94:undefined);
   }
-  fields.forEach(field => ['input','change'].forEach(event => field.addEventListener(event,render)));
+  [...fields,mode,nameLayout].forEach(field => ['input','change'].forEach(event => field.addEventListener(event,render)));
   byId('today').addEventListener('click',()=>{setToday();render();});
   buttons[0].addEventListener('click',()=>download('png'));
   buttons[1].addEventListener('click',()=>download('jpeg'));
