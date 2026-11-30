@@ -6,6 +6,8 @@ const assert=require('node:assert/strict');
 const fs=require('node:fs');
 const path=require('node:path');
 const {pathToFileURL}=require('node:url');
+const ledgerV46=require('./ledger-v46.browser.js');
+const ledgerV46=require('./ledger-v46.browser.js');
 const calculatorPool=require('./calculator-pool.browser.js');
 const vatCollection=require('./vat-collection.browser.js');
 const vatWorkspace=require('./vat-workspace.browser.js');
@@ -308,7 +310,21 @@ async function ledger(p){
  await p.locator('#nav-amountCombo').click();await p.locator('#comboSide').selectOption('net');assert.equal(await p.locator('#comboNature').inputValue(),'debit');
  await p.locator('#comboTarget').fill('100');await p.locator('#comboSubmit').click();await p.waitForFunction(()=>document.querySelector('#comboStatus')?.textContent.includes('找到 2 組'));
  const choices=p.locator('[data-combo-pick]');assert.equal(await choices.count(),2);await choices.nth(1).click();assert.equal(await p.locator('#comboCopyText').inputValue(),'合成應付(120.05)、合成退款(-20.05)');
+ assert.match(await p.locator('.combo-match').first().innerText(),/TEST001/);
+ assert.match(await p.locator('.combo-match').nth(1).innerText(),/合成應付[\s\S]*合成退款/);
+ assert.match(await p.locator('.combo-match').first().innerText(),/TEST001/);
+ assert.match(await p.locator('.combo-match').nth(1).innerText(),/合成應付[\s\S]*合成退款/);
  await p.locator('#comboTarget').fill('101');assert(await p.locator('#comboCopyPanel').isHidden());
+ await p.locator('#comboSubmit').click();
+ await p.waitForFunction(()=>document.querySelector('#comboStatus')?.textContent.includes('最接近'));
+ assert.equal(await p.locator('.combo-match').count(),2);
+ assert.match(await p.locator('.combo-match').first().innerText(),/合計 100 · 少 1/);
+ assert.equal(await p.locator('#comboCopyText').inputValue(),'<img src=x onerror=window.__qaXSS=1>(100)');
+ await p.locator('#comboSubmit').click();
+ await p.waitForFunction(()=>document.querySelector('#comboStatus')?.textContent.includes('最接近'));
+ assert.equal(await p.locator('.combo-match').count(),2);
+ assert.match(await p.locator('.combo-match').first().innerText(),/合計 100 · 少 1/);
+ assert.equal(await p.locator('#comboCopyText').inputValue(),'<img src=x onerror=window.__qaXSS=1>(100)');
 
 }
 async function vat(p){
@@ -508,6 +524,18 @@ async function vatPreviewPaperGeometry(p){
  await check(id+' feedback visible blocks + export + reload + mobile',()=>feedback(p,id));
  await check(id+' floating feedback drag + persistence + keyboard + resize + reset',()=>floatingPanel(p,id));
  await check(id+' mobile controls reachable without clipping or toggle overlap',()=>mobileLayout(p,id));
+ if(id==='ledger-analyzer'){
+  await p.setViewportSize({width:390,height:844});
+  await check(id+' five compact summary outputs + real clipboard + audit TXT',()=>ledgerV46.compact(p));
+  await check(id+' duplicate account and summary filters + comparison rows',()=>ledgerV46.duplicateFilters(p));
+  await p.setViewportSize({width:1440,height:1000});
+ }
+ if(id==='ledger-analyzer'){
+  await p.setViewportSize({width:390,height:844});
+  await check(id+' five compact summary outputs + real clipboard + audit TXT',()=>ledgerV46.compact(p));
+  await check(id+' duplicate account and summary filters + comparison rows',()=>ledgerV46.duplicateFilters(p));
+  await p.setViewportSize({width:1440,height:1000});
+ }
  if(id==='pdf-workbench')await check(id+' native modal feedback reachability + business-click protection',()=>nativeDialogFeedback(p));
  await check(id+' no uncaught JavaScript errors',()=>assert.deepEqual(evidence.pageErrors,[]));
  await check(id+' no external network requested',()=>assert.deepEqual(evidence.blockedNetwork,[]));

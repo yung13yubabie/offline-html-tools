@@ -109,6 +109,14 @@
  .record-meta,.record-source{color:var(--muted)}
  .record-account{color:#2c634f}
  .record-group>summary{background:#f1f7f2}
+ .duplicate-summary-filter,.dup-card-top,.dup-labels{display:flex;align-items:center;flex-wrap:wrap;gap:.45rem}
+ .duplicate-summary-filter{margin:.65rem 0;font-size:.84rem}.duplicate-summary-filter select{min-width:0;max-width:min(100%,26rem);width:auto}
+ .dup-card{border:1px solid var(--line);border-radius:8px;margin:.55rem 0;overflow:hidden;background:#fff}
+ .dup-card-top{padding:.6rem .7rem .25rem;align-items:baseline;flex-wrap:nowrap}.dup-side,.dup-accounts>span{font-size:.72rem;color:var(--muted);white-space:nowrap}.dup-labels{min-width:0}
+ .dup-summary-chip{max-width:100%;border:1px solid #bed5cb;border-radius:6px;color:#245947;background:#f3f8f5;padding:.27rem .5rem;overflow-wrap:anywhere;text-align:start;font:inherit;font-size:.83rem;cursor:pointer}.dup-summary-chip[aria-pressed=true]{background:#225843;color:white}
+ .dup-accounts{padding:.12rem .7rem .55rem;overflow-wrap:anywhere;font-size:.82rem}.dup-accounts>span{margin-right:.32rem}
+ .dup-card .record-group{margin:0;border:0;border-radius:0}.dup-card .record-group>summary{padding:.4rem .7rem}.dup-card .record-group .group-title{font-size:.8rem}
+ @media(max-width:500px){.duplicate-summary-filter select{flex:1 1 50%}.dup-summary-chip{min-height:36px}}
  .record-amounts,.stat-value,.count{font-variant-numeric:tabular-nums}
  .mini-metrics{margin:9px 0;gap:6px}
  .mini-metrics>div{padding:7px 10px}
@@ -178,7 +186,7 @@
 .combo-match{min-width:0}
 .combo-match .panel-heading{gap:.5rem}
 .combo-match .panel-heading h3{display:flex;align-items:center;gap:.5rem}
-.combo-match details>summary{padding:.55rem .9rem;cursor:pointer}
+.combo-match .combo-total{margin:.62rem .9rem .2rem;font-variant-numeric:tabular-nums}
 .combo-match button[aria-pressed="true"]{box-shadow:inset 0 0 0 1px currentColor;font-weight:700}
 .combo-lines{list-style:none;margin:0;padding:0 .9rem;max-height:19rem;overflow:auto}
 .combo-lines li{display:flex;justify-content:space-between;gap:1rem;padding:.58rem 0;border-top:1px solid var(--line,#dce5e0);font-variant-numeric:tabular-nums}
@@ -189,6 +197,7 @@
 @media(max-width:1000px){.combo-form{grid-template-columns:repeat(auto-fit,minmax(min(100%,8.7rem),1fr))}}
 @media(max-width:480px){.combo-form,.combo-form:has(#comboNatureField:not([hidden])){grid-template-columns:repeat(2,minmax(0,1fr))}.combo-form>.button{grid-column:1/-1}}
 
+.combo-readable{margin:0 .9rem .55rem;overflow-wrap:anywhere;line-height:1.6;color:var(--muted)}
 </style>
   <script>
 
@@ -480,8 +489,9 @@ t.sheetStubs=true}if(t.type=="array"){t.type="binary";var a=xk(e,t);t.type="arra
         <div class="controls year-controls"><div class="field"><label for="yearItem">科目</label><select id="yearItem"></select></div><div class="field"><label for="baseYear">基準年度 <span class="label-hint">可選</span></label><select id="baseYear"></select></div><button class="button primary" data-action="compare" type="button">執行對比 <span aria-hidden="true">→</span></button></div><fieldset class="year-selector"><legend>對比年度 <span class="label-hint">可選兩個以上</span></legend><div class="year-selection-head"><p id="yearSelectionInfo" class="hint" role="status"></p><div class="button-row"><button class="button secondary small" data-action="years-all" type="button">全部年度</button><button class="button quiet small" data-action="years-available" type="button">有資料年度</button></div></div><div id="compareYearChips" class="chips"></div></fieldset><div id="yearResults" data-review-id="ledger-analyzer-yearResults" data-review-name="年度對比結果"></div>
       </section>
       <section id="duplicates" role="tabpanel" aria-labelledby="nav-duplicates" tabindex="0" hidden data-review-id="ledger-analyzer-duplicates" data-review-name="重複檢核">
-        <section class="period-bar" aria-labelledby="duplicatesPeriodTitle" data-review-id="ledger-analyzer-section-25" data-review-name="重複檢核年度"><div class="period-head"><h3 id="duplicatesPeriodTitle">年度</h3><span id="duplicatesPeriodStatus" class="period-status" role="status" aria-live="polite"></span><div class="period-actions"><button class="button quiet small" data-action="period-all" data-mode="duplicates" type="button">全部年度</button><button class="button quiet small" data-action="period-none" data-mode="duplicates" type="button">清除</button></div></div><div id="duplicatesYearChips" class="chips period-chips" role="group" aria-label="年度篩選"></div></section><details class="secondary-filter"><summary>科目篩選</summary><section class="item-filter" aria-labelledby="duplicatesItemTitle" data-review-id="ledger-analyzer-section-26" data-review-name="重複檢核科目篩選"><div class="item-filter-head"><div><h3 id="duplicatesItemTitle">科目 <span id="duplicatesItemCount" class="count"></span></h3></div><div class="field item-filter-query"><label class="sr-only" for="duplicatesItemQuery">查找篩選科目名稱</label><input id="duplicatesItemQuery" type="search" placeholder="查找科目名稱"></div></div><div id="duplicatesItemChips" class="item-filter-chips" role="group" aria-label="重複檢核科目篩選" tabindex="0" title="可複選科目；跨科目分組保留對照明細"></div><p id="duplicatesItemStatus" class="item-filter-status" role="status" aria-live="polite"></p></section></details>
+        <section class="period-bar" aria-labelledby="duplicatesPeriodTitle" data-review-id="ledger-analyzer-section-25" data-review-name="重複檢核年度"><div class="period-head"><h3 id="duplicatesPeriodTitle">年度</h3><span id="duplicatesPeriodStatus" class="period-status" role="status" aria-live="polite"></span><div class="period-actions"><button class="button quiet small" data-action="period-all" data-mode="duplicates" type="button">全部年度</button><button class="button quiet small" data-action="period-none" data-mode="duplicates" type="button">清除</button></div></div><div id="duplicatesYearChips" class="chips period-chips" role="group" aria-label="年度篩選"></div></section><details class="secondary-filter" open><summary>選擇項目（科目）</summary><section class="item-filter" aria-labelledby="duplicatesItemTitle" data-review-id="ledger-analyzer-section-26" data-review-name="重複檢核科目篩選"><div class="item-filter-head"><div><h3 id="duplicatesItemTitle">科目 <span id="duplicatesItemCount" class="count"></span></h3></div><div class="field item-filter-query"><label class="sr-only" for="duplicatesItemQuery">查找篩選科目名稱</label><input id="duplicatesItemQuery" type="search" placeholder="查找科目名稱"></div></div><div id="duplicatesItemChips" class="item-filter-chips" role="group" aria-label="重複檢核科目篩選" tabindex="0" title="可複選科目；跨科目分組保留對照明細"></div><p id="duplicatesItemStatus" class="item-filter-status" role="status" aria-live="polite"></p></section></details>
         <div class="controls duplicate-controls"><div class="field"><label for="duplicateScopeSelect">檢核範圍</label><select id="duplicateScopeSelect"><option value="cross">跨科目對照</option><option value="same">同科目疑似重複</option></select></div><div class="field"><label for="duplicateType">檢核條件</label><select id="duplicateType"><option value="amount">同摘要＋同金額</option><option value="summary" selected>同摘要</option><option value="keyword">輸入關鍵字（不限金額）</option></select></div><div class="field"><label for="duplicateSide">借／貸方向</label><select id="duplicateSide"><option value="same">借貸分開</option><option value="debit">只借方</option><option value="credit">只貸方</option><option value="all">全部借貸</option></select></div><div class="field"><label for="duplicateKeyword">摘要關鍵字 <span id="duplicateKeywordHint" class="label-hint">可留白</span></label><input id="duplicateKeyword" type="search" placeholder="例：某某公司、王先生"></div><button class="button primary" data-action="duplicates" type="button">執行重複檢核 <span aria-hidden="true">→</span></button></div>
+        <div id="duplicateSummaryFilter" class="duplicate-summary-filter" hidden><label for="duplicateSummarySelect">篩選摘要</label><select id="duplicateSummarySelect"><option value="">全部摘要</option></select><button id="clearDuplicateFilters" class="button quiet small" type="button" data-action="clear-duplicate-filters">清除項目與摘要</button></div>
         <p id="duplicateScope" class="analysis-scope" role="status" aria-live="polite"></p><div id="duplicateMetrics" class="mini-metrics" hidden></div><div id="duplicateResults" class="record-list wide-list" tabindex="0" aria-label="檢核明細清單" data-review-id="ledger-analyzer-duplicateResults" data-review-name="重複檢核明細"></div>
       </section>
       <section id="amountCombo" class="combo-tool" role="tabpanel" aria-labelledby="nav-amountCombo" tabindex="0" hidden data-review-id="ledger-combination" data-review-name="金額組合">
@@ -500,9 +510,9 @@ t.sheetStubs=true}if(t.type=="array"){t.type="binary";var a=xk(e,t);t.type="arra
           <textarea id="comboCopyText" readonly rows="2"></textarea>
         </div>
       </section>
-      <section id="outputSection" class="output-panel" aria-labelledby="outputTitle" hidden data-review-id="ledger-analyzer-outputSection" data-review-name="報表匯出"><div class="panel-heading"><div><h3 id="outputTitle">摘要整合輸出</h3></div><div class="button-row"><button id="copyButton" class="button secondary small" data-action="copy" disabled type="button">複製結果</button><button id="downloadButton" class="button quiet small" data-action="download" disabled type="button">下載 TXT <span aria-hidden="true">↓</span></button></div></div><label class="sr-only" for="output">分析輸出文字</label><textarea id="output" readonly rows="6" placeholder=""></textarea></section>
+      <section id="outputSection" class="output-panel" aria-labelledby="outputTitle" hidden data-review-id="ledger-analyzer-outputSection" data-review-name="報表匯出"><div class="panel-heading"><div><h3 id="outputTitle">摘要整合輸出</h3></div><div class="button-row"><button id="copyButton" class="button secondary small" data-action="copy" disabled type="button">複製摘要</button><button id="downloadButton" class="button quiet small" data-action="download" disabled type="button">下載完整 TXT <span aria-hidden="true">↓</span></button></div></div><label class="sr-only" for="output">可複製的摘要組合</label><textarea id="output" readonly rows="4" placeholder="目前條件沒有可複製的摘要"></textarea></section>
     </div>
-    <footer class="page-footer" data-review-id="ledger-analyzer-footer-28" data-review-name="版本資訊"><span>摘要工作台 / v4.5.0</span><span>本機處理 · 重新整理前請下載結果</span></footer>
+    <footer class="page-footer" data-review-id="ledger-analyzer-footer-28" data-review-name="版本資訊"><span>摘要工作台 / v4.6.0</span><span>本機處理 · 重新整理前請下載結果</span></footer>
   </div>
 </main>
 <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
@@ -530,7 +540,7 @@ t.sheetStubs=true}if(t.type=="array"){t.type="binary";var a=xk(e,t);t.type="arra
   };
   const state = {
     mode:'summary', entries:[], items:new Map(), file:null, filename:'', diagnostics:[], importing:false,
-    outputs:{}, limits:new Map(), expanded:new Set(), periods:{summary:new Set(),offset:new Set(),search:new Set(),duplicates:new Set()}, itemFilters:{search:new Set(),duplicates:new Set()},
+    outputs:{}, copyText:{}, limits:new Map(), expanded:new Set(), periods:{summary:new Set(),offset:new Set(),search:new Set(),duplicates:new Set()}, itemFilters:{search:new Set(),duplicates:new Set()},
     summary:{item:'', keywords:[], years:new Set(), groups:[], selected:new Set(), undo:[], analyzed:false, classified:false, nextId:0},
     offset:{item:'', nature:'debit', legs:[], complete:[], rejected:new Set(), pending:[], remaining:[], selected:new Set(), hits:new Set(), combos:[], ready:false},
     search:{results:null, cross:null, keyword:'', scanned:false}, years:{item:'', selected:new Set(), result:null}, duplicates:{result:null, type:'summary'}
@@ -546,12 +556,32 @@ t.sheetStubs=true}if(t.type=="array"){t.type="binary";var a=xk(e,t);t.type="arra
     $('importStatus').hidden=false; $('importStatus').textContent=message; $('importStatus').className=`status ${type}`;
   }
   function empty(message) { return `<div class="panel-empty">${esc(message)}</div>`; }
-  function setOutput(mode, text) { state.outputs[mode]=text; if (state.mode===mode) renderOutput(); }
+  function compactLedgerPart(label,cents) {return `${label||'（空白摘要）'}(${comboMoney(BigInt(cents))})`;}
+  // Keep actual debit/credit separate. Do not invert a credit or net a dual-sided row.
+  function compactPostings(rows,side='all') {
+    const debit=[],credit=[],zero=[];
+    for(const r of rows){
+      if(side!=='credit'&&(r.debit||r.hasDebit))debit.push(compactLedgerPart(r.summary,r.debit));
+      if(side!=='debit'&&(r.credit||r.hasCredit))credit.push(compactLedgerPart(r.summary,r.credit));
+      if(side==='all'&&!r.debit&&!r.credit&&!r.hasDebit&&!r.hasCredit)zero.push(compactLedgerPart(r.summary,0));
+    }
+    const present=[['借方',debit],['貸方',credit],['零額',zero]].filter(([,parts])=>parts.length);
+    return {kind:present.length===1?present[0][0]:'',text:present.map(([kind,parts])=>(present.length>1?kind+'：':'')+parts.join('、')).join('\n')};
+  }
+  function compactSections(sections) {
+    return {kind:'',text:sections.filter(([,x])=>x.text).map(([name,x])=>`${name}${x.kind?' · '+x.kind+'：':'\n'}${x.text}`).join('\n')};
+  }
+  function compactDuplicates(groups) {
+    const segments=groups.map(g=>compactPostings(g.entries,g.side));
+    return segments.length===1?segments[0]:compactSections(segments.map((x,i)=>['第 '+(i+1)+' 組',x]));
+  }
+  function setOutput(mode, text, compact={text:'',kind:''}) { state.outputs[mode]=text;state.copyText[mode]=compact; if (state.mode===mode) renderOutput(); }
   function renderOutput() {
     $('outputSection').hidden=!state.entries.length||!state.outputs[state.mode];
-    $('outputTitle').textContent=MODES[state.mode][1]+'輸出';
-    $('output').value=state.outputs[state.mode] || '';
-    $('copyButton').disabled=$('downloadButton').disabled=!$('output').value;
+    const compact=state.copyText[state.mode];
+    $('outputTitle').textContent=MODES[state.mode][1]+' · 可複製摘要'+(compact?.kind?'（'+compact.kind+'）':'');
+    $('output').value=compact?.text||'';
+    $('copyButton').disabled=!$('output').value;$('downloadButton').disabled=!state.outputs[state.mode];
   }
   function navigate(mode) {
     if (!MODES[mode]) return;
@@ -708,7 +738,7 @@ t.sheetStubs=true}if(t.type=="array"){t.type="binary";var a=xk(e,t);t.type="arra
   function installDataset(result, filename) {
     state.entries=result.entries; state.items=result.items; state.diagnostics=result.diagnostics; state.filename=filename;
     document.body.classList.add('data-ready');$('changeDataset').hidden=false;$('changeDataset').setAttribute('aria-expanded','false');document.querySelector('.import-card').classList.add('compact');$('importTitle').textContent='目前帳冊';
-    state.outputs={}; state.limits.clear(); state.expanded.clear();summaryDrafts.clear();offsetDrafts.clear();
+    state.outputs={};state.copyText={}; state.limits.clear(); state.expanded.clear();summaryDrafts.clear();offsetDrafts.clear();
     state.periods=Object.fromEntries(['summary','offset','search','duplicates'].map(mode=>[mode,new Set(bookYears())]));
     state.itemFilters={search:new Set(),duplicates:new Set()};$('searchItemQuery').value=$('duplicatesItemQuery').value='';
     state.summary={item:'',keywords:[],years:new Set(),groups:[],selected:new Set(),undo:[],analyzed:false,classified:false,nextId:0};
@@ -750,10 +780,10 @@ t.sheetStubs=true}if(t.type=="array"){t.type="binary";var a=xk(e,t);t.type="arra
     const match=String(item).match(/^(\d{3,8})\s*([^\d].*)$/);
     return `<div class="record-account">${match?`<span class="account-code">${esc(match[1])}</span><span class="account-name">${esc(match[2].trim())}</span>`:`<span class="account-name">${esc(item)}</span>`}</div>`;
   }
-  function recordMarkup(entry, keyword='') {
+  function recordMarkup(entry, keyword='',summaryControl='') {
     let summary=esc(entry.summary);
     if(keyword){const parts=[];let index=0,found;while((found=entry.summary.indexOf(keyword,index))!==-1){parts.push(esc(entry.summary.slice(index,found)),`<mark>${esc(keyword)}</mark>`);index=found+keyword.length;}parts.push(esc(entry.summary.slice(index)));summary=parts.join('');}
-    return `${accountMarkup(entry.item)}<div class="record-summary">${summary||'<span class="hint">空白摘要</span>'}</div><div class="record-meta"><span><span class="meta-label">日期</span><span>${esc(entry.date)}</span></span><span><span class="meta-label">傳票</span><span>${esc(entry.voucher||'未提供')}</span></span></div><div class="record-amounts">${entry.debit?`<span class="debit">借 ${money(entry.debit)}</span>`:''}${entry.credit?`<span class="credit">貸 ${money(entry.credit)}</span>`:''}${!entry.debit&&!entry.credit?'<span>借 0 · 貸 0</span>':''}</div><details class="record-source"><summary>來源</summary><dl class="source"><dt>檔案</dt><dd>${esc(state.filename)}</dd><dt>工作表</dt><dd>${esc(entry.sheet)}</dd><dt>原始列</dt><dd>第 ${entry.row} 列</dd></dl></details>`;
+    return `${accountMarkup(entry.item)}<div class="record-summary">${summaryControl||summary||'<span class="hint">空白摘要</span>'}</div><div class="record-meta"><span><span class="meta-label">日期</span><span>${esc(entry.date)}</span></span><span><span class="meta-label">傳票</span><span>${esc(entry.voucher||'未提供')}</span></span></div><div class="record-amounts">${entry.debit?`<span class="debit">借 ${money(entry.debit)}</span>`:''}${entry.credit?`<span class="credit">貸 ${money(entry.credit)}</span>`:''}${!entry.debit&&!entry.credit?'<span>借 0 · 貸 0</span>':''}</div><details class="record-source"><summary>來源</summary><dl class="source"><dt>檔案</dt><dd>${esc(state.filename)}</dd><dt>工作表</dt><dd>${esc(entry.sheet)}</dd><dt>原始列</dt><dd>第 ${entry.row} 列</dd></dl></details>`;
   }
   function paged(entries, key, renderer) {
     const limit=state.limits.get(key) || 60;
@@ -877,7 +907,7 @@ t.sheetStubs=true}if(t.type=="array"){t.type="binary";var a=xk(e,t);t.type="arra
     const s=state.summary;const entries=s.groups.flatMap(g=>g.entries);const lines=s.groups.map(g=>{
       const debit=total(g.entries,'debit'),credit=total(g.entries,'credit');return `${g.title || g.key} (${[debit?`借 ${money(debit)}`:'',credit?`貸 ${money(credit)}`:''].filter(Boolean).join(' / ') || '0'})`;
     });
-    setOutput('summary',`【摘要整合】\n來源：${state.filename}\n項目：${s.item}\n年度：${[...s.years].sort((a,b)=>a-b).join('、')}\n${lines.join('、')}\n【總計】借 ${money(total(entries,'debit'))} / 貸 ${money(total(entries,'credit'))} / ${entries.length} 筆\n未納入本次分類：${itemEntries(s.item).filter(e=>s.years.has(e.year)).length-entries.length} 筆`);
+    setOutput('summary',`【摘要整合】\n來源：${state.filename}\n項目：${s.item}\n年度：${[...s.years].sort((a,b)=>a-b).join('、')}\n${lines.join('、')}\n【總計】借 ${money(total(entries,'debit'))} / 貸 ${money(total(entries,'credit'))} / ${entries.length} 筆\n未納入本次分類：${itemEntries(s.item).filter(e=>s.years.has(e.year)).length-entries.length} 筆`,compactPostings(s.groups.map(g=>({summary:g.title||g.key,debit:total(g.entries,'debit'),credit:total(g.entries,'credit'),hasDebit:g.entries.some(e=>e.debit!==0),hasCredit:g.entries.some(e=>e.credit!==0)}))));
   }
   const offsetDrafts=new Map();
   function selectOffsetItem() {
@@ -953,7 +983,7 @@ t.sheetStubs=true}if(t.type=="array"){t.type="binary";var a=xk(e,t);t.type="arra
   function updateOffsetOutput() {
     const o=state.offset;const checked=o.remaining.filter(l=>o.selected.has(l.id));
     const net=o.remaining.reduce((sum,l)=>add(sum,amountOf(l)),0);
-    setOutput('offset',`【借貸沖銷】\n來源：${state.filename}\n項目：${o.item}\n年度：${periodText('offset')}\n基準：${o.nature==='debit'?'借方':'貸方'}為正\n已配對：${o.complete.length} 組 / 待確認：${o.pending.length}${o.candidateLimited?'＋':''} 組 / 未沖銷：${o.remaining.length} 筆（含待確認）\n未沖銷淨額：${signed(net)}\n【勾選未沖銷明細】\n${checked.map(l=>`${l.entry.date} ${l.entry.voucher} ${l.entry.summary} (${signed(amountOf(l))}) [${l.entry.sheet} 第${l.entry.row}列]`).join('\n')||'尚未勾選'}\n勾選淨額：${signed(checked.reduce((sum,l)=>add(sum,amountOf(l)),0))}`);
+    setOutput('offset',`【借貸沖銷】\n來源：${state.filename}\n項目：${o.item}\n年度：${periodText('offset')}\n基準：${o.nature==='debit'?'借方':'貸方'}為正\n已配對：${o.complete.length} 組 / 待確認：${o.pending.length}${o.candidateLimited?'＋':''} 組 / 未沖銷：${o.remaining.length} 筆（含待確認）\n未沖銷淨額：${signed(net)}\n【勾選未沖銷明細】\n${checked.map(l=>`${l.entry.date} ${l.entry.voucher} ${l.entry.summary} (${signed(amountOf(l))}) [${l.entry.sheet} 第${l.entry.row}列]`).join('\n')||'尚未勾選'}\n勾選淨額：${signed(checked.reduce((sum,l)=>add(sum,amountOf(l)),0))}`,{kind:(checked.length?'已勾選':'全部未沖銷')+' · '+(o.nature==='debit'?'借':'貸')+'方為正',text:(checked.length?checked:o.remaining).map(l=>compactLedgerPart(l.entry.summary,amountOf(l))).join('、')});
   }
   async function amountSearch() {
     const o=state.offset;if(!o.ready){toast('請先建立沖銷配對。','warning');return;}
@@ -1018,6 +1048,21 @@ t.sheetStubs=true}if(t.type=="array"){t.type="binary";var a=xk(e,t);t.type="arra
     for(const key of state.limits.keys())if(key.startsWith(prefix))state.limits.delete(key);
     for(const key of state.expanded)if(key.startsWith(prefix))state.expanded.delete(key);
   }
+  function visibleDuplicateGroups() {
+    const d=state.duplicates;
+    const groups=itemFilteredGroups(d.result||[],'duplicates');
+    return d.summary ? groups.filter(g=>g.entries.some(e=>e.summary===d.summary)) : groups;
+  }
+  function duplicateResultMarkup(groups,d) {
+    const selected=state.itemFilters.duplicates;
+    const summaryChip=label=>`<button class="dup-summary-chip" type="button" data-action="filter-dup-summary" data-label="${esc(label)}" aria-pressed="${d.summary===label}" aria-label="篩選摘要：${esc(label)}">${esc(label)}</button>`;
+    return paged(groups,'duplicates',(group,index)=>{
+      const accounts=[...new Set(group.entries.map(e=>e.item))], labels=[...new Set(group.entries.map(e=>e.summary))].filter(Boolean);
+      const side=group.side==='all'?'借貸混合':group.side==='debit'?'借方':'貸方';
+      const chips=labels.slice(0,4).map(summaryChip).join('')+(labels.length>4?`<span class="hint">另 ${labels.length-4} 種摘要，展開可篩選</span>`:'');
+      return `<section class="dup-card"><div class="dup-card-top"><span class="dup-side">${side}</span><div class="dup-labels">${chips}</div></div><div class="dup-accounts"><span>項目</span> ${accounts.map(name=>esc(name)).join('、')}</div><details class="record-group" data-kind="duplicates" data-group="${index}" ${state.expanded.has('duplicates-'+index)?'open':''}><summary><span class="group-title">核對明細</span><span class="count">${accounts.length} 項目 · ${group.entries.length} 筆</span></summary><div class="group-body">${paged(group.entries,'duplicates-group-'+index,e=>`<article class="record ${selected.size&&!selected.has(e.item)?'context-record':''}">${selected.size?`<span class="context-label">${selected.has(e.item)?'已選科目':'對照科目'}</span>`:''}${d.summary?`<span class="context-label">${e.summary===d.summary?'命中摘要':'同組對照摘要'}</span>`:''}${comparisonBadge(e)}${recordMarkup(e,d.keyword||group.keyword,e.summary?summaryChip(e.summary):'')}</article>`)}</div></details></section>`;
+    })||empty('沒有符合項目與摘要的重複組合。');
+  }
   function crossReport(groups) {
     return groups.map((group,index)=>`${index+1}. ${group.side==='all'?'借貸混合':group.side==='debit'?'借方':'貸方'} / ${group.label}\n${group.entries.map(e=>`${e.item} / ${e.date} / ${e.voucher} / ${e.summary} / ${e.analysisSide==='all'?`借 ${money(e.debit)} 貸 ${money(e.credit)}`:`${e.analysisSide==='debit'?'借':'貸'} ${money(e.analysisAmount)}`} [${e.sheet} 第${e.row}列]`).join('\n')}`).join('\n\n');
   }
@@ -1065,7 +1110,7 @@ t.sheetStubs=true}if(t.type=="array"){t.type="binary";var a=xk(e,t);t.type="arra
     if(state.itemFilters.search.size)report.push('跨項目分組：顯示涉及已選科目的分組，並保留其他科目作為對照。');
     if(!s.scanned)report.push(`搜尋結果：${entries.length} 筆`,entries.map(e=>`${e.item} / ${e.date} / ${e.voucher} / ${e.summary} / 借${money(e.debit)} 貸${money(e.credit)} [${e.sheet} 第${e.row}列]`).join('\n'));
     if(groups!==null)report.push(`【跨項目分析】${groups.length} 組`,crossReport(groups)||'目前條件下，沒有跨項目的記錄。');
-    setOutput('search',report.join('\n'));
+    setOutput('search',report.join('\n'),compactPostings(entries,s.side));
   }
   function selectYearItem() {
     const y=state.years;y.item=$('yearItem').value;y.selected=new Set(bookYears());y.result=null;
@@ -1109,25 +1154,30 @@ t.sheetStubs=true}if(t.type=="array"){t.type="binary";var a=xk(e,t);t.type="arra
     if(base){html+=`<section class="difference"><h3>以 ${base} 年為基準的摘要核對</h3><p class="hint">摘要比對保留年度、月份文字。</p>`;
       for(const year of years.filter(v=>v!==base)){if(!map.get(year).length){html+=`<div class="delta-row"><strong>${year} 年</strong><span>無已匯入明細，未進行摘要核對</span></div>`;output.push(`${year} 年：無已匯入明細，未進行摘要核對`);continue;}const missing=missingSummaries(map.get(base),map.get(year));html+=`<details class="record-group"><summary><span class="group-title">${year} 年未出現的基準摘要</span><span class="count">${missing.length} 種</span></summary><div class="group-body">${paged(missing,`missing-${year}`,e=>`<article class="record">${recordMarkup(e)}</article>`)||empty('包含全部基準摘要。')}</div></details>`;output.push(`${year} 年未出現 ${base} 年的 ${missing.length} 種摘要：${missing.map(e=>e.summary).join('、')||'無'}`);
       }html+='</section>';}
-    $('yearResults').innerHTML=html;setOutput('years',output.join('\n'));
+    $('yearResults').innerHTML=html;setOutput('years',output.join('\n'),compactSections(years.map(year=>[year+' 年',compactPostings(map.get(year))])));
   }
   function checkDuplicates() {
     const type=$('duplicateType').value,side=$('duplicateSide').value,keyword=$('duplicateKeyword').value.trim(),scope=$('duplicateScopeSelect').value;
     if(type==='keyword'&&!keyword){state.duplicates={result:null,type};setOutput('duplicates','');renderDuplicates();toast('此條件需要輸入摘要關鍵字。','warning');$('duplicateKeyword').focus();return;}
     const entries=state.entries.filter(e=>inPeriod('duplicates',e)&&matchesSide(e,side)&&(!keyword||e.summary.includes(keyword)));
     const groups=groupedCross(entries,type==='amount',side,type==='keyword'?keyword:'',scope);
-    state.duplicates={result:groups,entries,type,side,keyword,scope};clearResultView('duplicates');renderDuplicates();
+    const byRow=new Map();for(const g of groups)for(const entry of g.entries)byRow.set(entry.id,entry);
+    state.duplicates={result:groups,entries,type,side,keyword,scope,facetEntries:[...byRow.values()],summary:''};clearResultView('duplicates');renderDuplicates();
   }
   function renderDuplicates() {
     const required=$('duplicateType').value==='keyword';$('duplicateKeyword').required=required;$('duplicateKeywordHint').textContent=required?'必填':'可留白';
-    const d=state.duplicates,scopeName=d.scope==='same'?'同科目疑似重複':'跨科目對照';renderItemFilter('duplicates',d.entries||[]);$('duplicateMetrics').hidden=d.result===null;
+    const d=state.duplicates,scopeName=d.scope==='same'?'同科目疑似重複':'跨科目對照';renderItemFilter('duplicates',d.facetEntries||[]);$('duplicateMetrics').hidden=d.result===null;
+    const labels=[...new Set(itemFilteredGroups(d.result||[],'duplicates').flatMap(g=>g.entries.map(e=>e.summary)).filter(Boolean))].sort((a,b)=>a.localeCompare(b,'zh-TW'));
+    if(d.summary&&!labels.includes(d.summary))labels.unshift(d.summary);
+    $('duplicateSummaryFilter').hidden=!d.result;$('duplicateSummarySelect').innerHTML='<option value="">全部摘要</option>'+labels.map(label=>`<option value="${esc(label)}">${esc(label)}</option>`).join('');
+    $('duplicateSummarySelect').value=d.summary||'';$('clearDuplicateFilters').disabled=!d.summary&&!state.itemFilters.duplicates.size;
     $('duplicateScope').textContent=d.side?`${scopeName} · ${SIDE_LABELS[d.side]} · ${periodText('duplicates')} · ${d.keyword?`關鍵字「${d.keyword}」`:'全帳冊 · 未限定關鍵字'} · ${selectedItemText('duplicates')}${d.side==='all'?' · 借貸混合可能包含正常分錄的對方科目':''}`:'';
     if(!d.result){$('duplicateResults').innerHTML=empty('選擇檢核條件。');return;}
-    const groups=itemFilteredGroups(d.result,'duplicates'),entries=groups.flatMap(g=>g.entries),count=new Set(entries.map(e=>e.id)).size,items=new Set(entries.map(e=>e.item));
+    const groups=visibleDuplicateGroups(),entries=groups.flatMap(g=>g.entries),count=new Set(entries.map(e=>e.id)).size,items=new Set(entries.map(e=>e.item));
     $('duplicateMetrics').innerHTML=[['需核對的組數',groups.length],['涉及明細',count],['涉及科目',items.size]].map(([l,v])=>`<div><span class="stat-label">${l}</span><span class="stat-value">${v.toLocaleString()}</span></div>`).join('');
-    $('duplicateResults').innerHTML=crossMarkup(groups,'duplicates',d.keyword,state.itemFilters.duplicates);
+    $('duplicateResults').innerHTML=duplicateResultMarkup(groups,d);
     const condition={amount:'同摘要＋同金額',summary:'僅同摘要（關鍵字留白時檢核全帳冊）',keyword:'命中輸入關鍵字（不限金額）'}[d.type];
-    setOutput('duplicates',`【${scopeName}】\n來源：${state.filename}\n條件：${condition}\n方向：${SIDE_LABELS[d.side]}\n摘要關鍵字：${d.keyword||'未限定'}\n年度：${periodText('duplicates')}\n篩選科目：${selectedItemText('duplicates')}\n${state.itemFilters.duplicates.size&&d.scope!=='same'?'分組保留其他科目作為對照。\n':''}共 ${groups.length} 組，僅列核對線索\n${crossReport(groups)||'沒有符合條件的記錄。'}`);
+    setOutput('duplicates',`【${scopeName}】\n來源：${state.filename}\n條件：${condition}\n方向：${SIDE_LABELS[d.side]}\n摘要關鍵字：${d.keyword||'未限定'}${d.summary?`\n篩選摘要：${d.summary}`:''}\n年度：${periodText('duplicates')}\n篩選科目：${selectedItemText('duplicates')}\n${state.itemFilters.duplicates.size&&d.scope!=='same'?'分組保留其他科目作為對照。\n':''}共 ${groups.length} 組，僅列核對線索\n${crossReport(groups)||'沒有符合條件的記錄。'}`,compactDuplicates(groups));
   }
   function auditableOutput() {
     const report=state.outputs[state.mode]||'';
@@ -1141,13 +1191,21 @@ t.sheetStubs=true}if(t.type=="array"){t.type="binary";var a=xk(e,t);t.type="arra
       const o=state.offset;
       return [report,'【已確認配對】',...o.complete.map((p,i)=>`${i+1}. ${p.type} / ${money(p.debit.amount)}\n沖銷借方：${source(p.debit.entry)}\n沖銷貸方：${source(p.credit.entry)}`),'【全部未沖銷明細】',...o.remaining.map(l=>`${l.side==='debit'?'沖銷借方':'沖銷貸方'} / ${signed(amountOf(l))} / ${source(l.entry)}`)].join('\n');
     }
+    if(state.mode==='years'&&state.years.result){
+      const y=state.years;
+      return [report,...y.result.years.map(year=>`【${year} 年｜來源明細】\n${itemEntries(y.item).filter(e=>e.year===year).map(source).join('\n')||'無已匯入明細'}`)].join('\n\n');
+    }
+    if(state.mode==='search'&&state.search.scanned){
+      const entries=itemFilteredEntries(state.search.results||[],'search');
+      return [report,'【掃描明細】',...entries.map(e=>e.item+' / '+source(e))].join('\n');
+    }
     return report;
   }
   function downloadText(text,name,type='text/plain;charset=utf-8') {
     const blob=new Blob(['\ufeff',text],{type});const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);
   }
   async function copy() {
-    const value=state.outputs[state.mode];if(!value)return;
+    const value=$('output').value;if(!value)return;
     try {if(!navigator.clipboard?.writeText)throw new Error('fallback');await navigator.clipboard.writeText(value);toast('結果已複製。');}
     catch{const textarea=$('output');textarea.focus();textarea.select();let success=false;try{success=document.execCommand('copy');}catch{}toast(success?'結果已複製。':'已選取輸出，請使用系統的「複製」或下載 TXT。',success?'success':'warning');}
   }
@@ -1173,6 +1231,8 @@ t.sheetStubs=true}if(t.type=="array"){t.type="binary";var a=xk(e,t);t.type="arra
     'cross-scan':()=>{$('searchKeyword').value='';searchEntries(true);},compare:compareYears,
     'filter-item':el=>{const mode=el.dataset.mode,name=[...state.items.keys()][Number(el.dataset.itemIndex)];if(!name||!state.itemFilters[mode])return;const selected=state.itemFilters[mode];selected.has(name)?selected.delete(name):selected.add(name);refreshItemFilter(mode);$(mode+'ItemChips').querySelector(`[data-item-index="${el.dataset.itemIndex}"]`)?.focus({preventScroll:true});},
     'filter-items-all':el=>{const mode=el.dataset.mode;state.itemFilters[mode].clear();refreshItemFilter(mode);$(mode+'ItemChips').querySelector('.all-items')?.focus({preventScroll:true});},
+    'filter-dup-summary':el=>{const d=state.duplicates;d.summary=d.summary===el.dataset.label?'':el.dataset.label;refreshItemFilter('duplicates');$('duplicateSummarySelect').focus({preventScroll:true});},
+    'clear-duplicate-filters':()=>{state.duplicates.summary='';state.itemFilters.duplicates.clear();$('duplicatesItemQuery').value='';refreshItemFilter('duplicates');$('duplicateSummarySelect').focus({preventScroll:true});},
     'years-all':()=>chooseCompareYears(false),'years-available':()=>chooseCompareYears(true),
     'compare-year':el=>{const y=Number(el.dataset.year),selected=state.years.selected;selected.has(y)?selected.delete(y):selected.add(y);renderYearChips();$('compareYearChips').querySelector(`[data-year="${y}"]`)?.focus({preventScroll:true});state.years.result=null;setOutput('years','');renderYears();},
     duplicates:checkDuplicates,copy,download:()=>downloadText(auditableOutput(),`${MODES[state.mode][1]}_結果.txt`),
@@ -1188,7 +1248,7 @@ t.sheetStubs=true}if(t.type=="array"){t.type="binary";var a=xk(e,t);t.type="arra
     const el=event.target;
     if(el.id==='amountTarget'){clearOffsetAmount();renderOffset();}
     if(el.id==='searchItemQuery')renderItemFilter('search',state.search.results||[]);
-    if(el.id==='duplicatesItemQuery')renderItemFilter('duplicates',state.duplicates.entries||[]);
+    if(el.id==='duplicatesItemQuery')renderItemFilter('duplicates',state.duplicates.facetEntries||[]);
     if(el.id==='fontScale') {document.documentElement.style.setProperty('--scale',`${el.value}%`);$('fontValue').textContent=`${el.value}%`;}
     if(el.dataset.keywordIndex!==undefined)state.summary.keywords[Number(el.dataset.keywordIndex)]=el.value;
     if(el.dataset.groupTitle!==undefined){const group=state.summary.groups.find(g=>g.id===Number(el.dataset.groupTitle));if(group){if(!el.dataset.undoSaved){snapshotGroups();el.dataset.undoSaved='true';$('undoButton').disabled=false;}group.title=el.value;updateSummaryOutput();const title=el.closest('details').querySelector('.group-title');title.textContent=el.value || group.key;}}
@@ -1200,6 +1260,7 @@ t.sheetStubs=true}if(t.type=="array"){t.type="binary";var a=xk(e,t);t.type="arra
     if(el.id==='summaryItem')selectSummaryItem();
     if(el.id==='offsetItem')selectOffsetItem();
     if(el.id==='offsetNature'){amountSearchToken++;state.offset.nature=el.value;state.offset.hits.clear();state.offset.combos=[];state.offset.amountSearched=false;renderOffset();}
+    if(el.id==='duplicateSummarySelect'){state.duplicates.summary=el.value;refreshItemFilter('duplicates');}
     if(el.id==='yearItem')selectYearItem();
     if(el.id==='baseYear'){state.years.result=null;setOutput('years','');renderYears();}
     if(['crossSearch','searchSide'].includes(el.id)){if(state.search.results!==null||state.search.scanned)searchEntries(state.search.scanned);}
@@ -1294,13 +1355,69 @@ t.sheetStubs=true}if(t.type=="array"){t.type="binary";var a=xk(e,t);t.type="arra
     }
     return {matches:matches.sort((a,b)=>a.length-b.length),limited:true,extra};
   }
+  // Do not mix near misses with exact matches. Only return ties at the
+  // smallest absolute distance encountered; a tie can lie on either side.
+  async function nearestCombo(values,target,cancelled) {
+    let distance=null, options=[],seen=new Set(),extra=false;
+    function offer(sum,ids) {
+      const d=sum>target?sum-target:target-sum;
+      if(distance!==null&&d>distance)return;
+      if(distance===null||d<distance){distance=d;options=[];seen.clear();extra=false;}
+      if(extra)return;
+      const indices=ids();if(!indices.length)return;
+      const key=indices.join(',');
+      if(seen.has(key))return;
+      if(options.length===COMBO_LIMIT){extra=true;return;}
+      seen.add(key);options.push(indices);
+    }
+    const lower=(keys,x)=>{let lo=0,hi=keys.length;while(lo<hi){const m=(lo+hi)>>>1;if(keys[m]<x)lo=m+1;else hi=m;}return lo;};
+    const cmp=(a,b)=>a<b?-1:a>b?1:0;
+    if(values.length<=COMBO_EXACT_LIMIT) {
+      const mid=values.length>>1, nr=1<<(values.length-mid), right=Array(nr).fill(0n), buckets=new Map();
+      const decode=(mask,start)=>{const a=[];while(mask){const b=mask&-mask;a.push(start+31-Math.clz32(b));mask^=b;}return a;};
+      // Enumerate nonempty right halves; nonempty left-only subsets are
+      // offered separately, so the empty subset can never win.
+      for(let m=1;m<nr;m++){const b=m&-m,s=right[m]=right[m^b]+values[mid+31-Math.clz32(b)];
+        let bucket=buckets.get(s);if(!bucket)buckets.set(s,bucket=[]);if(bucket.length<=COMBO_LIMIT)bucket.push(m);
+        if(!(m%4096)){await pause();if(cancelled())return null;}
+      }
+      const keys=[...buckets.keys()].sort(cmp),left=Array(1<<mid).fill(0n);
+      for(let m=0;m<left.length;m++){
+        if(m){const b=m&-m;left[m]=left[m^b]+values[31-Math.clz32(b)];offer(left[m],()=>decode(m,0));}
+        const pos=lower(keys,target-left[m]);for(const k of [pos-1,pos]){
+          if(k<0||k>=keys.length)continue;const sum=left[m]+keys[k],d=sum>target?sum-target:target-sum;
+          if(distance!==null&&(d>distance||(d===distance&&extra)))continue;
+          for(const r of buckets.get(keys[k])){offer(sum,()=>decode(m,0).concat(decode(r,mid)));if(extra)break;}
+        }
+        if(!(m%4096)){await pause();if(cancelled())return null;}
+      }
+    }else{
+      // Every single and nearest pair for each row. Equal-valued rows
+      // remain distinct; cap only output, not the set of candidate amounts.
+      const map=new Map();for(let i=0;i<values.length;i++){const v=values[i];offer(v,()=>[i]);let g=map.get(v);if(!g)map.set(v,g=[]);if(g.length<COMBO_LIMIT+2)g.push(i);}
+      const keys=[...map.keys()].sort(cmp);
+      for(let i=0;i<values.length;i++){const v=values[i],pos=lower(keys,target-v);
+        for(let side=0;side<2;side++){let k=side?pos:pos-1;const step=side?1:-1;
+          while(k>=0&&k<keys.length){const peers=map.get(keys[k]);if(peers.length===1&&peers[0]===i){k+=step;continue;}
+            const sum=v+keys[k];for(const j of peers)if(i!==j)offer(sum,()=>i<j?[i,j]:[j,i]);break;}
+        }if(!(i%2048)){await pause();if(cancelled())return null;}
+      }
+      let frontier=new Map([[0n,[]]]),work=0;
+      outer:for(let i=0;i<values.length;i++){const next=new Map(frontier);
+        for(const [s,ids] of frontier){const sum=s+values[i];offer(sum,()=>[...ids,i]);if(!next.has(sum))next.set(sum,[...ids,i]);
+          if(++work>=150000||next.size>=12000)break outer;if(!(work%4096)){await pause();if(cancelled())return null;}}
+        frontier=next;
+      }
+    }
+    return {nearest:options.sort((a,b)=>a.length-b.length),extra};
+  }
   function selectCombo(index) {
     const choice=comboMatches[index];if(!choice)return;
     comboSelected=index;
     for(const el of $('comboResults').querySelectorAll('[data-combo-pick]'))el.setAttribute('aria-pressed',String(Number(el.dataset.comboPick)===index));
     $('comboCopyText').value=choice.map(i=>{
       const {entry:e,value}=comboEntries[i];
-      return `${e.summary || '（空白摘要）'}(${comboMoney(value)})`;
+      return `${compactLedgerPart(e.summary,value)}`;
     }).join('、');
     $('comboCopyPanel').hidden=false;
   }
@@ -1321,10 +1438,16 @@ t.sheetStubs=true}if(t.type=="array"){t.type="binary";var a=xk(e,t);t.type="arra
       if(cancelled())return;
       const result=await solveCombo(entries.map(e=>e.value),target,cancelled);
       if(!result||cancelled())return;
-      comboMatches=result.matches;comboEntries=entries;
-      const caveat=result.limited?' · 明細較多，多筆組合未窮舉':result.extra?` · 僅列前 ${COMBO_LIMIT} 組`:'';
-      comboStatus(comboMatches.length?`目標 ${comboMoney(target)} · 找到 ${comboMatches.length} 組${caveat}`:`未找到符合 ${comboMoney(target)} 的組合${caveat}。`);
-      $('comboResults').innerHTML=comboMatches.map((ids,i)=>`<article class="list-panel combo-match"><div class="panel-heading"><h3>組合 ${i+1} <span class="count">${ids.length} 筆</span></h3><button type="button" class="button secondary small" data-combo-pick="${i}" aria-pressed="false">選用</button></div><details ${i===0?'open':''}><summary>明細與來源</summary><ul class="combo-lines">${ids.map(j=>{const {entry:e,value}=entries[j];return `<li><span><strong>${esc(e.summary||'（空白摘要）')}</strong><small>${esc(e.date)} · ${esc(e.voucher||'無傳票')} · ${esc(e.sheet)} 第 ${e.row} 列</small></span><span class="${value<0n?'credit':'debit'}">${comboMoney(value)}</span></li>`;}).join('')}</ul></details></article>`).join('');
+      const close=result.matches.length?null:await nearestCombo(entries.map(e=>e.value),target,cancelled);
+      if(cancelled())return;
+      comboMatches=close?close.nearest:result.matches;comboEntries=entries;
+      const caveat=(result.limited?' · 多筆組合未窮舉':'')+((close||result).extra?` · 最多顯示 ${COMBO_LIMIT} 組`:'');
+      const label=close?(result.limited?'已搜尋範圍內最接近':'最接近'):'完全符合，找到';
+      comboStatus(`目標 ${comboMoney(target)} · ${close?'未找到完全相符，':''}${label} ${comboMatches.length} 組${caveat}`);
+      $('comboResults').innerHTML=comboMatches.map((ids,i)=>{
+        const total=ids.reduce((s,j)=>s+entries[j].value,0n),diff=total-target;
+        return `<article class="list-panel combo-match"><div class="panel-heading"><h3>組合 ${i+1} <span class="count">${ids.length} 筆</span></h3><button type="button" class="button secondary small" data-combo-pick="${i}" aria-pressed="false">選用</button></div><p class="combo-total"><strong>合計 ${comboMoney(total)}</strong> · ${diff===0n?'差額 0':diff>0n?'多 '+comboMoney(diff):'少 '+comboMoney(-diff)}</p><p class="combo-readable">${ids.map(j=>esc(compactLedgerPart(entries[j].entry.summary,entries[j].value))).join('、')}</p><ul class="combo-lines">${ids.map(j=>{const {entry:e,value}=entries[j];return `<li><span><strong>${esc(e.summary||'（空白摘要）')}</strong><small>${esc(e.date)} · ${esc(e.voucher||'無傳票')} · ${esc(e.sheet)} 第 ${e.row} 列</small></span><span class="${value<0n?'credit':'debit'}">${comboMoney(value)}</span></li>`;}).join('')}</ul></article>`;
+      }).join('');
       if(comboMatches.length)selectCombo(0);
       if(!motionPreference.matches&&comboMatches.length)$('comboResults').animate([{opacity:.55,transform:'translateY(3px)'},{opacity:1,transform:'none'}],{duration:150,easing:'ease-out'});
     } finally {
@@ -1369,7 +1492,7 @@ t.sheetStubs=true}if(t.type=="array"){t.type="binary";var a=xk(e,t);t.type="arra
 
 
 <!-- OFFLINE_REVIEW_BEGIN -->
-<script>window.OFFLINE_REVIEW_CONFIG={"appId": "ledger-analyzer", "appVersion": "4.5.0"};</script>
+<script>window.OFFLINE_REVIEW_CONFIG={"appId": "ledger-analyzer", "appVersion": "4.6.0"};</script>
 <script>
 /* Offline Review 1.1.0 — dependency-free, inline this file before </body>. */
 (() => {
