@@ -27,13 +27,15 @@ async function compact(p){
 async function duplicateFilters(p){
  await p.reload();
  const header='項目,日期,傳票號碼,摘要,借方,貸方\n';
- const rows=[['甲科', '共通月租',10],['乙科','共通月租',10],['丙科','共通運費',10],['丁科','共通運費',10],['甲科','重寄',25],['甲科','重寄',25],['孤立科','其他',7]];
+ const rows=[['','空科測試',7],['甲科', '共通月租',10],['乙科','共通月租',10],['丙科','共通運費',10],['丁科','共通運費',10],['甲科','重寄',25],['甲科','重寄',25],['孤立科','其他',7]];
  const csv=header+rows.map(([a,s,v],i)=>[a,'114-01-01','V'+String(i+1000),s,v,0].join(',')).join('\n');
  await p.locator('#fileInput').setInputFiles({name:'duplicate-fixture.csv',mimeType:'text/csv',buffer:Buffer.from('\uFEFF'+csv)});
  await p.locator('#importButton').click();await p.locator('#fileBadge').filter({hasText:'duplicate-fixture.csv'}).waitFor();await p.locator('#nav-duplicates').click();
  const cards=p.locator('#duplicateResults .dup-card'),sel=p.locator('#duplicateSummarySelect'),clear=p.locator('#clearDuplicateFilters'),items=p.locator('#duplicatesItemChips');
  assert.equal(await cards.count(),2);assert.match(await cards.first().innerText(),/甲科、乙科/);assert.match(await cards.nth(1).innerText(),/丙科、丁科/);
- assert.equal(await items.getByRole('button',{name:/孤立科/}).count(),0);
+ assert.equal(await items.getByRole('button',{name:/孤立科/}).count(),1);
+ await items.getByRole('button',{name:/孤立科/}).click();assert.equal(await cards.count(),0);
+ await items.getByRole('button',{name:/全部科目/}).click();assert.equal(await cards.count(),2);
  await items.getByRole('button',{name:/甲科/}).click();assert.equal(await cards.count(),1);assert.match(await cards.first().innerText(),/乙科/);
  await cards.first().getByRole('button',{name:'篩選摘要：共通月租',exact:true}).first().click();assert.equal(await sel.inputValue(),'共通月租');
  await cards.first().locator('summary').first().click();assert.equal(await cards.first().locator('article.record').count(),2);assert.match(await cards.first().locator('article.record').nth(1).innerText(),/對照科目/);
@@ -45,6 +47,14 @@ async function duplicateFilters(p){
  assert.match(await cards.first().innerText(), /同組對照摘要/);
  await clear.click();await p.locator('#duplicateType').selectOption('amount');await p.locator('#duplicateKeyword').fill('');await p.locator('#duplicateScopeSelect').selectOption('same');await p.locator('[data-action="duplicates"]').click();
  assert.equal(await cards.count(),1);assert.match(await cards.first().innerText(),/重寄/);await sel.selectOption({label:'重寄'});assert.equal(await cards.count(),1);
+ await p.locator('#nav-search').click();const input=p.locator('#searchKeyword'),sitems=p.locator('#searchItemChips');
+ await input.fill('共通月租');await input.press('Enter');assert.equal(await sitems.isVisible(),true);
+ assert.equal(await sitems.locator('[data-item-index]').count(),2);
+ await sitems.getByRole('button',{name:/甲科/}).click();assert.equal(await p.locator('#searchCount').innerText(),'1 筆');
+ assert.match(await p.locator('#crossResults').innerText(),/乙科/);
+ await sitems.getByRole('button',{name:/全部科目/}).click();assert.equal(await p.locator('#searchCount').innerText(),'2 筆');
+ await input.fill('空科測試');await input.press('Enter');assert.match(await sitems.innerText(),/Sheet1/);
+ await input.fill('查無此摘要');await input.press('Enter');assert.equal(await sitems.locator('[data-item-index]').count(),0);
  assert.equal(await p.evaluate(()=>document.documentElement.scrollWidth>window.innerWidth),false);
 }
 

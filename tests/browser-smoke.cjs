@@ -7,7 +7,6 @@ const fs=require('node:fs');
 const path=require('node:path');
 const {pathToFileURL}=require('node:url');
 const ledgerV46=require('./ledger-v46.browser.js');
-const ledgerV46=require('./ledger-v46.browser.js');
 const calculatorPool=require('./calculator-pool.browser.js');
 const vatCollection=require('./vat-collection.browser.js');
 const vatWorkspace=require('./vat-workspace.browser.js');
@@ -524,12 +523,6 @@ async function vatPreviewPaperGeometry(p){
  await check(id+' feedback visible blocks + export + reload + mobile',()=>feedback(p,id));
  await check(id+' floating feedback drag + persistence + keyboard + resize + reset',()=>floatingPanel(p,id));
  await check(id+' mobile controls reachable without clipping or toggle overlap',()=>mobileLayout(p,id));
- if(id==='ledger-analyzer'){
-  await p.setViewportSize({width:390,height:844});
-  await check(id+' five compact summary outputs + real clipboard + audit TXT',()=>ledgerV46.compact(p));
-  await check(id+' duplicate account and summary filters + comparison rows',()=>ledgerV46.duplicateFilters(p));
-  await p.setViewportSize({width:1440,height:1000});
- }
  if(id==='ledger-analyzer'){
   await p.setViewportSize({width:390,height:844});
   await check(id+' five compact summary outputs + real clipboard + audit TXT',()=>ledgerV46.compact(p));
