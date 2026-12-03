@@ -1,0 +1,83 @@
+{
+  "checkedAt": "2026-12-03",
+  "appVersion": "1.0.0",
+  "appSha256": "858262542d4b032ebecffd942bd9cc3a91763f8b72fedc8769e1927d1786cdc7",
+  "effectiveYear": 2026,
+  "sources": {
+    "foreign": {
+      "title": "2026 國外各地區日支數額表（官方 PDF）",
+      "url": "https://ws.dgbas.gov.tw/001/Upload/461/relfile/10693/235615/25-%E4%B8%AD%E5%A4%AE%E6%94%BF%E5%BA%9C%E5%90%84%E6%A9%9F%E9%97%9C%E6%B4%BE%E8%B5%B4%E5%9C%8B%E5%A4%96%E5%90%84%E5%9C%B0%E5%8D%80%E5%87%BA%E5%B7%AE%E4%BA%BA%E5%93%A1%E7%94%9F%E6%B4%BB%E8%B2%BB%E6%97%A5%E6%94%AF%E6%95%B8%E9%A1%8D%E8%A1%A8.pdf"
+    },
+    "mainland": {
+      "title": "2026 大陸、香港及澳門日支數額表（官方 PDF）",
+      "url": "https://ws.dgbas.gov.tw/001/Upload/461/relfile/10693/235615/26-%E4%B8%AD%E5%A4%AE%E6%94%BF%E5%BA%9C%E5%90%84%E6%A9%9F%E9%97%9C%E6%B4%BE%E8%B5%B4%E5%A4%A7%E9%99%B8%E5%9C%B0%E5%8D%80%E3%80%81%E9%A6%99%E6%B8%AF%E5%8F%8A%E6%BE%B3%E9%96%80%E5%87%BA%E5%B7%AE%E4%BA%BA%E5%93%A1%E7%94%9F%E6%B4%BB%E8%B2%BB%E6%97%A5%E6%94%AF%E6%95%B8%E9%A1%8D%E8%A1%A8.pdf"
+    },
+    "rules": {
+      "title": "國外出差旅費報支要點（2026 生效版）",
+      "url": "https://ws.dgbas.gov.tw/001/Upload/461/relfile/10693/235615/24-%E5%9C%8B%E5%A4%96%E5%87%BA%E5%B7%AE%E6%97%85%E8%B2%BB%E5%A0%B1%E6%94%AF%E8%A6%81%E9%BB%9E.pdf"
+    },
+    "tax": {
+      "title": "營利事業所得稅查核準則第 74 條",
+      "url": "https://law.moj.gov.tw/LawClass/LawSingle.aspx?pcode=G0340051&flno=74"
+    },
+    "faq": {
+      "title": "財政部稅務入口網：國外出差膳宿雜費（2222）",
+      "url": "https://www.etax.nat.gov.tw/etwmain/tax-info/understanding/tax-q-and-a/national/profit-seeking-enterprise-income-tax/operating-expense-calculation/M3Wo0nO"
+    },
+    "bank": {
+      "title": "臺灣銀行歷史匯率查詢（各筆另附月份來源）",
+      "url": "https://rate.bot.com.tw/xrt/history?Lang=zh-TW"
+    }
+  },
+  "pdfSha256": {
+    "24": "55e780777067feab777861b9605344aa3d5c585b79a1243adc92e679d3c68674",
+    "25": "10e74d30ab58b4e8a33b40701e913d9dd45786e84b522889f25fe7c599c92382",
+    "26": "fe7e4dbbd896f264137f7850fec0b2e235be79ef550acff2f9e33fa2600b7a50"
+  },
+  "foreignRowCount": 551,
+  "mainlandHkMacauRowCount": 19,
+  "fxRowCount": 247,
+  "fxCoverageStart": "2025-12-01",
+  "fxCoverageEnd": "2026-12-02",
+  "fxMonthlyCounts": {
+    "2025-12": 22,
+    "2026-01": 21,
+    "2026-02": 14,
+    "2026-03": 22,
+    "2026-04": 20,
+    "2026-05": 20,
+    "2026-06": 21,
+    "2026-07": 23,
+    "2026-08": 21,
+    "2026-09": 20,
+    "2026-10": 20,
+    "2026-11": 21,
+    "2026-12": 2
+  },
+  "fxCanonicalFNV1a32": "76bc89a0",
+  "fxCanonicalFormat": "sorted date + colon + numeric cashSell, joined by newline; compared to values read from official monthly DOM tables",
+  "fxRowsSha256": "d609b34efc36aab574f2405d71b3e9ddb89b876fb908359c93459edf7979d0f8",
+  "validation": {
+    "pureRegressionGroupsPassed": 20,
+    "allLocationsAllDays": 208050,
+    "offlineBrowser": true,
+    "testedWidths": [
+      1365,
+      390,
+      320
+    ],
+    "exportTypes": [
+      "PNG",
+      "SVG",
+      "PDF"
+    ],
+    "runtimeExternalRequests": 0
+  },
+  "limitations": [
+    "single-location short trip only; same location reaching one month blocked",
+    "supplied meals/lodging, vehicle overnight, allowances and private travel require daily adjustments",
+    "mainland China flat per diem only; no 50-percent accommodation-receipt shortcut",
+    "receipt method return-day 30 or 15 percent is a visibly pending calculation assumption",
+    "only 2026 per diem dates; future FX beyond snapshot not filled"
+  ]
+}
