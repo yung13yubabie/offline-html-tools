@@ -302,6 +302,8 @@ PDF 家族的既有轉圖擷取頁面內影像，不保證包含文字、向量�
 
 ## 驗證與維護
 
+摘要工作台 v4.7.0 的 Chromium 離線開檔測試 **10 項通過**。全庫回歸另有海外差旅工具的 320px 版面檢查失敗。[GitHub CI](https://github.com/yung13yubabie/offline-html-tools/actions/runs/47255087042)
+
 營業稅 v2.37.0 的 Chromium 離線開檔回歸 **100 組全數通過**，涵蓋續約調租、客戶與上期連結修復及新建清單定位。[GitHub CI](https://github.com/yung13yubabie/offline-html-tools/actions/runs/45330395421)
 
 營業稅 v2.36.0 的 Chromium 離線開檔回歸 **98 組全數通過**，涵蓋押息批量核對、各月實開金額與不計息月份。[GitHub CI](https://github.com/yung13yubabie/offline-html-tools/actions/runs/45324089173)
