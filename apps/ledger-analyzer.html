@@ -468,7 +468,7 @@ t.sheetStubs=true}if(t.type=="array"){t.type="binary";var a=xk(e,t);t.type="arra
 .result-switch47 button[aria-pressed=true]{background:var(--accent-soft);border-color:#9cbbaa;color:#104d3c}
 .result-switch47 button small{margin-inline-start:4px;font-weight:500}
 .offset-grid,#search .analysis-grid{grid-template-columns:minmax(0,1fr)}
-#summary .analysis-grid{grid-template-columns:minmax(0,.82fr) minmax(0,1.18fr)}
+#summary .analysis-grid{grid-template-columns:minmax(0,.82fr) minmax(0,1.18fr);align-items:start}
 #summary .result-switch47{display:none}
 #summary .analysis-grid>[hidden]{display:block!important}
 .result-switch47+div .record-list,#duplicateResults{max-height:none;min-height:0;overflow:visible;scrollbar-gutter:auto}
@@ -1023,6 +1023,9 @@ t.sheetStubs=true}if(t.type=="array"){t.type="binary";var a=xk(e,t);t.type="arra
     replaceRecords47($('summaryOriginal'),paged(entries,'summary-original',e=>`<article class="record record--compact47">${recordMarkup(e)}</article>`) || empty('沒有符合年度的明細。'));
     $('undoButton').disabled=!s.undo.length;
     $('batchToolbar').hidden=!s.selected.size;$('batchCount').textContent=`已選 ${s.selected.size} 筆`;
+    const undo=$('undoButton');
+    const tools=s.selected.size?$('batchToolbar'):$('summaryGroups').closest('.list-panel').querySelector('.panel-heading');
+    if(undo.parentElement!==tools)tools.append(undo);
     const target=$('batchTarget').value;
     $('batchTarget').innerHTML='<option value="">移動到…</option>'+s.groups.map(g=>`<option value="${g.id}">${esc(g.title)}</option>`).join('');if (s.groups.some(g=>String(g.id)===target)) $('batchTarget').value=target;
     replaceRecords47($('summaryGroups'),s.classified ? s.groups.map(g=>{
