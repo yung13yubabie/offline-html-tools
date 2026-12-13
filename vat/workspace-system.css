@@ -1,0 +1,88 @@
+/* VAT shared workspace system: Tabler page headers + PatternFly primary/detail
+ * + Carbon data-table/toolbar geometry. Screen only; paper and storage are separate.
+ * Density controls vertical rhythm; measured content width controls structure. */
+@media screen {
+ .app .main{--ws-gap241:var(--vat-gap239,8px);--ws-pad241:var(--vat-pad239,8px);--ws-row241:var(--vat-row239,34px);--ws-control241:var(--vat-control239,36px);min-width:0}
+ .app .view[data-layout241]{width:100%;max-width:none;padding:clamp(12px,1.2vw,22px) clamp(12px,1.4vw,24px) 24px;min-width:0}
+ .app .view[data-layout241]>.page-head{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:6px 12px;padding:0 0 8px;margin:0 0 10px;min-width:0}
+ .app .view[data-layout241]>.page-head>div:first-child{flex:1 1 180px;min-width:0}
+ .app .view[data-layout241]>.page-head>.page-title{flex:1 1 180px;min-width:0}
+ .app .view[data-layout241]>.page-head .page-title{font-size:21px;line-height:1.35;overflow-wrap:anywhere}
+ .app .view[data-layout241]>.page-head .page-sub{margin:2px 0 0;font-size:13px;line-height:1.4}
+ .app .view[data-layout241]>.page-head>.actions{flex:0 1 auto;min-width:0;gap:5px;align-items:center;justify-content:flex-end}
+ .app .view[data-layout241]>.page-head>.actions>.btn{min-height:var(--ws-control241);padding:5px 9px;white-space:normal;line-height:1.35}
+ .app .view[data-layout241] .card-h{padding:var(--ws-pad241) 10px;min-height:0;gap:6px}
+ .app .view[data-layout241] .card-b{padding:var(--ws-pad241);min-width:0}
+ .app .view[data-layout241]>.grid{gap:var(--ws-gap241)}
+ .app .view[data-layout241] .toolbar{gap:var(--ws-gap241);margin-bottom:var(--ws-gap241);align-items:center;flex-wrap:wrap}
+ .app .view[data-layout241] .tabs,.app .view[data-layout241] .subtabs{margin-bottom:var(--ws-gap241)}
+ .app .view[data-layout241] .field{min-width:0}
+ .app .view[data-layout241] :is(.input,.select):not([multiple]){min-width:0;min-height:var(--ws-control241);padding-block:5px}
+ .app .view[data-layout241] .table-wrap{min-width:0;max-width:100%;border-radius:5px}
+ .app .view[data-layout241] .table-wrap :is(th,td){padding-block:calc(var(--ws-pad241)*.65);vertical-align:middle}
+ .app .view[data-layout241] .table-wrap th{background:var(--panel2)}
+ .app .view[data-layout241] .table-wrap td .badge{word-break:normal}
+ .app .view[data-layout241] :is(.record-item220,.record-client-folder222){min-width:0}
+ .app #view-today[data-layout241] .today-reminders226{gap:var(--ws-gap241);margin-bottom:var(--ws-gap241)}
+ .app #view-today[data-layout241] .task-filter-bar210{gap:5px;align-items:center;margin-bottom:6px}
+ .app #view-today[data-layout241] .task-table210 :is(th,td){padding-block:calc(var(--ws-pad241)*.65)}
+ .app #view-calendar[data-layout241] .calendar-shell{gap:var(--ws-gap241)}
+ .app #view-calendar[data-layout241] .calendar-overview .card-b{padding:6px 8px}
+ .app #view-calendar[data-layout241] .calendar-day{min-height:clamp(62px,9dvh,100px)}
+ .app #view-calendar[data-layout241] .calendar-pane-card>.card-b{padding:4px}
+ .app #view-cases[data-layout241] .cases-filters219,.app #view-contracts[data-layout241] .contract-filters220{padding:8px;gap:8px;align-items:end}
+ .app #view-cases[data-layout241] .cases-stats219,.app #view-contracts[data-layout241] .contract-stats220{margin-bottom:8px;gap:6px}
+ .app #view-cases[data-layout241] .cases-stat219,.app #view-contracts[data-layout241] .cases-stat219{min-height:var(--ws-row241);padding:6px 9px;gap:8px}
+ .app #view-cases[data-layout241] .cases-result219,.app #view-contracts[data-layout241] .cases-result219{margin:8px 0 6px}
+ .app #view-clients[data-layout241]>.toolbar{display:flex;align-items:center;justify-content:flex-start}
+ .app #view-work[data-layout241] #workCommonSettings{gap:5px 12px}
+ .app #view-work[data-layout241] #workMainPane>#workModuleGrid{margin-bottom:8px}
+ .app #view-work[data-layout241] .detail-head{margin-bottom:8px;padding-bottom:8px}
+ .app #view-work[data-layout241] .vat-client-facts214{gap:6px 16px;margin-top:8px}
+ .app #view-work[data-layout241] #workDetail .focus-section-shell+.focus-section-shell{margin-top:var(--ws-gap241)}
+ .app #view-accounting[data-layout241] .accounting-layout{grid-template-columns:minmax(230px,clamp(230px,25%,340px)) minmax(0,1fr)!important;gap:12px}
+ .app #view-accounting[data-layout241] .accounting-client-list{gap:0;border-block:1px solid var(--line);background:var(--panel)}
+ .app #view-accounting[data-layout241] .accounting-client-card{border:0;border-bottom:1px solid var(--line);border-inline-start:3px solid transparent;border-radius:0;padding:7px 9px;min-width:0;min-height:var(--ws-row241)}
+ .app #view-accounting[data-layout241] .accounting-client-card.active{border-inline-start-color:var(--brand);box-shadow:none}
+ .app #view-accounting[data-layout241] .accounting-client-name{min-width:0;overflow-wrap:anywhere}
+ .app #view-accounting[data-layout241] .accounting-stats{gap:8px;margin-bottom:8px}
+ .app #view-accounting[data-layout241] .accounting-section{min-width:0;padding:var(--ws-pad241)}
+ .app #view-templates[data-layout241] :is(.template-workspace,.template-main-column){gap:10px}
+ .app #view-templates[data-layout241] .template-card{min-width:0}
+ .app #view-pdf[data-layout241] .pdf-workspace217{gap:10px;min-width:0}
+ .app #view-pdf[data-layout241] .pdf-scope217,.app #view-pdf[data-layout241] .pdf-inspector217{min-width:0}
+ .app #view-pdf[data-layout241] .pdf-canvas217{min-width:0}
+ .app #view-backup[data-layout241]>.grid{grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));align-items:start}
+ .app #view-settings[data-layout241]>.vat-settings-content217{max-width:none}
+ .app #view-settings[data-layout241] .vat-settings-content217>.card{max-width:1100px}
+ .app #view-settings[data-layout241] .vat-settings-nav217{gap:5px;margin-bottom:8px}
+ /* One contextual action surface; no duplicate feature or extra navigation row. */
+ .ws-related241{position:relative;flex:none;min-width:0}
+ .ws-related241>summary{list-style:none;cursor:pointer;display:flex;align-items:center;gap:5px;min-height:var(--ws-control241);padding:5px 8px;border:1px solid var(--line);border-radius:5px;color:var(--brand);background:var(--panel);font-size:13px;font-weight:650;white-space:nowrap}
+ .ws-related241>summary::-webkit-details-marker{display:none}
+ .ws-related241>summary::after{content:'▾';font-size:11px;color:var(--muted)}
+ .ws-related241>div{position:absolute;inset:calc(100% + 3px) 0 auto auto;width:min(270px,calc(100vw - 28px));max-height:min(62dvh,420px);overflow:auto;z-index:22;padding:5px;border:1px solid var(--line);border-radius:6px;background:var(--panel);box-shadow:0 4px 14px #0002}
+ .ws-related241:not([open])>div{display:none}
+ .ws-related241 .ws-context241{font-size:12px;padding:5px 7px;color:var(--muted);overflow-wrap:anywhere;border-bottom:1px solid var(--line)}
+ .ws-related241 button{display:block;width:100%;text-align:start;padding:7px;border:0;background:transparent;border-radius:4px;min-height:36px;white-space:normal}
+ .ws-related241 button:hover,.ws-related241 button:focus-visible{background:var(--brand-soft);color:var(--brand)}
+ .ws-related241 button small{display:block;color:var(--muted);font-size:11px}
+ /* Actual main region size, including a collapsed/expanded sidebar and browser zoom. */
+ .app .main[data-space241="wide"] #view-pdf .pdf-workspace217{grid-template-columns:clamp(220px,18%,300px) minmax(0,1fr) clamp(200px,17%,285px)}
+ .app .main[data-space241="medium"] #view-pdf .pdf-workspace217{grid-template-columns:minmax(200px,27%) minmax(0,1fr)}
+ .app .main[data-space241="medium"] #view-pdf .pdf-inspector217{grid-column:1/-1}
+ .app .main[data-space241="medium"] #view-accounting .accounting-layout{grid-template-columns:minmax(210px,32%) minmax(0,1fr)!important}
+ .app .main[data-space241="narrow"] #view-accounting .accounting-layout,.app .main[data-space241="narrow"] #view-work .work-layout,.app .main[data-space241="narrow"] #view-pdf .pdf-workspace217{grid-template-columns:minmax(0,1fr)!important}
+ .app .main[data-space241="narrow"] #view-pdf .pdf-inspector217{grid-column:auto}
+ .app .main[data-space241="narrow"] #view-cases .cases-filters219,.app .main[data-space241="narrow"] #view-contracts .contract-filters220{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .app .main[data-space241="narrow"] .ws-related241>div{inset:calc(100% + 3px) 0 auto auto}
+}
+@media screen and (max-width:520px){
+ .app .view[data-layout241]{padding:8px 8px 16px}
+ .app .view[data-layout241]>.page-head{gap:5px}
+ .app .view[data-layout241]>.page-head>.actions{justify-content:flex-start;flex-wrap:wrap;max-width:100%}
+ .app .view[data-layout241]>.page-head .page-title{font-size:19px}
+ .app #view-calendar[data-layout241] .calendar-day{min-height:58px}
+ .ws-related241>div{max-width:calc(100vw - 20px)}
+}
+@media print{.ws-related241{display:none!important}}

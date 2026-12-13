@@ -1963,6 +1963,94 @@ body:has(#modalRoot.show .cases-modal219) #toastWrap{z-index:90;pointer-events:n
  #workClientList .cc-finance240 .client-sales214{grid-column:1/-1}
  #view-work .work-quick229>.btn{font-size:11.5px;padding:4px 5px}
 }
+/* VAT shared workspace system: Tabler page headers + PatternFly primary/detail
+ * + Carbon data-table/toolbar geometry. Screen only; paper and storage are separate.
+ * Density controls vertical rhythm; measured content width controls structure. */
+@media screen {
+ .app .main{--ws-gap241:var(--vat-gap239,8px);--ws-pad241:var(--vat-pad239,8px);--ws-row241:var(--vat-row239,34px);--ws-control241:var(--vat-control239,36px);min-width:0}
+ .app .view[data-layout241]{width:100%;max-width:none;padding:clamp(12px,1.2vw,22px) clamp(12px,1.4vw,24px) 24px;min-width:0}
+ .app .view[data-layout241]>.page-head{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:6px 12px;padding:0 0 8px;margin:0 0 10px;min-width:0}
+ .app .view[data-layout241]>.page-head>div:first-child{flex:1 1 180px;min-width:0}
+ .app .view[data-layout241]>.page-head>.page-title{flex:1 1 180px;min-width:0}
+ .app .view[data-layout241]>.page-head .page-title{font-size:21px;line-height:1.35;overflow-wrap:anywhere}
+ .app .view[data-layout241]>.page-head .page-sub{margin:2px 0 0;font-size:13px;line-height:1.4}
+ .app .view[data-layout241]>.page-head>.actions{flex:0 1 auto;min-width:0;gap:5px;align-items:center;justify-content:flex-end}
+ .app .view[data-layout241]>.page-head>.actions>.btn{min-height:var(--ws-control241);padding:5px 9px;white-space:normal;line-height:1.35}
+ .app .view[data-layout241] .card-h{padding:var(--ws-pad241) 10px;min-height:0;gap:6px}
+ .app .view[data-layout241] .card-b{padding:var(--ws-pad241);min-width:0}
+ .app .view[data-layout241]>.grid{gap:var(--ws-gap241)}
+ .app .view[data-layout241] .toolbar{gap:var(--ws-gap241);margin-bottom:var(--ws-gap241);align-items:center;flex-wrap:wrap}
+ .app .view[data-layout241] .tabs,.app .view[data-layout241] .subtabs{margin-bottom:var(--ws-gap241)}
+ .app .view[data-layout241] .field{min-width:0}
+ .app .view[data-layout241] :is(.input,.select):not([multiple]){min-width:0;min-height:var(--ws-control241);padding-block:5px}
+ .app .view[data-layout241] .table-wrap{min-width:0;max-width:100%;border-radius:5px}
+ .app .view[data-layout241] .table-wrap :is(th,td){padding-block:calc(var(--ws-pad241)*.65);vertical-align:middle}
+ .app .view[data-layout241] .table-wrap th{background:var(--panel2)}
+ .app .view[data-layout241] .table-wrap td .badge{word-break:normal}
+ .app .view[data-layout241] :is(.record-item220,.record-client-folder222){min-width:0}
+ .app #view-today[data-layout241] .today-reminders226{gap:var(--ws-gap241);margin-bottom:var(--ws-gap241)}
+ .app #view-today[data-layout241] .task-filter-bar210{gap:5px;align-items:center;margin-bottom:6px}
+ .app #view-today[data-layout241] .task-table210 :is(th,td){padding-block:calc(var(--ws-pad241)*.65)}
+ .app #view-calendar[data-layout241] .calendar-shell{gap:var(--ws-gap241)}
+ .app #view-calendar[data-layout241] .calendar-overview .card-b{padding:6px 8px}
+ .app #view-calendar[data-layout241] .calendar-day{min-height:clamp(62px,9dvh,100px)}
+ .app #view-calendar[data-layout241] .calendar-pane-card>.card-b{padding:4px}
+ .app #view-cases[data-layout241] .cases-filters219,.app #view-contracts[data-layout241] .contract-filters220{padding:8px;gap:8px;align-items:end}
+ .app #view-cases[data-layout241] .cases-stats219,.app #view-contracts[data-layout241] .contract-stats220{margin-bottom:8px;gap:6px}
+ .app #view-cases[data-layout241] .cases-stat219,.app #view-contracts[data-layout241] .cases-stat219{min-height:var(--ws-row241);padding:6px 9px;gap:8px}
+ .app #view-cases[data-layout241] .cases-result219,.app #view-contracts[data-layout241] .cases-result219{margin:8px 0 6px}
+ .app #view-clients[data-layout241]>.toolbar{display:flex;align-items:center;justify-content:flex-start}
+ .app #view-work[data-layout241] #workCommonSettings{gap:5px 12px}
+ .app #view-work[data-layout241] #workMainPane>#workModuleGrid{margin-bottom:8px}
+ .app #view-work[data-layout241] .detail-head{margin-bottom:8px;padding-bottom:8px}
+ .app #view-work[data-layout241] .vat-client-facts214{gap:6px 16px;margin-top:8px}
+ .app #view-work[data-layout241] #workDetail .focus-section-shell+.focus-section-shell{margin-top:var(--ws-gap241)}
+ .app #view-accounting[data-layout241] .accounting-layout{grid-template-columns:minmax(230px,clamp(230px,25%,340px)) minmax(0,1fr)!important;gap:12px}
+ .app #view-accounting[data-layout241] .accounting-client-list{gap:0;border-block:1px solid var(--line);background:var(--panel)}
+ .app #view-accounting[data-layout241] .accounting-client-card{border:0;border-bottom:1px solid var(--line);border-inline-start:3px solid transparent;border-radius:0;padding:7px 9px;min-width:0;min-height:var(--ws-row241)}
+ .app #view-accounting[data-layout241] .accounting-client-card.active{border-inline-start-color:var(--brand);box-shadow:none}
+ .app #view-accounting[data-layout241] .accounting-client-name{min-width:0;overflow-wrap:anywhere}
+ .app #view-accounting[data-layout241] .accounting-stats{gap:8px;margin-bottom:8px}
+ .app #view-accounting[data-layout241] .accounting-section{min-width:0;padding:var(--ws-pad241)}
+ .app #view-templates[data-layout241] :is(.template-workspace,.template-main-column){gap:10px}
+ .app #view-templates[data-layout241] .template-card{min-width:0}
+ .app #view-pdf[data-layout241] .pdf-workspace217{gap:10px;min-width:0}
+ .app #view-pdf[data-layout241] .pdf-scope217,.app #view-pdf[data-layout241] .pdf-inspector217{min-width:0}
+ .app #view-pdf[data-layout241] .pdf-canvas217{min-width:0}
+ .app #view-backup[data-layout241]>.grid{grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));align-items:start}
+ .app #view-settings[data-layout241]>.vat-settings-content217{max-width:none}
+ .app #view-settings[data-layout241] .vat-settings-content217>.card{max-width:1100px}
+ .app #view-settings[data-layout241] .vat-settings-nav217{gap:5px;margin-bottom:8px}
+ /* One contextual action surface; no duplicate feature or extra navigation row. */
+ .ws-related241{position:relative;flex:none;min-width:0}
+ .ws-related241>summary{list-style:none;cursor:pointer;display:flex;align-items:center;gap:5px;min-height:var(--ws-control241);padding:5px 8px;border:1px solid var(--line);border-radius:5px;color:var(--brand);background:var(--panel);font-size:13px;font-weight:650;white-space:nowrap}
+ .ws-related241>summary::-webkit-details-marker{display:none}
+ .ws-related241>summary::after{content:'▾';font-size:11px;color:var(--muted)}
+ .ws-related241>div{position:absolute;inset:calc(100% + 3px) 0 auto auto;width:min(270px,calc(100vw - 28px));max-height:min(62dvh,420px);overflow:auto;z-index:22;padding:5px;border:1px solid var(--line);border-radius:6px;background:var(--panel);box-shadow:0 4px 14px #0002}
+ .ws-related241:not([open])>div{display:none}
+ .ws-related241 .ws-context241{font-size:12px;padding:5px 7px;color:var(--muted);overflow-wrap:anywhere;border-bottom:1px solid var(--line)}
+ .ws-related241 button{display:block;width:100%;text-align:start;padding:7px;border:0;background:transparent;border-radius:4px;min-height:36px;white-space:normal}
+ .ws-related241 button:hover,.ws-related241 button:focus-visible{background:var(--brand-soft);color:var(--brand)}
+ .ws-related241 button small{display:block;color:var(--muted);font-size:11px}
+ /* Actual main region size, including a collapsed/expanded sidebar and browser zoom. */
+ .app .main[data-space241="wide"] #view-pdf .pdf-workspace217{grid-template-columns:clamp(220px,18%,300px) minmax(0,1fr) clamp(200px,17%,285px)}
+ .app .main[data-space241="medium"] #view-pdf .pdf-workspace217{grid-template-columns:minmax(200px,27%) minmax(0,1fr)}
+ .app .main[data-space241="medium"] #view-pdf .pdf-inspector217{grid-column:1/-1}
+ .app .main[data-space241="medium"] #view-accounting .accounting-layout{grid-template-columns:minmax(210px,32%) minmax(0,1fr)!important}
+ .app .main[data-space241="narrow"] #view-accounting .accounting-layout,.app .main[data-space241="narrow"] #view-work .work-layout,.app .main[data-space241="narrow"] #view-pdf .pdf-workspace217{grid-template-columns:minmax(0,1fr)!important}
+ .app .main[data-space241="narrow"] #view-pdf .pdf-inspector217{grid-column:auto}
+ .app .main[data-space241="narrow"] #view-cases .cases-filters219,.app .main[data-space241="narrow"] #view-contracts .contract-filters220{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .app .main[data-space241="narrow"] .ws-related241>div{inset:calc(100% + 3px) 0 auto auto}
+}
+@media screen and (max-width:520px){
+ .app .view[data-layout241]{padding:8px 8px 16px}
+ .app .view[data-layout241]>.page-head{gap:5px}
+ .app .view[data-layout241]>.page-head>.actions{justify-content:flex-start;flex-wrap:wrap;max-width:100%}
+ .app .view[data-layout241]>.page-head .page-title{font-size:19px}
+ .app #view-calendar[data-layout241] .calendar-day{min-height:58px}
+ .ws-related241>div{max-width:calc(100vw - 20px)}
+}
+@media print{.ws-related241{display:none!important}}
 </style>
 <!-- VAT_WORKSPACE_STYLE_END -->
 </head>
@@ -9357,6 +9445,87 @@ const vatWorkBefore239=renderWork;
 renderWork=function(){const result=vatWorkBefore239();if(!currentPeriod()||!$('#workDetail .detail-head'))$('#workMainPane > #workModuleGrid')?.remove();vatFitClientList240();return result;};
 const vatWireBefore239=wire;
 wire=function(){vatWireBefore239();vatDensityMount239();vatRecordPrintMount239();vatClientListMount240();};
+
+/* Shared workspace routes. Every destination is an existing view and renderer.
+ * Related actions use stable customer IDs; they never duplicate records or write data. */
+const vatWorkspaceRoutes241={
+ today:['calendar','cases','contracts','work','accounting'],
+ calendar:['today','cases','contracts','pdf'],
+ cases:['calendar','contracts','work','clients','pdf'],
+ contracts:['calendar','cases','work','clients','pdf'],
+ work:['accounting','cases','contracts','clients','templates','pdf'],
+ accounting:['today','work','clients','templates','pdf'],
+ clients:['work','accounting','cases','contracts','pdf'],
+ templates:['work','accounting','today','clients'],
+ pdf:['work','cases','contracts','calendar','backup'],
+ backup:['settings','clients','pdf','today'],
+ settings:['backup','work','templates','today']
+};
+const vatWorkspaceLabels241={today:'今日待辦',calendar:'日曆記事',cases:'案件',contracts:'租約與合約',work:'本期工作',accounting:'帳務處理',clients:'客戶庫',templates:'通知／模板',pdf:'列印編輯',backup:'備份／匯入',settings:'設定'};
+function vatWorkspaceClient241(view){
+ let id='';
+ if(view==='work'&&state.workTab==='main')id=currentPC()?.clientId;
+ if(view==='accounting')id=state.periodClients.find(pc=>pc.id===state.accountingPCId&&pc.periodId===state.periodId)?.clientId;
+ if(view==='cases')id=caseRuntime219.clientId;
+ if(view==='contracts')id=contractRuntime220.clientId;
+ if(view==='calendar')id=state.calendarFilters?.clientId;
+ return id?clientById(id):null;
+}
+function vatWorkspaceCanCarry241(target,client,source){
+ if(!client)return false;
+ if(['cases','contracts','calendar','clients'].includes(target))return true;
+ if(['work','accounting'].includes(target))return pcForPeriod().some(pc=>pc.clientId===client.id);
+ return target==='pdf'&&['cases','contracts'].includes(source);
+}
+function vatWorkspaceGo241(target,source,clientId=''){
+ if(!Object.hasOwn(vatWorkspaceRoutes241,target)||state.view!==source)return false;
+ const client=clientId?clientById(clientId):null;
+ if(clientId&&!client){toast('找不到原客戶，請重新選擇');return false;}
+ const carry=vatWorkspaceCanCarry241(target,client,source);
+ // The original guarded navigation owns discard prompts and page activation.
+ const destination=document.querySelector('.sidebar .nav-btn[data-view="'+target+'"]');
+ if(!destination)return false;
+ destination.click();if(state.view!==target)return false;
+ if(!carry)return true;
+ const id=client.id,pc=pcForPeriod().find(row=>row.clientId===id);
+ if(target==='work'&&pc){state.selectedPCId=pc.id;state.workFilters=[];state.workQuick229='';$('#workSearch').value='';state.workTab='main';renderWork();}
+ else if(target==='accounting'&&pc){state.accountingPCId=pc.id;state.accountingFocus=null;state.accountingSearch='';$('#accountingSearch').value='';$('#accountingStatus223').value='';renderAccounting();}
+ else if(target==='cases'){Object.assign(caseRuntime219,{query:'',clientId:id,status:'all',page:1});$('#casesSearch219').value='';renderCases219();}
+ else if(target==='contracts'){Object.assign(contractRuntime220,{query:'',clientId:id,categoryId:'',year:'',status:'all',page:1});$('#contractSearch220').value='';renderContracts220();}
+ else if(target==='calendar'){state.calendarFilters={q:'',clientId:id,from:'',to:''};renderCalendar();}
+ else if(target==='clients'){openClientModal(client);}
+ else if(target==='pdf'){const scope=$('#pdfScope');scope.value=source==='cases'?'casesDetail':'contractsDetail';scope.dispatchEvent(new Event('change',{bubbles:true}));const filter=$('#pdfRecordClient232');filter.value=id;filter.dispatchEvent(new Event('change',{bubbles:true}));}
+ return true;
+}
+function vatWorkspaceMenu241(view,menu){
+ const client=vatWorkspaceClient241(view),content=menu.querySelector('div');
+ content.replaceChildren();
+ const hint=document.createElement('div');hint.className='ws-context241';hint.textContent=client?'目前客戶：'+client.name:'相關功能（保留各頁原有條件）';content.append(hint);
+ for(const target of vatWorkspaceRoutes241[view]){
+  const carry=vatWorkspaceCanCarry241(target,client,view),button=document.createElement('button');button.type='button';button.dataset.wsTarget241=target;button.dataset.wsClient241=carry?client.id:'';
+  const name=document.createElement('span');name.textContent=vatWorkspaceLabels241[target];button.append(name);
+  const note=document.createElement('small');note.textContent=carry?'同一客戶 · '+(target==='pdf'?'完整明細':target==='clients'?'基本資料':'定位來源'):'開啟功能頁';button.append(note);
+  button.onclick=()=>{if(vatWorkspaceGo241(target,view,button.dataset.wsClient241))menu.open=false;};content.append(button);
+ }
+}
+function vatWorkspaceMount241(){
+ const main=$('.main');if(!main)return;
+ const measure=()=>{const n=main.clientWidth,mode=n>=1160?'wide':n>=740?'medium':'narrow';if(main.dataset.space241!==mode)main.dataset.space241=mode;};
+ measure();new ResizeObserver(measure).observe(main);
+ for(const [view] of Object.entries(vatWorkspaceRoutes241)){
+  const root=$('#view-'+view),head=root?.querySelector(':scope>.page-head');if(!root||!head)continue;
+  root.dataset.layout241=view;
+  const actions=head.querySelector(':scope>.actions');if(!actions||actions.querySelector('.ws-related241'))continue;
+  const menu=document.createElement('details');menu.className='ws-related241';menu.dataset.wsView241=view;
+  const summary=document.createElement('summary');summary.textContent='相關作業';summary.setAttribute('aria-label','相關作業：'+vatWorkspaceLabels241[view]);
+  const content=document.createElement('div');menu.append(summary,content);actions.append(menu);
+  menu.addEventListener('toggle',()=>{if(menu.open){for(const other of document.querySelectorAll('.ws-related241[open]'))if(other!==menu)other.open=false;vatWorkspaceMenu241(view,menu);}});
+  menu.addEventListener('keydown',event=>{if(event.key==='Escape'&&menu.open){event.preventDefault();event.stopPropagation();menu.open=false;summary.focus();}});
+ }
+ document.addEventListener('click',event=>{for(const menu of document.querySelectorAll('.ws-related241[open]'))if(!menu.contains(event.target))menu.open=false;});
+}
+const vatWorkspaceWireBefore241=wire;
+wire=function(){vatWorkspaceWireBefore241();vatWorkspaceMount241();};
 /* VAT_WORKSPACE_SCRIPT_END */
 
 boot();

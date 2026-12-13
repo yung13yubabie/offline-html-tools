@@ -34,3 +34,9 @@
 - [Carbon data table specifications](https://www.carbondesignsystem.com/building-blocks/core/components/data-table/specifications)：表頭與資料欄共用 grid，32/40/48px 級別操作密度、右對齊數值、各自選取和批次操作。保留大額數字與長名稱，不用放大文字、過度留白或加卡片模擬設計。
 - 所得稅扣繳繳款書與二代健保補充保費繳款單，分成兩個獨立核對區。實際給付只登錄一次，每一項的實扣、單據金額、日期、參考編號與核對狀態分開。沒有單據金額不得標記已核對，未核對不自動推定已付款。舊紀錄未有單據欄位者原樣保留。
 - 不引入第三方執行期依賴或整套 UI framework；將上游布局與資料表互動模式實際改寫到現有原生 HTML/CSS/JS、維持單一離線成品。以上尚待候選 CI 與使用者驗收。
+
+## 2026-12-13 全領域工作台（候選）
+- [Tabler page headers](https://docs.tabler.io/ui/layout/page-headers)：在原有頁首整合名稱、主要操作、次要操作，不新增無意義卡片。所有 11 個頁面套用共享垂直節奏與控制項尺寸；依 main 實際可用寬度切換工作區結構，不依螢幕名稱硬判斷。
+- [PatternFly primary-detail](https://www.patternfly.org/patterns/primary-detail/design-guidelines/)：客戶／期別為導覽，資料與動作留在主要明細區。帳務與本期工作共用主從比例，列印使用獨立紙張畫布。[Carbon data table](https://www.carbondesignsystem.com/building-blocks/core/components/data-table/specifications)：列高與表頭、動作欄、選取批次分離，不靠放大或縮小字體假裝密度。
+- 新增單一「相關作業」入口，使用原有 11 個目的頁與原有未存草稿防護，同一客戶以 ID 定位案件、合約、本期、帳務、日曆、客戶庫、案件／合約完整列印。其他功能頁維持原有查詢條件。沒有第二份來源資料或新資料庫。
+- [全站互動地圖與驗收](vat-2.41/interaction-map.md)。新增全頁 8 個寬度、路由連通、同客戶往返、草稿拒絕和截圖測試；必須以候選 CI 實際結果驗收。未執行外部 Skill CLI、未安裝第三方 runtime；實作為原生 HTML/CSS/JS 改寫上游模式。
