@@ -95,3 +95,9 @@
  #caseForm219 .case-progress-row232>[data-progress-toggle239]{grid-column:2}
  #caseForm219 .case-progress-row232>[data-remove-progress]{grid-column:3}
 }
+
+@media screen{
+ #pdfDetailFields239{display:grid;gap:5px;padding:8px;border:1px solid var(--line);border-radius:6px;margin-block:8px;min-width:0}
+ #pdfDetailFields239[hidden]{display:none}
+ #pdfDetailFields239 label{display:flex;align-items:center;gap:6px}
+}

@@ -298,6 +298,10 @@ async function progressAndPrint(p,h){
  assert.match(await paper.innerText(),/第一批送件/);
  assert.match(await paper.innerText(),/第二批送件/);
  assert.match(await paper.innerText(),/合成進度說明/);
+ await p.locator('[data-detail-group239="progress"]').uncheck();
+ assert.doesNotMatch(await paper.innerText(),/合成進度說明/);
+ await p.locator('[data-detail-group239="progress"]').check();
+ assert.match(await paper.innerText(),/合成進度說明/);
  await h.screenshot(p,'vat239-case-details-print');
 
  await nav(p,'contracts');

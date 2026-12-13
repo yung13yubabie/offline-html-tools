@@ -36,4 +36,4 @@ openCase219=function(...args){
 const vatWorkBefore239=renderWork;
 renderWork=function(){const result=vatWorkBefore239();if(!currentPeriod()||!$('#workDetail .detail-head'))$('#workMainPane > #workModuleGrid')?.remove();return result;};
 const vatWireBefore239=wire;
-wire=function(){vatWireBefore239();vatDensityMount239();};
+wire=function(){vatWireBefore239();vatDensityMount239();vatRecordPrintMount239();};

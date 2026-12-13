@@ -13,6 +13,7 @@ module.exports=async function(p,h){
  await p.locator('#taskMax239').click();
  assert(await dialog.evaluate(n=>n.getBoundingClientRect().width>=innerWidth-2));
  await p.locator('#taskMax239').click();
+ const handle=dialog.locator('.task-resize239');const before=await dialog.evaluate(n=>n.getBoundingClientRect().width);await handle.focus();await handle.press('ArrowLeft');assert(await dialog.evaluate(n=>n.getBoundingClientRect().width)>before);
  await h.screenshot(p,'vat239-task-wide');
  await p.locator('[data-task-close210]').click();
  await p.locator('.nav-btn[data-view="work"]').click();
@@ -23,6 +24,8 @@ module.exports=async function(p,h){
  await p.locator('.nav-btn[data-view="pdf"]').click();
  await p.locator('#pdfScope').selectOption('casesDetail');
  assert.equal(await p.locator('#pdfPaper217 .pdf-title').first().textContent(),'案件完整明細');
+ assert(await p.locator('#pdfDetailFields239').isVisible());
+ assert.equal(await p.locator('[data-detail-group239="identity"]').isChecked(),false);
  await p.locator('#pdfScope').selectOption('contractsDetail');
  assert.equal(await p.locator('#pdfPaper217 .pdf-title').first().textContent(),'租約與合約完整明細');
 };
