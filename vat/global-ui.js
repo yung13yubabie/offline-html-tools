@@ -14,13 +14,13 @@ function vatWorkCompose217(){
  const footer=vatElement214('footer','vat-work-footer217');footer.id='workFooter217';
  const pc=state.periodClients.find(x=>x.id===state.selectedPCId),p=currentPeriod();
  footer.append(vatElement214('span','',`${pc?.snapshot?.name||'目前客戶'} · ${p?periodLabel(p):''}`),host);detail.append(footer);
- const tabs=$('#workModuleGrid');if(tabs){tabs.setAttribute('role','tablist');tabs.setAttribute('aria-label','本期工作項目');}
+ const tabs=detail.querySelector('#workModuleGrid');if(tabs){tabs.setAttribute('role','tablist');tabs.setAttribute('aria-label','本期工作項目');$('#workMainPane').prepend(tabs);}
  $$('[data-work-focus]').forEach((b,i)=>{b.setAttribute('role','tab');b.id='workTab217-'+b.dataset.workFocus;b.setAttribute('aria-controls','workPanel217-'+b.dataset.workFocus);b.addEventListener('keydown',e=>{if(!['ArrowLeft','ArrowRight','Home','End'].includes(e.key))return;e.preventDefault();const all=$$('[data-work-focus]');const n=e.key==='Home'?0:e.key==='End'?all.length-1:(i+(e.key==='ArrowRight'?1:-1)+all.length)%all.length;all[n].focus();all[n].click();});});
  $$('[data-focus-panel]').forEach(panel=>{panel.id='workPanel217-'+panel.dataset.focusPanel;panel.setAttribute('role','tabpanel');panel.setAttribute('aria-labelledby','workTab217-'+panel.dataset.focusPanel);});
  applyWorkFocusV24(state.workFocusSection,false);vatHelp217(detail);
 }
 const vatWorkRenderBefore217=renderWorkDetail;
-renderWorkDetail=function(){const result=vatWorkRenderBefore217();vatWorkCompose217();return result;};
+renderWorkDetail=function(){$('#workMainPane > #workModuleGrid')?.remove();const result=vatWorkRenderBefore217();vatWorkCompose217();return result;};
 applyWorkFocusV24=function(id,scroll=true){
  const selected=({notes:'receipt',carry:'billing'}[id]||id||'receipt');state.workFocusSection=selected;
  $('#workModuleGrid')?.classList.remove('focus-hidden');$('#workFocusPanels')?.classList.add('active');

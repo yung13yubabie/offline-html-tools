@@ -30,6 +30,7 @@ const vatContracts=require('./vat-contracts.browser.js');
 const vatLeases=require('./vat-leases.browser.js');
 const vatSamples=require('./vat-samples.browser.js');
 const vatToday=require('./vat-today.browser.js');
+const vatWorkspaceCandidate=require('./vat-workspace-candidate.browser.js');
 const vatCalendar=require('./vat-calendar.browser.js');
 const vatOperations=require('./vat-operations.browser.js');
 const intranetFinder=require('./intranet-file-finder.browser.js');
@@ -557,6 +558,7 @@ async function vatPreviewPaperGeometry(p){
  for(const [name,flow] of Object.entries(vatGlobalEditor))await check('vat global/editor '+name,()=>vatRevisionContext(p=>flow(p,vatNoticeHelpers)));
  for(const [name,flow] of Object.entries(vatOperations))await check('vat workspace '+name+' navigation and edit controls',()=>vatRevisionContext(p=>flow(p,vatNoticeHelpers)));
  await check('vat today reminder layout + grouped contracts + customer jump + shared header',()=>vatRevisionContext(p=>vatToday(p,vatNoticeHelpers)));
+ await check('vat candidate density, drawer and navigation',()=>vatRevisionContext(p=>vatWorkspaceCandidate(p,vatNoticeHelpers)));
  await check('vat calendar source filters + crowded dates + compact chronological list + actions',()=>vatRevisionContext(p=>vatCalendar(p,vatNoticeHelpers)));
  await check('vat sample volumes + module navigation + draft, backup and storage isolation',()=>vatRevisionContext(p=>vatSamples(p,vatNoticeHelpers)));
  await check('vat revision accounting four-card desktop + phone geometry',()=>vatRevisionContext(vatAccountingRevision));

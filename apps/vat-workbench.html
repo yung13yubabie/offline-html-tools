@@ -1724,6 +1724,80 @@ body:has(#modalRoot.show .cases-modal219) #toastWrap{z-index:90;pointer-events:n
 @media screen and (max-width:365px){
  .calendar-extra-fields230>label[for^=calendarDate]{grid-column:1/-1}
 }
+/* VAT candidate: scoped screen density and adaptive panels. */
+@media screen {
+ body[data-vat-density239="compact"]{--vat-gap239:8px;--vat-pad239:8px;--vat-control239:36px;--vat-row239:34px}
+ body[data-vat-density239="normal"]{--vat-gap239:12px;--vat-pad239:12px;--vat-control239:40px;--vat-row239:42px}
+ body[data-vat-density239="comfortable"]{--vat-gap239:16px;--vat-pad239:16px;--vat-control239:44px;--vat-row239:48px}
+ body[data-vat-density239] .main .field{gap:4px}
+ body[data-vat-density239] .main :is(.input,.select):not([multiple]){min-height:var(--vat-control239)}
+ body[data-vat-density239] .main .form-grid{gap:var(--vat-gap239)}
+ body[data-vat-density239] .main .table-wrap :is(th,td){padding-block:calc(var(--vat-pad239) * .7)}
+ body[data-vat-density239] .main .card-b{padding:var(--vat-pad239)}
+ #vatDensity239{max-width:105px;min-width:0}
+ #taskDialog210{width:min(var(--task-width239,760px),100vw);max-width:100vw}
+ #taskDialog210[data-max239]{width:100vw}
+ #taskDialog210 .task-dialog-head210{padding:12px 18px;align-items:center}
+ #taskDialog210 .task-dialog-head210>div:first-child{flex:1;min-width:0}
+ #taskDialog210 .task-dialog-body210{padding:12px 18px;gap:12px}
+ #taskDialog210 .task-dialog-foot210{flex-direction:row;justify-content:space-between;align-items:center;flex-wrap:wrap}
+ #taskDialog210 .task-foot-actions210{margin-inline-start:auto}
+ #taskDialog210 .task-resize239{position:absolute;inset:0 auto 0 0;width:10px;cursor:ew-resize;touch-action:none;z-index:2;border:0;background:transparent}
+ #taskDialog210 .task-resize239:hover,#taskDialog210 .task-resize239:focus-visible{background:var(--brand-soft);outline:2px solid var(--brand);outline-offset:-2px}
+ #taskDialog210[data-max239] .task-resize239{display:none}
+ #taskDialog210::backdrop{background:#10203020}
+ #calendarDrawer{width:min(650px,100vw);border-radius:0}
+ #calendarDrawer .drawer-body{padding:6px 12px}
+ #calendarDrawer .calendar-row230 .note-card{display:grid!important;grid-template-columns:58px minmax(0,1fr) auto!important;align-items:center;gap:8px;padding:6px 4px;min-height:var(--vat-row239,40px);margin:0}
+ #calendarDrawer .calendar-row230 .note-card>div:nth-child(2){min-width:0;overflow-wrap:anywhere}
+ #calendarDrawer .calendar-row230 .note-actions{display:flex!important;grid-column:3!important;flex-direction:row!important;flex-wrap:nowrap!important;align-items:center;justify-content:flex-end;gap:3px}
+ #calendarDrawer .calendar-row230 .note-actions .btn{white-space:nowrap;min-height:36px;padding:4px 7px}
+ #calendarDrawer .calendar-row230 .note-content{margin:0}
+ #modalRoot .cases-modal219:not(.contract-modal220){width:min(1040px,calc(100vw - 26px));max-height:calc(100dvh - 24px)}
+ #modalRoot .cases-modal219[data-max239]:not(.contract-modal220){width:calc(100vw - 16px);max-height:calc(100dvh - 16px)}
+ #caseForm219 .case-progress-editor232{padding:12px}
+ #caseForm219 .case-progress-row232{grid-template-columns:minmax(130px,1fr) minmax(0,3fr) auto;align-items:start;gap:8px;padding:12px 0}
+ #caseForm219 .case-progress-row232>.field:nth-child(3){grid-column:1/-1;grid-row:2}
+ #caseForm219 .case-progress-row232>[data-remove-progress]{grid-column:3;grid-row:1;align-self:end}
+ #caseForm219 .case-progress-row232 textarea{min-height:72px}
+ #view-cases .record-detail-body222:not([hidden]){display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:10px 20px;align-items:start}
+ #view-cases .record-detail-body222>:not(.case-progress-log232):not(.record-note222){grid-column:1/-1}
+ #view-cases .record-detail-body222:not(:has(.record-note222)) .case-progress-log232,#view-cases .record-detail-body222:not(:has(.case-progress-log232)) .record-note222{grid-column:1/-1}
+ #view-cases .case-progress-log232{margin:0;min-width:0;background:transparent}
+ #view-cases .case-progress-log232 li{position:relative;border-inline-start:1px solid var(--line);padding:3px 0 7px 12px}
+ #view-cases .case-progress-log232 li::before{content:"";position:absolute;left:-4px;top:9px;width:7px;height:7px;border-radius:50%;background:var(--brand)}
+ #view-cases .record-note222{min-width:0;margin:0;overflow-wrap:anywhere}
+ #workMainPane>#workModuleGrid{display:flex!important;flex-wrap:wrap;gap:4px;background:var(--panel);border-bottom:1px solid var(--line);margin:0 0 12px;padding:2px}
+ #workMainPane>#workModuleGrid .work-module-card{display:block;flex:1 1 0;min-width:0;min-height:40px!important;height:auto;padding:8px 6px;border:0;border-bottom:2px solid transparent;border-radius:0;background:transparent;box-shadow:none;color:var(--muted);text-align:center}
+ #workMainPane>#workModuleGrid .work-module-card.is-current217{border-bottom-color:var(--brand);background:var(--brand-soft);color:var(--brand)}
+ #workMainPane>#workModuleGrid :is(.module-step,.module-arrow,.module-sub,.module-status){display:none}
+ #workMainPane>#workModuleGrid .module-title{font-size:14px;font-weight:700;line-height:1.4;white-space:normal}
+ #view-work .detail-stage{border:0;background:transparent;box-shadow:none}
+ #view-work #workDetail .focus-section-shell{border:0;box-shadow:none;border-bottom:1px solid var(--line)}
+ #view-work #workDetail .focus-section-heading{padding:8px 0;background:transparent}
+ #leasePayPlan239{margin:8px 0;display:grid;gap:4px}
+ #leasePayPlan239 .lease-plan-row239{display:grid;grid-template-columns:1fr 1fr;gap:6px;padding:4px 8px;border-bottom:1px solid var(--line)}
+ #leasePayPlan239 strong{text-align:end}
+ .lease-pay-actions238{flex-wrap:wrap;align-items:center}
+ .lease-pay-batch239{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:8px 0}
+}
+@media screen and (max-width:800px){
+ #view-cases .record-detail-body222:not([hidden]){grid-template-columns:minmax(0,1fr)}
+ #workMainPane>#workModuleGrid .work-module-card{flex:1 1 42%}
+ #vatDensity239{max-width:90px;font-size:12px}
+}
+@media screen and (max-width:520px){
+ #taskDialog210{width:100vw}
+ #taskDialog210 .task-resize239,#taskMax239{display:none}
+ #calendarDrawer{width:100vw}
+ #calendarDrawer .calendar-row230 .note-card{grid-template-columns:46px minmax(0,1fr)!important;gap:4px}
+ #calendarDrawer .calendar-row230 .note-actions{grid-column:2!important;justify-content:flex-start}
+ #caseForm219 .case-progress-row232{grid-template-columns:minmax(0,1fr) auto}
+ #caseForm219 .case-progress-row232>.field:nth-child(2){grid-column:1/-1;grid-row:2}
+ #caseForm219 .case-progress-row232>.field:nth-child(3){grid-row:3}
+ #caseForm219 .case-progress-row232>[data-remove-progress]{grid-column:2}
+ #vatDensity239{max-width:76px}
+}
 </style>
 <!-- VAT_WORKSPACE_STYLE_END -->
 </head>
@@ -4601,13 +4675,13 @@ function vatWorkCompose217(){
  const footer=vatElement214('footer','vat-work-footer217');footer.id='workFooter217';
  const pc=state.periodClients.find(x=>x.id===state.selectedPCId),p=currentPeriod();
  footer.append(vatElement214('span','',`${pc?.snapshot?.name||'目前客戶'} · ${p?periodLabel(p):''}`),host);detail.append(footer);
- const tabs=$('#workModuleGrid');if(tabs){tabs.setAttribute('role','tablist');tabs.setAttribute('aria-label','本期工作項目');}
+ const tabs=detail.querySelector('#workModuleGrid');if(tabs){tabs.setAttribute('role','tablist');tabs.setAttribute('aria-label','本期工作項目');$('#workMainPane').prepend(tabs);}
  $$('[data-work-focus]').forEach((b,i)=>{b.setAttribute('role','tab');b.id='workTab217-'+b.dataset.workFocus;b.setAttribute('aria-controls','workPanel217-'+b.dataset.workFocus);b.addEventListener('keydown',e=>{if(!['ArrowLeft','ArrowRight','Home','End'].includes(e.key))return;e.preventDefault();const all=$$('[data-work-focus]');const n=e.key==='Home'?0:e.key==='End'?all.length-1:(i+(e.key==='ArrowRight'?1:-1)+all.length)%all.length;all[n].focus();all[n].click();});});
  $$('[data-focus-panel]').forEach(panel=>{panel.id='workPanel217-'+panel.dataset.focusPanel;panel.setAttribute('role','tabpanel');panel.setAttribute('aria-labelledby','workTab217-'+panel.dataset.focusPanel);});
  applyWorkFocusV24(state.workFocusSection,false);vatHelp217(detail);
 }
 const vatWorkRenderBefore217=renderWorkDetail;
-renderWorkDetail=function(){const result=vatWorkRenderBefore217();vatWorkCompose217();return result;};
+renderWorkDetail=function(){$('#workMainPane > #workModuleGrid')?.remove();const result=vatWorkRenderBefore217();vatWorkCompose217();return result;};
 applyWorkFocusV24=function(id,scroll=true){
  const selected=({notes:'receipt',carry:'billing'}[id]||id||'receipt');state.workFocusSection=selected;
  $('#workModuleGrid')?.classList.remove('focus-hidden');$('#workFocusPanels')?.classList.add('active');
@@ -8926,6 +9000,40 @@ function bindGlobalSearch226(){
   switchView('work');
  };
 }
+
+/* View-only preferences, no source data migration. */
+function vatDensityMount239(){
+ const allowed=['compact','normal','comfortable'];
+ let value=vatPrefs.getItem('vatDensity239')||'compact';if(!allowed.includes(value))value='compact';
+ const select=document.createElement('select');select.id='vatDensity239';select.className='select';select.setAttribute('aria-label','資訊密度');
+ for(const [key,label] of [['compact','緊湊'],['normal','標準'],['comfortable','舒適']])select.add(new Option(label,key));
+ select.value=value;document.body.dataset.vatDensity239=value;
+ select.onchange=()=>{document.body.dataset.vatDensity239=select.value;vatPrefs.setItem('vatDensity239',select.value);};
+ const util=document.querySelector('.topbar .top-utilities');if(util)util.prepend(select);else document.querySelector('.topbar')?.append(select);
+}
+function vatMaxButton239(node,header,id){
+ const button=document.createElement('button');button.type='button';button.className='btn small';button.id=id;button.textContent='最大化';button.setAttribute('aria-pressed','false');
+ button.onclick=()=>{const active=node.toggleAttribute('data-max239');button.setAttribute('aria-pressed',String(active));button.textContent=active?'還原':'最大化';};
+ header.insertBefore(button,header.lastElementChild);return button;
+}
+const vatOpenTaskBefore239=openTask210;
+openTask210=function(...args){
+ const result=vatOpenTaskBefore239(...args),dialog=$('#taskDialog210');if(!dialog?.open||dialog.querySelector('#taskMax239'))return result;
+ dialog.removeAttribute('data-max239');
+ const width=()=>Math.min(innerWidth,Math.max(Math.min(480,innerWidth),Number(vatPrefs.getItem('vatTaskWidth239'))||760));
+ const handle=document.createElement('button');handle.type='button';handle.className='task-resize239';handle.setAttribute('role','separator');handle.setAttribute('aria-orientation','vertical');handle.setAttribute('aria-label','調整待辦面板寬度');handle.setAttribute('aria-valuemin',String(Math.min(480,innerWidth)));handle.setAttribute('aria-valuemax',String(innerWidth));
+ function setWidth(n,save=false){n=Math.round(Math.min(innerWidth,Math.max(Math.min(480,innerWidth),n)));dialog.style.setProperty('--task-width239',n+'px');handle.setAttribute('aria-valuenow',String(n));if(save)vatPrefs.setItem('vatTaskWidth239',String(n));}
+ setWidth(width());dialog.prepend(handle);
+ handle.onpointerdown=e=>{if(e.button!==0)return;e.preventDefault();handle.setPointerCapture(e.pointerId);const start=e.clientX,old=dialog.getBoundingClientRect().width;handle.onpointermove=move=>setWidth(old+start-move.clientX);handle.onpointerup=handle.onpointercancel=()=>{handle.onpointermove=null;setWidth(dialog.getBoundingClientRect().width,true);};};
+ handle.onkeydown=e=>{if(!['ArrowLeft','ArrowRight','Home','End'].includes(e.key))return;e.preventDefault();const old=dialog.getBoundingClientRect().width;setWidth(e.key==='Home'?480:e.key==='End'?innerWidth:old+(e.key==='ArrowLeft'?24:-24),true);};
+ vatMaxButton239(dialog,dialog.querySelector('.task-dialog-head210'),'taskMax239');return result;
+};
+const vatOpenCaseBefore239=openCase219;
+openCase219=function(...args){
+ const result=vatOpenCaseBefore239(...args),modal=$('#modalRoot .cases-modal219:not(.contract-modal220)');if(modal&&!modal.querySelector('#caseMax239'))vatMaxButton239(modal,modal.querySelector('.modal-head'),'caseMax239');return result;
+};
+const vatWireBefore239=wire;
+wire=function(){vatWireBefore239();vatDensityMount239();};
 /* VAT_WORKSPACE_SCRIPT_END */
 
 boot();

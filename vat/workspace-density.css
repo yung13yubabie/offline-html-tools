@@ -1,0 +1,74 @@
+/* VAT candidate: scoped screen density and adaptive panels. */
+@media screen {
+ body[data-vat-density239="compact"]{--vat-gap239:8px;--vat-pad239:8px;--vat-control239:36px;--vat-row239:34px}
+ body[data-vat-density239="normal"]{--vat-gap239:12px;--vat-pad239:12px;--vat-control239:40px;--vat-row239:42px}
+ body[data-vat-density239="comfortable"]{--vat-gap239:16px;--vat-pad239:16px;--vat-control239:44px;--vat-row239:48px}
+ body[data-vat-density239] .main .field{gap:4px}
+ body[data-vat-density239] .main :is(.input,.select):not([multiple]){min-height:var(--vat-control239)}
+ body[data-vat-density239] .main .form-grid{gap:var(--vat-gap239)}
+ body[data-vat-density239] .main .table-wrap :is(th,td){padding-block:calc(var(--vat-pad239) * .7)}
+ body[data-vat-density239] .main .card-b{padding:var(--vat-pad239)}
+ #vatDensity239{max-width:105px;min-width:0}
+ #taskDialog210{width:min(var(--task-width239,760px),100vw);max-width:100vw}
+ #taskDialog210[data-max239]{width:100vw}
+ #taskDialog210 .task-dialog-head210{padding:12px 18px;align-items:center}
+ #taskDialog210 .task-dialog-head210>div:first-child{flex:1;min-width:0}
+ #taskDialog210 .task-dialog-body210{padding:12px 18px;gap:12px}
+ #taskDialog210 .task-dialog-foot210{flex-direction:row;justify-content:space-between;align-items:center;flex-wrap:wrap}
+ #taskDialog210 .task-foot-actions210{margin-inline-start:auto}
+ #taskDialog210 .task-resize239{position:absolute;inset:0 auto 0 0;width:10px;cursor:ew-resize;touch-action:none;z-index:2;border:0;background:transparent}
+ #taskDialog210 .task-resize239:hover,#taskDialog210 .task-resize239:focus-visible{background:var(--brand-soft);outline:2px solid var(--brand);outline-offset:-2px}
+ #taskDialog210[data-max239] .task-resize239{display:none}
+ #taskDialog210::backdrop{background:#10203020}
+ #calendarDrawer{width:min(650px,100vw);border-radius:0}
+ #calendarDrawer .drawer-body{padding:6px 12px}
+ #calendarDrawer .calendar-row230 .note-card{display:grid!important;grid-template-columns:58px minmax(0,1fr) auto!important;align-items:center;gap:8px;padding:6px 4px;min-height:var(--vat-row239,40px);margin:0}
+ #calendarDrawer .calendar-row230 .note-card>div:nth-child(2){min-width:0;overflow-wrap:anywhere}
+ #calendarDrawer .calendar-row230 .note-actions{display:flex!important;grid-column:3!important;flex-direction:row!important;flex-wrap:nowrap!important;align-items:center;justify-content:flex-end;gap:3px}
+ #calendarDrawer .calendar-row230 .note-actions .btn{white-space:nowrap;min-height:36px;padding:4px 7px}
+ #calendarDrawer .calendar-row230 .note-content{margin:0}
+ #modalRoot .cases-modal219:not(.contract-modal220){width:min(1040px,calc(100vw - 26px));max-height:calc(100dvh - 24px)}
+ #modalRoot .cases-modal219[data-max239]:not(.contract-modal220){width:calc(100vw - 16px);max-height:calc(100dvh - 16px)}
+ #caseForm219 .case-progress-editor232{padding:12px}
+ #caseForm219 .case-progress-row232{grid-template-columns:minmax(130px,1fr) minmax(0,3fr) auto;align-items:start;gap:8px;padding:12px 0}
+ #caseForm219 .case-progress-row232>.field:nth-child(3){grid-column:1/-1;grid-row:2}
+ #caseForm219 .case-progress-row232>[data-remove-progress]{grid-column:3;grid-row:1;align-self:end}
+ #caseForm219 .case-progress-row232 textarea{min-height:72px}
+ #view-cases .record-detail-body222:not([hidden]){display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:10px 20px;align-items:start}
+ #view-cases .record-detail-body222>:not(.case-progress-log232):not(.record-note222){grid-column:1/-1}
+ #view-cases .record-detail-body222:not(:has(.record-note222)) .case-progress-log232,#view-cases .record-detail-body222:not(:has(.case-progress-log232)) .record-note222{grid-column:1/-1}
+ #view-cases .case-progress-log232{margin:0;min-width:0;background:transparent}
+ #view-cases .case-progress-log232 li{position:relative;border-inline-start:1px solid var(--line);padding:3px 0 7px 12px}
+ #view-cases .case-progress-log232 li::before{content:"";position:absolute;left:-4px;top:9px;width:7px;height:7px;border-radius:50%;background:var(--brand)}
+ #view-cases .record-note222{min-width:0;margin:0;overflow-wrap:anywhere}
+ #workMainPane>#workModuleGrid{display:flex!important;flex-wrap:wrap;gap:4px;background:var(--panel);border-bottom:1px solid var(--line);margin:0 0 12px;padding:2px}
+ #workMainPane>#workModuleGrid .work-module-card{display:block;flex:1 1 0;min-width:0;min-height:40px!important;height:auto;padding:8px 6px;border:0;border-bottom:2px solid transparent;border-radius:0;background:transparent;box-shadow:none;color:var(--muted);text-align:center}
+ #workMainPane>#workModuleGrid .work-module-card.is-current217{border-bottom-color:var(--brand);background:var(--brand-soft);color:var(--brand)}
+ #workMainPane>#workModuleGrid :is(.module-step,.module-arrow,.module-sub,.module-status){display:none}
+ #workMainPane>#workModuleGrid .module-title{font-size:14px;font-weight:700;line-height:1.4;white-space:normal}
+ #view-work .detail-stage{border:0;background:transparent;box-shadow:none}
+ #view-work #workDetail .focus-section-shell{border:0;box-shadow:none;border-bottom:1px solid var(--line)}
+ #view-work #workDetail .focus-section-heading{padding:8px 0;background:transparent}
+ #leasePayPlan239{margin:8px 0;display:grid;gap:4px}
+ #leasePayPlan239 .lease-plan-row239{display:grid;grid-template-columns:1fr 1fr;gap:6px;padding:4px 8px;border-bottom:1px solid var(--line)}
+ #leasePayPlan239 strong{text-align:end}
+ .lease-pay-actions238{flex-wrap:wrap;align-items:center}
+ .lease-pay-batch239{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:8px 0}
+}
+@media screen and (max-width:800px){
+ #view-cases .record-detail-body222:not([hidden]){grid-template-columns:minmax(0,1fr)}
+ #workMainPane>#workModuleGrid .work-module-card{flex:1 1 42%}
+ #vatDensity239{max-width:90px;font-size:12px}
+}
+@media screen and (max-width:520px){
+ #taskDialog210{width:100vw}
+ #taskDialog210 .task-resize239,#taskMax239{display:none}
+ #calendarDrawer{width:100vw}
+ #calendarDrawer .calendar-row230 .note-card{grid-template-columns:46px minmax(0,1fr)!important;gap:4px}
+ #calendarDrawer .calendar-row230 .note-actions{grid-column:2!important;justify-content:flex-start}
+ #caseForm219 .case-progress-row232{grid-template-columns:minmax(0,1fr) auto}
+ #caseForm219 .case-progress-row232>.field:nth-child(2){grid-column:1/-1;grid-row:2}
+ #caseForm219 .case-progress-row232>.field:nth-child(3){grid-row:3}
+ #caseForm219 .case-progress-row232>[data-remove-progress]{grid-column:2}
+ #vatDensity239{max-width:76px}
+}

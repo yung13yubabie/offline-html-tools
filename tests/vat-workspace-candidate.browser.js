@@ -1,0 +1,23 @@
+'use strict';
+const assert=require('node:assert/strict');
+module.exports=async function(p,h){
+ await p.setViewportSize({width:1440,height:900});
+ await p.locator('#vatDensity239').selectOption('comfortable');
+ assert.equal(await p.locator('body').getAttribute('data-vat-density239'),'comfortable');
+ await p.locator('#vatDensity239').selectOption('compact');
+ await p.locator('.nav-btn[data-view="today"]').click();
+ await p.locator('#newWorkTask210').click();
+ const dialog=p.locator('#taskDialog210');
+ assert(await dialog.isVisible());
+ assert(await dialog.evaluate(n=>n.getBoundingClientRect().width>=650));
+ await p.locator('#taskMax239').click();
+ assert(await dialog.evaluate(n=>n.getBoundingClientRect().width>=innerWidth-2));
+ await p.locator('#taskMax239').click();
+ await h.screenshot(p,'vat239-task-wide');
+ await p.locator('[data-task-close210]').click();
+ await p.locator('.nav-btn[data-view="work"]').click();
+ assert.equal(await p.locator('#workMainPane > #workModuleGrid').count(),1);
+ await p.locator('[data-work-focus="billing"]').click();
+ assert(await p.locator('[data-focus-panel="billing"]').isVisible());
+ await h.screenshot(p,'vat239-work-nav');
+};
