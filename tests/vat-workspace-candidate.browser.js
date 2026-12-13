@@ -21,6 +21,17 @@ module.exports=async function(p,h){
  await p.locator('[data-work-focus="billing"]').click();
  assert(await p.locator('[data-focus-panel="billing"]').isVisible());
  await h.screenshot(p,'vat239-work-nav');
+ const cards=p.locator('#workClientList .client-card');
+ assert(await cards.count()>0);
+ for(const width of [1920,1440,1366,1280,1024,768,390,320]){
+  await p.setViewportSize({width,height:width<800?844:900});
+  assert(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),'No document overflow '+width);
+  assert(await cards.evaluateAll(nodes=>nodes.every(n=>n.scrollWidth<=n.clientWidth+1)),'No client-row overflow '+width);
+  assert(await p.locator('#workClientList .cc-sub240 .badge').evaluateAll(nodes=>nodes.every(n=>getComputedStyle(n).whiteSpace==='nowrap')),'Priority never wraps');
+  assert(await p.locator('#workClientList .cc-name').evaluateAll(nodes=>nodes.every(n=>getComputedStyle(n).whiteSpace==='nowrap'&&n.title===n.textContent)),'Compact name is one line with complete tooltip');
+  if([1440,390,320].includes(width))await h.screenshot(p,'vat240-client-list-'+width);
+ }
+ await p.setViewportSize({width:1440,height:900});
  await p.locator('.nav-btn[data-view="pdf"]').click();
  await p.locator('#pdfScope').selectOption('casesDetail');
  assert.equal(await p.locator('#pdfPaper217 .pdf-title').first().textContent(),'案件完整明細');

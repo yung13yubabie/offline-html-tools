@@ -1915,6 +1915,54 @@ body:has(#modalRoot.show .cases-modal219) #toastWrap{z-index:90;pointer-events:n
  .lease-summary-metrics240 strong{font-size:14px}
  .lease-review-buttons240{margin-inline-start:0}
 }
+
+/* PatternFly compact data-list / primary-detail. Width is assigned to content, not glyph size. */
+@media screen{
+ .app #view-work .work-layout{grid-template-columns:minmax(0,clamp(280px,26%,380px)) minmax(0,1fr)!important;gap:12px;align-items:start}
+ #view-work .client-pane{min-width:0;container-type:inline-size;container-name:vat-client-list240}
+ #view-work .work-list-card{border:1px solid var(--line);border-radius:5px;box-shadow:none}
+ #view-work .work-list-card .card-h{padding:7px 9px;min-height:0}
+ #view-work .work-list-card .card-b{padding:7px;gap:5px}
+ #view-work .work-list-toolbar{gap:4px}
+ #view-work .work-quick229{gap:4px;margin-top:4px}
+ #view-work .work-quick229>.btn{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:5px;align-items:center;min-height:32px;padding:5px 6px;font-size:12px;line-height:1.25;text-align:start;white-space:normal;overflow-wrap:normal}
+ #view-work .work-quick229 strong{justify-self:end;white-space:nowrap}
+ #workClientList{gap:0;padding:0;margin-top:6px;max-height:var(--client-list-max240,calc(100dvh - 290px));border-block:1px solid var(--line);scrollbar-gutter:stable;background:var(--panel)}
+ #workClientList .client-card{flex:none;display:grid;gap:4px;padding:7px 9px;border:0;border-bottom:1px solid var(--line);border-inline-start:3px solid transparent;border-radius:0;box-shadow:none;background:var(--panel);min-width:0;cursor:pointer}
+ #workClientList .client-card:last-child{border-bottom:0}
+ #workClientList .client-card:hover{background:var(--panel2)}
+ #workClientList .client-card.active{background:var(--brand-soft);border-inline-start-color:var(--brand);box-shadow:none}
+ #workClientList .client-card:focus-visible{outline:2px solid var(--brand);outline-offset:-2px}
+ #workClientList .cc-top{display:grid;grid-template-columns:minmax(0,1fr);gap:2px;align-items:start}
+ #workClientList .cc-name{min-width:0;max-width:100%;font-size:14px;line-height:1.35;font-weight:650;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;overflow-wrap:normal}
+ #workClientList .cc-sub240{display:flex;align-items:center;justify-content:space-between;gap:6px;min-width:0}
+ #workClientList .cc-code{font-size:11px;line-height:1.2;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+ #workClientList .cc-sub240 .badge{flex:none;margin-inline-start:auto;white-space:nowrap;word-break:normal;overflow-wrap:normal}
+ #workClientList .cc-meta{display:flex;align-items:center;gap:3px 5px;flex-wrap:wrap;margin:0;min-width:0;font-size:12px}
+ #workClientList .cc-meta[hidden]{display:none}
+ #workClientList .badge{display:inline-flex;max-width:100%;min-height:0;padding:2px 5px;line-height:1.2;font-size:11.5px;font-weight:600;border-radius:3px;white-space:nowrap;word-break:normal;overflow-wrap:normal}
+ #workClientList .cc-finance240{display:grid;grid-template-columns:minmax(0,auto) minmax(0,1fr);gap:6px;align-items:baseline;min-width:0}
+ #workClientList .cc-finance240>:only-child{grid-column:1/-1}
+ #workClientList .cc-finance240>.badge{justify-self:start;max-width:100%;white-space:normal;overflow-wrap:anywhere}
+ #workClientList .client-sales214{display:flex;justify-content:space-between;align-items:baseline;gap:5px;margin:0;padding:0;border:0;min-width:0;font-size:11.5px;line-height:1.3;color:var(--muted);background:transparent}
+ #workClientList .client-sales214 span{font-weight:400;white-space:normal}
+ #workClientList .client-sales214 strong{color:var(--text);font-size:13px;font-weight:650;text-align:end;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+ body[data-vat-density239="normal"] #workClientList .client-card{padding:9px 10px;gap:5px}
+ body[data-vat-density239="comfortable"] #workClientList .client-card{padding:12px;gap:7px}
+ body:is([data-vat-density239="normal"],[data-vat-density239="comfortable"]) #workClientList .cc-name{white-space:normal;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow-wrap:anywhere}
+}
+@media screen and (min-width:800px) and (max-width:1199px){
+ .app #view-work .work-layout{grid-template-columns:minmax(240px,32%) minmax(0,1fr)!important;gap:10px}
+}
+@media screen and (max-width:799px){
+ .app #view-work .work-layout{grid-template-columns:minmax(0,1fr)!important;gap:8px}
+ #workClientList{max-height:min(var(--client-list-max240,280px),40dvh)}
+}
+@container vat-client-list240 (max-width:300px){
+ #workClientList .cc-finance240{grid-template-columns:minmax(0,1fr);gap:3px}
+ #workClientList .cc-finance240 .client-sales214{grid-column:1/-1}
+ #view-work .work-quick229>.btn{font-size:11.5px;padding:4px 5px}
+}
 </style>
 <!-- VAT_WORKSPACE_STYLE_END -->
 </head>
@@ -9260,10 +9308,55 @@ const vatOpenCaseBefore239=openCase219;
 openCase219=function(...args){
  const result=vatOpenCaseBefore239(...args),modal=$('#modalRoot .cases-modal219:not(.contract-modal220)');if(modal&&!modal.querySelector('#caseMax239'))vatMaxButton239(modal,modal.querySelector('.modal-head'),'caseMax239');return result;
 };
+/* Primary/detail data list: retain all source field settings and linked-payment badges. */
+const vatClientCardBefore240=clientCardHtml;
+clientCardHtml=function(pc,p){
+ const template=document.createElement('template');template.innerHTML=vatClientCardBefore240(pc,p).trim();
+ const card=template.content.firstElementChild,top=card?.querySelector('.cc-top'),meta=card?.querySelector('.cc-meta');if(!card||!top||!meta)return template.innerHTML;
+ const name=top.querySelector('.cc-name'),code=top.querySelector('.cc-code'),priority=top.querySelector('.badge'),sales=card.querySelector('.client-sales214');
+ const fullName=pc.snapshot?.name||'未命名';
+ const sub=document.createElement('div');sub.className='cc-sub240';
+ if(code)sub.append(code);if(priority)sub.append(priority);
+ if(name){name.title=name.textContent;top.replaceChildren(name);}else top.replaceChildren();
+ if(sub.childElementCount)top.append(sub);
+ const debt=[...meta.querySelectorAll('.badge')].find(b=>/^尚欠 |^已付清$/.test(b.textContent.trim()));
+ if(debt||sales){
+  const finance=document.createElement('div');finance.className='cc-finance240';
+  if(debt)finance.append(debt);if(sales)finance.append(sales);card.append(finance);
+ }
+ if(!meta.childElementCount)meta.hidden=true;
+ card.title=fullName;card.setAttribute('role','button');card.setAttribute('aria-label',fullName+(pc.snapshot?.code?' '+pc.snapshot.code:''));card.setAttribute('aria-pressed',String(pc.id===state.selectedPCId));
+ card.tabIndex=pc.id===state.selectedPCId?0:-1;
+ return card.outerHTML;
+};
+let vatListFrame240=0;
+function vatFitClientList240(){
+ if(vatListFrame240)return;
+ vatListFrame240=requestAnimationFrame(()=>{
+  vatListFrame240=0;const list=$('#workClientList');if(!list||!list.getClientRects().length||!list.clientWidth)return;
+  const top=Math.max(0,list.getBoundingClientRect().top),height=Math.max(180,Math.min(Math.floor(innerHeight*.80),Math.floor(innerHeight-top-12)));
+  const value=height+'px';if(list.style.getPropertyValue('--client-list-max240')!==value)list.style.setProperty('--client-list-max240',value);
+ });
+}
+function vatClientListMount240(){
+ const list=$('#workClientList');if(!list)return;
+ list.setAttribute('aria-label','本期客戶清單');
+ list.addEventListener('keydown',event=>{
+  const card=event.target.closest('.client-card');if(!card)return;
+  const cards=[...list.querySelectorAll('.client-card')],i=cards.indexOf(card);
+  if(event.key==='Enter'||event.key===' '){event.preventDefault();const id=card.dataset.pcid;card.click();[...list.querySelectorAll('.client-card')].find(n=>n.dataset.pcid===id)?.focus({preventScroll:true});return;}
+  const next=event.key==='ArrowDown'?Math.min(cards.length-1,i+1):event.key==='ArrowUp'?Math.max(0,i-1):event.key==='Home'?0:event.key==='End'?cards.length-1:-1;
+  if(next<0)return;event.preventDefault();cards.forEach((n,j)=>n.tabIndex=j===next?0:-1);cards[next].focus();
+ });
+ window.addEventListener('resize',vatFitClientList240,{passive:true});
+ $('.main')?.addEventListener('scroll',vatFitClientList240,{passive:true});
+ const rail=$('#view-work .work-list-card');if(rail)new ResizeObserver(vatFitClientList240).observe(rail);
+ vatFitClientList240();
+}
 const vatWorkBefore239=renderWork;
-renderWork=function(){const result=vatWorkBefore239();if(!currentPeriod()||!$('#workDetail .detail-head'))$('#workMainPane > #workModuleGrid')?.remove();return result;};
+renderWork=function(){const result=vatWorkBefore239();if(!currentPeriod()||!$('#workDetail .detail-head'))$('#workMainPane > #workModuleGrid')?.remove();vatFitClientList240();return result;};
 const vatWireBefore239=wire;
-wire=function(){vatWireBefore239();vatDensityMount239();vatRecordPrintMount239();};
+wire=function(){vatWireBefore239();vatDensityMount239();vatRecordPrintMount239();vatClientListMount240();};
 /* VAT_WORKSPACE_SCRIPT_END */
 
 boot();

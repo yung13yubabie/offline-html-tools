@@ -27,3 +27,10 @@
 
 - 案件已存進度收合、新增／編輯展開；同一案件進度與備註同層分欄。密度在窄螢幕可由設定頁切換，桌面保留頂欄入口。
 - 明細項目可依資料群組選擇；客戶與出租方聯絡資料預設不列印。保留既有版面欄位設定，所有選取僅影響輸出。
+
+## 2026-12-13 第二輪｜依實際區域重新設計（候選）
+- [PatternFly primary-detail](https://www.patternfly.org/patterns/primary-detail/design-guidelines/)：個人租約使用主從式期間導覽，桌面窄期別欄及寬核對區；容器不足時改為上方期別列。客戶清單使用主從式選取而非等寬卡片。
+- [PatternFly data list](https://www.patternfly.org/components/data-list/design-guidelines/)：一致的緊湊資料列、獨立名稱整行、代號與不換行狀態、財務數字另列，選取色與鍵盤焦點明確。以客戶欄容器而非全視窗決定重排，依實際頂部位置測量清單可用高度。
+- [Carbon data table specifications](https://www.carbondesignsystem.com/building-blocks/core/components/data-table/specifications)：表頭與資料欄共用 grid，32/40/48px 級別操作密度、右對齊數值、各自選取和批次操作。保留大額數字與長名稱，不用放大文字、過度留白或加卡片模擬設計。
+- 所得稅扣繳繳款書與二代健保補充保費繳款單，分成兩個獨立核對區。實際給付只登錄一次，每一項的實扣、單據金額、日期、參考編號與核對狀態分開。沒有單據金額不得標記已核對，未核對不自動推定已付款。舊紀錄未有單據欄位者原樣保留。
+- 不引入第三方執行期依賴或整套 UI framework；將上游布局與資料表互動模式實際改寫到現有原生 HTML/CSS/JS、維持單一離線成品。以上尚待候選 CI 與使用者驗收。
