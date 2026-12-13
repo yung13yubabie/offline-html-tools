@@ -117,3 +117,12 @@
  .lease-plan-entry242>strong{grid-column:1/-1}
  .lease-coverage242{grid-template-columns:minmax(0,1fr)}
 }
+
+/* A viewport fallback applies synchronously during resize, before ResizeObserver. */
+@media screen and (max-width:799px){
+ .app .view[data-layout241]>.page-head>.actions{flex-wrap:wrap;max-width:100%;justify-content:flex-start}
+ .app #view-accounting[data-layout241] .accounting-layout,.app #view-work[data-layout241] .work-layout,.app #view-pdf[data-layout241] .pdf-workspace217{grid-template-columns:minmax(0,1fr)!important}
+ .app #view-accounting[data-layout241] .accounting-layout>*{min-width:0;max-width:100%}
+ .app #view-pdf[data-layout241] .pdf-inspector217{grid-column:auto}
+ .app #view-cases[data-layout241] .cases-filters219,.app #view-contracts[data-layout241] .contract-filters220{grid-template-columns:repeat(2,minmax(0,1fr))}
+}

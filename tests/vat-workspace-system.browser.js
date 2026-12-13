@@ -7,23 +7,24 @@ module.exports=async function(p,h){
  const nav=async view=>{await p.locator('.sidebar .nav-btn[data-view="'+view+'"]').click();assert(await p.locator('#view-'+view).isVisible());};
  // All 11 pages are mounted, each action points at an existing destination, and the
  // directed graph is connected. No placeholders, dead routes or duplicate menus.
- const graph=await p.evaluate(()=>Object.fromEntries(Object.entries(vatWorkspaceRoutes241)));
+ const graph={};
+ for(const view of views){
+  await nav(view);const menu=p.locator('#view-'+view+' .ws-related241');assert.equal(await menu.count(),1);
+  await menu.locator('summary').click();await menu.locator('[data-ws-target241]').first().waitFor();
+  graph[view]=await menu.locator('[data-ws-target241]').evaluateAll(nodes=>nodes.map(n=>n.dataset.wsTarget241));
+  assert.equal(new Set(graph[view]).size,graph[view].length,'Duplicate route from '+view);
+  await menu.locator('summary').press('Escape');
+ }
  assert.deepEqual(Object.keys(graph).sort(),views.slice().sort());
  for(const start of views){
   const seen=new Set(),queue=[start];while(queue.length){const v=queue.shift();if(seen.has(v))continue;seen.add(v);for(const next of graph[v]){assert(views.includes(next));queue.push(next);}}
   assert.equal(seen.size,views.length,'Disconnected route from '+start);
  }
- for(const view of views){
-  await nav(view);const menu=p.locator('#view-'+view+' .ws-related241');assert.equal(await menu.count(),1);
-  await menu.locator('summary').click();await menu.locator('[data-ws-target241]').first().waitFor();
-  assert.deepEqual(await menu.locator('[data-ws-target241]').evaluateAll(nodes=>nodes.map(n=>n.dataset.wsTarget241)),graph[view]);
-  await menu.locator('summary').press('Escape');
- }
  // Real same-customer round trip across existing renderers.
  await nav('work');
  const source=p.locator('#workClientList .client-card.active');await source.waitFor();
  const pcid=await source.getAttribute('data-pcid');
- const client=await p.evaluate(id=>state.periodClients.find(row=>row.id===id).clientId,pcid);
+ const backup=await h.backup(p),client=backup.data.periodClients.find(row=>row.id===pcid).clientId;
  const go=async(from,to)=>{const m=p.locator('#view-'+from+' .ws-related241');await m.locator('summary').click();const b=m.locator('[data-ws-target241="'+to+'"]');await b.waitFor();assert.equal(await b.getAttribute('data-ws-client241'),client);await b.click();assert(await p.locator('#view-'+to).isVisible());};
  await go('work','cases');assert.equal(await p.locator('#casesClient219').inputValue(),client);
  await go('cases','contracts');assert.equal(await p.locator('#contractClientFilter220').inputValue(),client);
