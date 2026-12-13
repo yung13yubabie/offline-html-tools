@@ -20,4 +20,9 @@ module.exports=async function(p,h){
  await p.locator('[data-work-focus="billing"]').click();
  assert(await p.locator('[data-focus-panel="billing"]').isVisible());
  await h.screenshot(p,'vat239-work-nav');
+ await p.locator('.nav-btn[data-view="pdf"]').click();
+ await p.locator('#pdfScope').selectOption('casesDetail');
+ assert.equal(await p.locator('#pdfPaper217 .pdf-title').first().textContent(),'案件完整明細');
+ await p.locator('#pdfScope').selectOption('contractsDetail');
+ assert.equal(await p.locator('#pdfPaper217 .pdf-title').first().textContent(),'租約與合約完整明細');
 };

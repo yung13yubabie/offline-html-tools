@@ -285,7 +285,7 @@ function mountContractLease228(modal,baseline,readBasic,recordNotice){
   modal.querySelectorAll('[data-company-lease238]').forEach(node=>node.hidden=individual);
   $('#leaseDepositTitle231').textContent=individual?'押金紀錄':'押金與設算利息';
   $('#leaseDepositPersonal238').hidden=!individual;
-  $('#lease-tab-review').textContent=individual?'扣繳核對':'逐期核對';
+  $('#lease-tab-review').textContent=individual?'逐期扣繳核對':'逐期核對';
   showRegime();
  }
  const steps=$('#leaseSteps224'),years=$('#leaseYear224'),list=$('#leasePeriods224'),checkPanel=$('#leaseCheck224');

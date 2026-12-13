@@ -9,7 +9,8 @@ function individualLeaseReview238(){
  return `<section id="leaseIndividualReview238" class="lease-section224" hidden aria-labelledby="leasePayTitle238">
   <header><h3 id="leasePayTitle238">租賃所得扣繳與二代健保</h3><button class="btn primary" type="button" id="leasePayNew238">＋ 新增給付</button></header>
   <div class="lease-pay-toolbar238">
-   <label class="field">給付年度<select class="select" id="leasePayYear238"></select></label>
+   <label class="field">年度<select class="select" id="leasePayYear238"></select></label>
+   <label class="field">月份／期別<select class="select" id="leasePayPeriod239"><option value="">全年</option><option value="p1">1–2月</option><option value="p2">3–4月</option><option value="p3">5–6月</option><option value="p4">7–8月</option><option value="p5">9–10月</option><option value="p6">11–12月</option><option value="m1">1月</option><option value="m2">2月</option><option value="m3">3月</option><option value="m4">4月</option><option value="m5">5月</option><option value="m6">6月</option><option value="m7">7月</option><option value="m8">8月</option><option value="m9">9月</option><option value="m10">10月</option><option value="m11">11月</option><option value="m12">12月</option></select></label>
    <details class="lease-pay-rules238"><summary>試算規則</summary>
     <p>同一出租方一次給付多月或多個據點，請用一筆填該次給付總額。約定代房東負擔稅費時，總額應包含應併入的代付款。</p>
     <p>境內居住者 10%，每次應扣稅額不超過 2,000 元免扣繳。非居住者 20%。二代健保一般門檻 20,000 元，達門檻按全額計 2.11%，計費上限 1,000 萬元。</p>
@@ -43,13 +44,18 @@ function individualLeaseReview238(){
    <footer><button class="btn ghost" type="button" id="leasePayCancel238">取消編輯</button>
     <button class="btn primary" type="submit" id="leasePayApply238">套用給付</button></footer>
   </form>
+  <details open><summary>契約租金（預計，非付款）</summary><div id="leasePayPlan239"></div></details>
   <div id="leasePaySummary238" class="lease-pay-summary238" aria-live="polite"></div>
+  <div class="lease-pay-batch239"><label><input id="leasePaySelect239" type="checkbox"> 勾選本頁給付</label><button id="leasePayBatch239" class="btn" type="button" disabled>核對勾選（僅補空白實扣）</button></div>
   <div id="leasePayList238"></div>
  </section>`;
 }
 
 function mountIndividualLease238(baseline){
  let rows=clone(baseline.leasePayments||[]),editingId='',editorInitial='',references=[];
+ const selected=new Set(),period=$('#leasePayPeriod239');
+ const inRange=date=>{if(year.value&&!date.startsWith(year.value+'-'))return false;const month=Number(date.slice(5,7)),v=period.value;return !v||(v[0]==='m'?month===Number(v.slice(1)):Math.ceil(month/2)===Number(v.slice(1)));};
+ const updateBatch=()=>{const boxes=[...list.querySelectorAll('[data-pay-select239]')],count=boxes.filter(b=>b.checked).length;$('#leasePaySelect239').checked=boxes.length>0&&count===boxes.length;$('#leasePaySelect239').indeterminate=count>0&&count<boxes.length;$('#leasePayBatch239').disabled=count===0||!editor.hidden;};
  const editor=$('#leasePayEditor238'),year=$('#leasePayYear238'),list=$('#leasePayList238');
  const get=key=>$('#leasePay'+key+'238');
  const fields={date:get('Date'),amount:get('Amount'),residency:get('Residence'),nhiRule:get('NhiRule'),
@@ -88,11 +94,11 @@ function mountIndividualLease238(baseline){
   editor.hidden=false;
   editorInitial=snapshot();
   updatePreview();
-  fields.date.focus();
+  fields.date.focus();updateBatch();
  }
  function closeEditor(){
   editingId='';
-  editor.hidden=true;
+  editor.hidden=true;updateBatch();
  }
  function collect(submit=false){
   if(editor.hidden)return rows;
@@ -112,9 +118,11 @@ function mountIndividualLease238(baseline){
   return `<strong>${esc(leaseMoney224(expected))}</strong><small>實扣 ${esc(leaseMoney224(actual))} ${badge}</small>`;
  }
  function render(){
-  const selection=year.value,years=[...new Set(rows.map(row=>row.date.slice(0,4)))].sort().reverse();
+  const selection=year.value,years=[...new Set([...rows.map(row=>row.date.slice(0,4)),...references.map(row=>row.begin.slice(0,4))])].sort().reverse();
   year.innerHTML='<option value="">全部年度</option>'+years.map(key=>leaseOption224(key,leaseYear224(key),selection)).join('');
-  const visible=rows.filter(row=>!year.value||row.date.startsWith(year.value+'-'))
+  const planned=references.filter(row=>inRange(row.begin));
+  $('#leasePayPlan239').innerHTML=planned.length?planned.map(row=>`<div class="lease-plan-row239"><span>${esc(rentMonthLabel234(row))}</span><strong>${esc(leaseMoney224(row.base))}</strong></div>`).join(''):'<div class="empty">此範圍沒有契約月租</div>';
+  const visible=rows.filter(row=>inRange(row.date))
    .sort((a,b)=>b.date.localeCompare(a.date));
   const calculations=visible.map(row=>({row,...leaseWithholding238.calculate(row)}));
   const total=key=>calculations.reduce((sum,row)=>sum+row[key],0);
@@ -123,13 +131,14 @@ function mountIndividualLease238(baseline){
   list.innerHTML=calculations.length?`<div class="lease-pay-table238">
    <div class="lease-pay-row238 lease-pay-head238" aria-hidden="true"><span>給付日</span><span>給付總額</span><span>應扣所得稅</span><span>應扣補充保費</span><span></span></div>
    ${calculations.map(({row,tax,nhi})=>`<div class="lease-pay-row238" data-lease-pay-row238="${esc(row.id)}">
-    <div><time datetime="${esc(row.date)}">${esc(fmtDate(row.date))}</time>${row.note?`<small>${esc(row.note)}</small>`:''}</div>
+    <div><label><input type="checkbox" data-pay-select239="${esc(row.id)}" ${selected.has(row.id)?'checked':''}> 選取</label><br><time datetime="${esc(row.date)}">${esc(fmtDate(row.date))}</time>${row.note?`<small>${esc(row.note)}</small>`:''}</div>
     <strong>${esc(leaseMoney224(row.amount))}</strong>
     <div class="lease-pay-tax238">${comparison(tax,row.taxActual)}</div>
     <div class="lease-pay-nhi238">${comparison(nhi,row.nhiActual)}</div>
     <div class="lease-pay-actions238"><button class="btn small" type="button" data-pay-edit238>編輯</button>
       <button class="btn small ghost danger" type="button" data-pay-delete238>刪除</button></div>
    </div>`).join('')}</div>`:'<div class="empty">尚無給付紀錄</div>';
+  updateBatch();
  }
  get('New').onclick=()=>edit();
  get('Cancel').onclick=()=>{
@@ -147,7 +156,11 @@ function mountIndividualLease238(baseline){
   const row=references.find(item=>item.key===event.target.value);
   if(row){fields.amount.value=format(row.base);updatePreview();}
  };
- year.onchange=render;
+ year.onchange=()=>{selected.clear();render();};
+ period.onchange=()=>{selected.clear();render();};
+ list.onchange=e=>{const box=e.target.closest('[data-pay-select239]');if(!box)return;if(box.checked)selected.add(box.dataset.paySelect239);else selected.delete(box.dataset.paySelect239);updateBatch();};
+ $('#leasePaySelect239').onchange=e=>{for(const box of list.querySelectorAll('[data-pay-select239]')){box.checked=e.target.checked;if(box.checked)selected.add(box.dataset.paySelect239);else selected.delete(box.dataset.paySelect239);}updateBatch();};
+ $('#leasePayBatch239').onclick=()=>{if(!editor.hidden)return;const ids=new Set([...list.querySelectorAll('[data-pay-select239]:checked')].map(b=>b.dataset.paySelect239));if(!ids.size||!window.confirm('已逐筆核實實際扣取金額與應扣相同？僅補入空白欄，保留已填金額與差額，不新增付款、不表示已繳納。'))return;rows=leaseWithholding238.normalize(rows.map(row=>{if(!ids.has(row.id))return row;const expected=leaseWithholding238.calculate(row);return {...row,taxActual:row.taxActual??expected.tax,nhiActual:row.nhiActual??expected.nhi};}));selected.clear();render();};
  list.onclick=event=>{
   const id=event.target.closest('[data-lease-pay-row238]')?.dataset.leasePayRow238;
   if(!id)return;
