@@ -7,6 +7,16 @@ function createLeaseWithholding238(){
  const money=value=>Number.isSafeInteger(value)&&value>=0&&value<=maxAmount;
  const specialMin=value=>money(value)&&value>=standardMin&&value<=nhiCap;
  const fail=message=>{throw Error(message);};
+ // Documents are independently verified, never inferred from withholding amounts.
+ function document(raw,error){
+  if(raw===undefined||raw===null)return undefined;
+  if(typeof raw!=='object'||Array.isArray(raw)||!['pending','missing','checked'].includes(raw.status)||
+   !(raw.amount===null||money(raw.amount))||typeof raw.date!=='string'||(raw.date&&!dates.date(raw.date))||
+   typeof raw.reference!=='string'||raw.reference.length>120)error('的繳款單據格式無效');
+  if(raw.status==='checked'&&raw.amount===null)error('已核對單據須有核實金額');
+  if(raw.status==='pending'&&raw.amount===null&&!raw.date&&!raw.reference.trim())return undefined;
+  return {status:raw.status,amount:raw.amount,date:raw.date,reference:raw.reference.trim()};
+ }
  function normalize(rows=[]){
   if(!Array.isArray(rows)||rows.length>2400)fail('租金給付紀錄格式錯誤或超過 2,400 筆');
   const ids=new Set();
@@ -21,7 +31,8 @@ function createLeaseWithholding238(){
    if(![row.taxActual,row.nhiActual].every(value=>value===null||money(value)))error('的實扣金額無效');
    if(typeof row.note!=='string'||row.note.length>240)error('的給付備註最多 240 字');
    const {id,date,amount,residency,nhiRule,taxActual,nhiActual,note}=row;
-   return {id,date,amount,residency,nhiRule,...(nhiRule==='special'?{nhiMin:row.nhiMin}:{}),taxActual,nhiActual,note:note.trim()};
+   const taxDocument=document(row.taxDocument,error),nhiDocument=document(row.nhiDocument,error);
+   return {id,date,amount,residency,nhiRule,...(nhiRule==='special'?{nhiMin:row.nhiMin}:{}),taxActual,nhiActual,note:note.trim(),...(taxDocument?{taxDocument}:{}),...(nhiDocument?{nhiDocument}:{})};
   });
  }
  function calculate({amount,residency,nhiRule,nhiMin}){

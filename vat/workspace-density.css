@@ -101,3 +101,91 @@
  #pdfDetailFields239[hidden]{display:none}
  #pdfDetailFields239 label{display:flex;align-items:center;gap:6px}
 }
+
+/* PatternFly primary-detail rail + Carbon compact tables; scoped to the individual review. */
+@media screen{
+ #leaseIndividualReview238{container-type:inline-size;padding:0;border:0;background:transparent}
+ .lease-individual-heading240{display:flex;justify-content:space-between;align-items:center;gap:8px;margin:0 0 8px;flex-wrap:wrap}
+ .lease-individual-heading240 h3{font-size:16px;margin:0}
+ .lease-individual-heading240>div{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+ .lease-individual-heading240 .lease-pay-rules238{position:relative}
+ .lease-individual-heading240 .lease-pay-rules238[open]{max-width:min(100%,660px)}
+ .lease-individual-layout240{display:grid;grid-template-columns:clamp(132px,15cqw,176px) minmax(0,1fr);gap:14px;align-items:start}
+ .lease-individual-period240{min-width:0;display:grid;gap:8px;padding-inline-end:10px;border-inline-end:1px solid var(--line)}
+ .lease-individual-period240 .field{font-size:12px;color:var(--muted)}
+ .lease-individual-period240 .select{min-height:34px;width:100%}
+ #leasePayPeriods240{display:grid;gap:3px}
+ .lease-period-choice240{display:flex;align-items:center;justify-content:space-between;gap:4px;min-height:35px;padding:5px 8px;border:1px solid transparent;border-radius:4px;background:var(--panel2);font-size:13px;text-align:left;white-space:nowrap}
+ .lease-period-choice240 small{color:var(--muted);font-size:11px}
+ .lease-period-choice240[aria-pressed=true]{background:var(--brand-soft);border-color:var(--brand);color:var(--brand);font-weight:700}
+ .lease-period-help240{font-size:12px;color:var(--muted);margin:0;line-height:1.45}
+ .lease-individual-main240{min-width:0;display:grid;gap:10px;container-type:inline-size}
+ #leasePaySummary238{display:block;margin:0}
+ .lease-range-title240{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap;margin-bottom:6px}
+ .lease-range-title240 strong{font-size:15px;color:var(--text)}
+ .lease-range-title240 small{font-size:12px;color:var(--muted)}
+ .lease-summary-metrics240{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0;border-block:1px solid var(--line)}
+ .lease-summary-metrics240>div{min-width:0;padding:7px 10px;border-inline-start:1px solid var(--line)}
+ .lease-summary-metrics240>div:first-child{border-inline-start:0;padding-inline-start:0}
+ .lease-summary-metrics240 small{display:block;font-size:12px;color:var(--muted)}
+ .lease-summary-metrics240 strong{display:block;font-size:16px;font-variant-numeric:tabular-nums;white-space:normal;overflow-wrap:anywhere}
+ .lease-plan240{font-size:13px;color:var(--muted)}
+ .lease-plan240 summary{cursor:pointer;padding:2px 0;color:var(--brand)}
+ #leasePayPlan239{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,105px),1fr));gap:4px 10px;margin:6px 0}
+ #leasePayPlan239 .lease-plan-row239{display:flex;flex-direction:column;gap:1px;padding:5px 7px;background:var(--panel2);border:0;border-radius:3px}
+ #leasePayPlan239 strong{text-align:start;font-size:13px;white-space:nowrap}
+ .lease-review-panel240{min-width:0;border-top:2px solid var(--line);padding-top:8px}
+ .lease-review-head240{display:flex;align-items:start;justify-content:space-between;gap:8px;flex-wrap:wrap}
+ .lease-review-head240 h4{font-size:15px;margin:0}
+ .lease-review-head240 p{margin:2px 0;font-size:12px;color:var(--muted)}
+ .lease-review-total240{display:flex;align-items:start;gap:8px 14px;flex-wrap:wrap;font-size:12px;color:var(--muted)}
+ .lease-review-total240 b{display:block;color:var(--text);font-size:14px;font-variant-numeric:tabular-nums}
+ .lease-review-total240 small{display:block;font-size:11px;color:var(--muted)}
+ .lease-review-tools240{display:flex;align-items:center;gap:6px;flex-wrap:wrap;padding:5px 0;font-size:12px;color:var(--muted)}
+ .lease-review-tools240 label{display:flex;align-items:center;gap:4px;white-space:nowrap}
+ .lease-review-buttons240{display:flex;gap:4px;flex-wrap:wrap;margin-inline-start:auto}
+ .lease-review-buttons240 .btn,.lease-review-actions240 .btn{font-size:12px;padding:4px 7px;min-height:32px;white-space:nowrap}
+ .lease-review-table240{border-block:1px solid var(--line)}
+ .lease-review-row240{display:grid;grid-template-columns:24px minmax(112px,1.3fr) minmax(70px,.65fr) minmax(80px,.8fr) minmax(122px,1.1fr) minmax(76px,auto);gap:6px;align-items:center;min-height:var(--vat-row239,40px);padding:5px 4px;border-bottom:1px solid var(--line);font-size:13px;line-height:1.35}
+ .lease-review-row240:last-child{border-bottom:0}
+ .lease-review-column240{background:var(--panel2);color:var(--muted);font-size:12px;font-weight:650}
+ .lease-review-row240>div{min-width:0}
+ .lease-review-row240 small{display:block;font-size:11px;color:var(--muted);overflow-wrap:anywhere}
+ .lease-review-date240 strong{display:block;font-weight:650}
+ .lease-review-date240 small,.lease-review-proof240 small{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+ .lease-review-number240{text-align:end;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+ .lease-review-proof240{display:grid;justify-items:start;gap:2px}
+ .lease-review-proof240 .badge{white-space:normal;overflow-wrap:anywhere}
+ .lease-review-actions240{display:flex;align-items:center;justify-content:flex-end;gap:3px;flex-wrap:wrap}
+ .lease-review-empty240{padding:10px 8px;color:var(--muted);background:var(--panel2);font-size:13px}
+ .lease-document-editor240{border:1px solid var(--brand);border-radius:6px;padding:10px;background:var(--panel)}
+ .lease-document-editor240 h4{margin:0 0 4px;font-size:15px}
+ .lease-document-editor240 p{margin:4px 0;font-size:13px;color:var(--muted)}
+ .lease-document-fields240{display:grid;grid-template-columns:minmax(100px,.8fr) minmax(130px,1fr) minmax(0,1.3fr);gap:6px}
+ .lease-document-fields240>.field{min-width:0}
+ .lease-document-actions240{display:flex;justify-content:flex-end;flex-wrap:wrap;gap:5px;margin-top:7px}
+}
+@container (max-width:850px){
+ .lease-individual-layout240{grid-template-columns:minmax(0,1fr);gap:7px}
+ .lease-individual-period240{grid-template-columns:minmax(95px,1fr) minmax(120px,1.3fr);padding:0;border:0}
+ #leasePayPeriods240{grid-row:2;grid-column:1/-1;grid-template-columns:repeat(7,minmax(0,1fr))}
+ .lease-period-choice240{flex-direction:column;justify-content:center;gap:1px;padding:3px;min-height:35px;white-space:normal}
+ .lease-period-help240{grid-column:1/-1}
+}
+@container (max-width:650px){
+ .lease-review-column240{display:none}
+ .lease-review-row240{grid-template-columns:22px minmax(0,1fr) minmax(0,1fr);gap:4px 8px;padding:7px 2px}
+ .lease-review-date240{grid-column:2/-1;display:flex;gap:6px;flex-wrap:wrap;align-items:baseline}
+ .lease-review-date240 small{white-space:normal;flex-basis:100%}
+ .lease-review-number240,.lease-review-proof240{text-align:start;grid-column:auto}
+ .lease-review-number240::before,.lease-review-proof240::before{content:attr(data-label240);display:block;font-size:11px;color:var(--muted)}
+ .lease-review-row240>.lease-review-number240:nth-child(3),.lease-review-proof240{grid-column:2}
+ .lease-review-actions240{justify-content:flex-start;grid-column:2/-1}
+ .lease-document-fields240{grid-template-columns:minmax(0,1fr)}
+}
+@container (max-width:440px){
+ #leasePayPeriods240{grid-template-columns:repeat(4,minmax(0,1fr))}
+ .lease-summary-metrics240>div{padding:5px}
+ .lease-summary-metrics240 strong{font-size:14px}
+ .lease-review-buttons240{margin-inline-start:0}
+}
