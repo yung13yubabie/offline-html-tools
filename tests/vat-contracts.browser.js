@@ -628,6 +628,7 @@ async function landlordPayments(page,h){
  await pay('Import').selectOption('2026-11-01/2026-11-30');
  assert.equal(await pay('Date').inputValue(),'');
  assert.equal(await pay('Amount').inputValue(),'20000');
+ assert.match(await page.locator('#leaseCoverageList242').innerText(),/11/);
  assert.match(await pay('TaxDue').innerText(),/0 元/);
  assert.match(await pay('NhiDue').innerText(),/422 元/);
  await pay('Apply').click();
@@ -698,7 +699,7 @@ async function landlordPayments(page,h){
  await save.click();await waitToast(page,'租約費用已儲存');await cancel.click();
  const verified=(await h.backup(page)).data.contracts.find(row=>row.id===current.id).leasePayments;
  assert.deepEqual(verified.map(row=>[row.amount,row.taxActual,row.nhiActual]),[[2_000_000,0,42_000],[3_600_000,360_000,76_000]]);
- assert.equal(verified[1].taxDocument.reference,'SYNTHETIC-TAX');assert.equal(verified[1].nhiDocument.reference,'SYNTHETIC-NHI');assert.equal(verified[1].nhiDocument.amount,75_900);
+ assert.equal(verified[1].taxDocument.reference,'SYNTHETIC-TAX');assert.equal(verified[1].nhiDocument.reference,'SYNTHETIC-NHI');assert.equal(verified[1].nhiDocument.amount,75_900);assert.deepEqual(verified[0].coverageMonths,['2026-11']);
  await nav(page,'contracts');await manage('合成個人租約');await tab('review').click();await pay('Year').selectOption('2027');await page.locator('#leasePayPeriod239').selectOption('');
  await tab('basic').click();
  await field(page,'lessorKind').selectOption('company');
@@ -710,6 +711,16 @@ async function landlordPayments(page,h){
  await tab('review').click();
  assert.equal(await rows.count(),1);
  await cancel.click();
+
+ await manage('合成個人租約');await tab('review').click();await pay('Year').selectOption('2027');await page.locator('#leasePayPeriod239').selectOption('p2');
+ const plan=page.locator('#leasePlanDetails242');if(await plan.getAttribute('open')===null)await plan.locator('summary').click();
+ await page.locator('[data-plan-select242="2027-03"]').check();await page.locator('[data-plan-select242="2027-04"]').check();await page.locator('#leasePlanBatch242').click();
+ await page.locator('#leasePlanApply242').click();assert(await page.locator('#leasePlanError242').isVisible());
+ await page.locator('[data-plan-entry242="2027-03"] [data-plan-date242]').fill('2027-03-03');await page.locator('[data-plan-entry242="2027-04"] [data-plan-date242]').fill('2027-04-03');
+ page.once('dialog',dialog=>dialog.accept());await page.locator('#leasePlanApply242').click();assert(await page.locator('#leasePlanEditor242').isHidden());
+ await save.click();await waitToast(page,'租約費用已儲存');await cancel.click();
+ const newPayments=(await h.backup(page)).data.contracts.find(row=>row.id===current.id).leasePayments;
+ assert.equal(newPayments.length,4);assert.deepEqual(newPayments.slice(2).map(row=>[row.coverageMonths,row.taxActual,row.nhiActual]),[[['2027-03'],null,null],[['2027-04'],null,null]]);
 
  await page.locator('[data-contract-renew221]').click();
  assert.equal(await field(page,'lessorKind').inputValue(),'individual');

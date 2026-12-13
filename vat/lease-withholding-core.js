@@ -31,8 +31,11 @@ function createLeaseWithholding238(){
    if(![row.taxActual,row.nhiActual].every(value=>value===null||money(value)))error('的實扣金額無效');
    if(typeof row.note!=='string'||row.note.length>240)error('的給付備註最多 240 字');
    const {id,date,amount,residency,nhiRule,taxActual,nhiActual,note}=row;
+   const coverage=row.coverageMonths??[];
+   if(!Array.isArray(coverage)||coverage.length>1200||coverage.some(m=>typeof m!=='string'||!/^\d{4}-\d{2}$/.test(m)||!dates.date(m+'-01'))||new Set(coverage).size!==coverage.length)error('的租金歸屬月份格式無效或重複');
+   const coverageMonths=coverage.slice().sort();
    const taxDocument=document(row.taxDocument,error),nhiDocument=document(row.nhiDocument,error);
-   return {id,date,amount,residency,nhiRule,...(nhiRule==='special'?{nhiMin:row.nhiMin}:{}),taxActual,nhiActual,note:note.trim(),...(taxDocument?{taxDocument}:{}),...(nhiDocument?{nhiDocument}:{})};
+   return {id,date,amount,residency,nhiRule,...(nhiRule==='special'?{nhiMin:row.nhiMin}:{}),taxActual,nhiActual,note:note.trim(),...(taxDocument?{taxDocument}:{}),...(nhiDocument?{nhiDocument}:{}),...(coverageMonths.length?{coverageMonths}:{})};
   });
  }
  function calculate({amount,residency,nhiRule,nhiMin}){
