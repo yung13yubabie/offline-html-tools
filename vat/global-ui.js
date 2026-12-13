@@ -20,7 +20,13 @@ function vatWorkCompose217(){
  applyWorkFocusV24(state.workFocusSection,false);vatHelp217(detail);
 }
 const vatWorkRenderBefore217=renderWorkDetail;
-renderWorkDetail=function(){$('#workMainPane > #workModuleGrid')?.remove();const result=vatWorkRenderBefore217();vatWorkCompose217();return result;};
+renderWorkDetail=function(){
+ const old=$('#workMainPane > #workModuleGrid'),head=$('#workDetail .detail-head');
+ old?.remove();
+ const result=vatWorkRenderBefore217();
+ if(old&&head&&head===$('#workDetail .detail-head')&&!$('#workDetail #workModuleGrid'))$('#workMainPane').prepend(old);
+ vatWorkCompose217();return result;
+};
 applyWorkFocusV24=function(id,scroll=true){
  const selected=({notes:'receipt',carry:'billing'}[id]||id||'receipt');state.workFocusSection=selected;
  $('#workModuleGrid')?.classList.remove('focus-hidden');$('#workFocusPanels')?.classList.add('active');

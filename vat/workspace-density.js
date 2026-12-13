@@ -5,7 +5,11 @@ function vatDensityMount239(){
  const select=document.createElement('select');select.id='vatDensity239';select.className='select';select.setAttribute('aria-label','資訊密度');
  for(const [key,label] of [['compact','緊湊'],['normal','標準'],['comfortable','舒適']])select.add(new Option(label,key));
  select.value=value;document.body.dataset.vatDensity239=value;
- select.onchange=()=>{document.body.dataset.vatDensity239=select.value;vatPrefs.setItem('vatDensity239',select.value);};
+ const label=document.createElement('label');label.className='field vat-density-settings239';label.textContent='工作台資訊密度';
+ const settingsSelect=select.cloneNode(true);settingsSelect.id='vatDensitySettings239';settingsSelect.value=value;label.append(settingsSelect);
+ document.querySelector('#view-settings .page-head')?.after(label);
+ function apply(v){document.body.dataset.vatDensity239=v;select.value=v;settingsSelect.value=v;vatPrefs.setItem('vatDensity239',v);}
+ select.onchange=()=>apply(select.value);settingsSelect.onchange=()=>apply(settingsSelect.value);
  const util=document.querySelector('.topbar .top-utilities');if(util)util.prepend(select);else document.querySelector('.topbar')?.append(select);
 }
 function vatMaxButton239(node,header,id){
@@ -29,5 +33,7 @@ const vatOpenCaseBefore239=openCase219;
 openCase219=function(...args){
  const result=vatOpenCaseBefore239(...args),modal=$('#modalRoot .cases-modal219:not(.contract-modal220)');if(modal&&!modal.querySelector('#caseMax239'))vatMaxButton239(modal,modal.querySelector('.modal-head'),'caseMax239');return result;
 };
+const vatWorkBefore239=renderWork;
+renderWork=function(){const result=vatWorkBefore239();if(!currentPeriod()||!$('#workDetail .detail-head'))$('#workMainPane > #workModuleGrid')?.remove();return result;};
 const vatWireBefore239=wire;
 wire=function(){vatWireBefore239();vatDensityMount239();};

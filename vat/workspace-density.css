@@ -72,3 +72,26 @@
  #caseForm219 .case-progress-row232>[data-remove-progress]{grid-column:2}
  #vatDensity239{max-width:76px}
 }
+
+@media screen{
+ .vat-density-settings239{max-width:240px;margin-block:8px 12px}
+ #view-cases .record-detail-body222:not([hidden]){grid-template-columns:minmax(0,1fr)}
+ #view-cases .case-detail-content239{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);align-items:start;gap:12px 20px;min-width:0}
+ #view-cases .case-detail-content239:not(:has(.record-note222)),#view-cases .case-detail-content239:not(:has(.case-progress-log232)){grid-template-columns:minmax(0,1fr)}
+ #view-cases .case-detail-content239:empty{display:none}
+ #caseForm219 .case-progress-row232{grid-template-columns:minmax(130px,1fr) minmax(0,3fr) auto auto}
+ #caseForm219 .case-progress-row232>[data-progress-toggle239]{grid-column:3;grid-row:1;align-self:end}
+ #caseForm219 .case-progress-row232>[data-remove-progress]{grid-column:4;grid-row:1}
+ #caseForm219 .case-progress-collapsed239{grid-template-columns:minmax(0,1fr) auto auto;align-items:center;padding:8px 0}
+ #caseForm219 .case-progress-collapsed239>.field{display:none}
+ #caseForm219 .case-progress-collapsed239 .case-progress-brief239{grid-column:1;grid-row:1;overflow-wrap:anywhere;white-space:pre-wrap}
+ #caseForm219 .case-progress-collapsed239>[data-progress-toggle239]{grid-column:2;align-self:center}
+ #caseForm219 .case-progress-collapsed239>[data-remove-progress]{grid-column:3;align-self:center}
+}
+@media screen and (max-width:800px){#view-cases .case-detail-content239{grid-template-columns:minmax(0,1fr)}}
+@media screen and (max-width:520px){
+ #vatDensity239{display:none}
+ #caseForm219 .case-progress-row232{grid-template-columns:minmax(0,1fr) auto auto}
+ #caseForm219 .case-progress-row232>[data-progress-toggle239]{grid-column:2}
+ #caseForm219 .case-progress-row232>[data-remove-progress]{grid-column:3}
+}

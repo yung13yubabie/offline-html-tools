@@ -1798,6 +1798,29 @@ body:has(#modalRoot.show .cases-modal219) #toastWrap{z-index:90;pointer-events:n
  #caseForm219 .case-progress-row232>[data-remove-progress]{grid-column:2}
  #vatDensity239{max-width:76px}
 }
+
+@media screen{
+ .vat-density-settings239{max-width:240px;margin-block:8px 12px}
+ #view-cases .record-detail-body222:not([hidden]){grid-template-columns:minmax(0,1fr)}
+ #view-cases .case-detail-content239{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);align-items:start;gap:12px 20px;min-width:0}
+ #view-cases .case-detail-content239:not(:has(.record-note222)),#view-cases .case-detail-content239:not(:has(.case-progress-log232)){grid-template-columns:minmax(0,1fr)}
+ #view-cases .case-detail-content239:empty{display:none}
+ #caseForm219 .case-progress-row232{grid-template-columns:minmax(130px,1fr) minmax(0,3fr) auto auto}
+ #caseForm219 .case-progress-row232>[data-progress-toggle239]{grid-column:3;grid-row:1;align-self:end}
+ #caseForm219 .case-progress-row232>[data-remove-progress]{grid-column:4;grid-row:1}
+ #caseForm219 .case-progress-collapsed239{grid-template-columns:minmax(0,1fr) auto auto;align-items:center;padding:8px 0}
+ #caseForm219 .case-progress-collapsed239>.field{display:none}
+ #caseForm219 .case-progress-collapsed239 .case-progress-brief239{grid-column:1;grid-row:1;overflow-wrap:anywhere;white-space:pre-wrap}
+ #caseForm219 .case-progress-collapsed239>[data-progress-toggle239]{grid-column:2;align-self:center}
+ #caseForm219 .case-progress-collapsed239>[data-remove-progress]{grid-column:3;align-self:center}
+}
+@media screen and (max-width:800px){#view-cases .case-detail-content239{grid-template-columns:minmax(0,1fr)}}
+@media screen and (max-width:520px){
+ #vatDensity239{display:none}
+ #caseForm219 .case-progress-row232{grid-template-columns:minmax(0,1fr) auto auto}
+ #caseForm219 .case-progress-row232>[data-progress-toggle239]{grid-column:2}
+ #caseForm219 .case-progress-row232>[data-remove-progress]{grid-column:3}
+}
 </style>
 <!-- VAT_WORKSPACE_STYLE_END -->
 </head>
@@ -4681,7 +4704,13 @@ function vatWorkCompose217(){
  applyWorkFocusV24(state.workFocusSection,false);vatHelp217(detail);
 }
 const vatWorkRenderBefore217=renderWorkDetail;
-renderWorkDetail=function(){$('#workMainPane > #workModuleGrid')?.remove();const result=vatWorkRenderBefore217();vatWorkCompose217();return result;};
+renderWorkDetail=function(){
+ const old=$('#workMainPane > #workModuleGrid'),head=$('#workDetail .detail-head');
+ old?.remove();
+ const result=vatWorkRenderBefore217();
+ if(old&&head&&head===$('#workDetail .detail-head')&&!$('#workDetail #workModuleGrid'))$('#workMainPane').prepend(old);
+ vatWorkCompose217();return result;
+};
 applyWorkFocusV24=function(id,scroll=true){
  const selected=({notes:'receipt',carry:'billing'}[id]||id||'receipt');state.workFocusSection=selected;
  $('#workModuleGrid')?.classList.remove('focus-hidden');$('#workFocusPanels')?.classList.add('active');
@@ -5644,15 +5673,16 @@ function renderRecordStatusFilters227(host,options,runtime,defaultStatus,render)
 function buildRecordRows222(rows,columns,expanded,prefix) {
  return rows.map((row,index)=>{
   const detailId=prefix+'-detail-'+index,open=expanded.has(row.id);
+  const note=row.note?.trim()?`<div class="record-note222"><strong>備註</strong><p>${esc(row.note)}</p></div>`:'';
   const toggle=`<button class="btn record-detail-toggle222${row.clickToExpand?' record-row-toggle228':''}" type="button" data-record-toggle222="${esc(row.id)}" aria-controls="${detailId}" aria-expanded="${open}"${row.clickToExpand?` aria-label="${esc(row.title)}的明細"`:''}>${row.clickToExpand?'':'明細'}</button>`;
   return `<article role="listitem" class="record-item220" ${row.keyAttribute}="${esc(row.id)}">
    <div class="record-row220">${row.clickToExpand?toggle:''}${row.cells.map((content,cell)=>
     `<div class="record-cell220"><span class="record-label222">${esc(columns[cell])}</span>${content}${cell===row.cells.length-1&&!row.clickToExpand?toggle:''}</div>`).join('')}</div>
    <div id="${detailId}" class="record-detail-body222" ${open?'':'hidden'}>
     ${recordTimeline224(row.schedule)}
-    ${row.extra||''}
+    ${row.keyAttribute==='data-case-id219'?`<div class="case-detail-content239">${row.extra||''}${note}</div>`:row.extra||''}
     ${recordFacts220(row.facts)}
-    ${row.note?.trim()?`<div class="record-note222"><strong>備註</strong><p>${esc(row.note)}</p></div>`:''}
+    ${row.keyAttribute==='data-case-id219'?'':note}
     ${row.meta?.length?`<div class="record-audit222">${row.meta.map(([label,value])=>`<span>${esc(label)} ${esc(value)}</span>`).join('')}</div>`:''}
     ${row.detailActions||''}
    </div>
@@ -5930,9 +5960,15 @@ function openCase219(id=null){
    <label class="field">進度階段<input class="input" data-progress-stage maxlength="120" value="${esc(stage)}"></label>
    <label class="field">說明（選填）<textarea class="textarea" rows="1" data-progress-note maxlength="1000">${esc(note)}</textarea></label>
    <button class="btn ghost danger" type="button" data-remove-progress>移除</button>
+   <button class="btn small" type="button" data-progress-toggle239 aria-expanded="true">收合</button>
+   <div class="case-progress-brief239" hidden></div>
   </div>`);
-  countProgress();
-  return progressRows.lastElementChild.querySelector('[data-progress-stage]');
+  const row=progressRows.lastElementChild,brief=row.querySelector('.case-progress-brief239'),toggle=row.querySelector('[data-progress-toggle239]');
+  function refresh(){brief.textContent=[row.querySelector('[data-progress-date]').value,row.querySelector('[data-progress-stage]').value,row.querySelector('[data-progress-note]').value].filter(Boolean).join(' · ');}
+  function collapse(on){row.classList.toggle('case-progress-collapsed239',on);brief.hidden=!on;toggle.textContent=on?'編輯':'收合';toggle.setAttribute('aria-expanded',String(!on));}
+  row.addEventListener('input',refresh);toggle.onclick=()=>{const was=row.classList.contains('case-progress-collapsed239');refresh();collapse(!was);if(was)row.querySelector('[data-progress-stage]').focus();};
+  refresh();collapse(!!stage);countProgress();
+  return row.querySelector('[data-progress-stage]');
  }
  (draft.progress||[]).forEach(addProgressRow);
  addProgress.onclick=()=>{if(progressRows.childElementCount<progressLimit)addProgressRow().focus();};
@@ -9053,7 +9089,11 @@ function vatDensityMount239(){
  const select=document.createElement('select');select.id='vatDensity239';select.className='select';select.setAttribute('aria-label','資訊密度');
  for(const [key,label] of [['compact','緊湊'],['normal','標準'],['comfortable','舒適']])select.add(new Option(label,key));
  select.value=value;document.body.dataset.vatDensity239=value;
- select.onchange=()=>{document.body.dataset.vatDensity239=select.value;vatPrefs.setItem('vatDensity239',select.value);};
+ const label=document.createElement('label');label.className='field vat-density-settings239';label.textContent='工作台資訊密度';
+ const settingsSelect=select.cloneNode(true);settingsSelect.id='vatDensitySettings239';settingsSelect.value=value;label.append(settingsSelect);
+ document.querySelector('#view-settings .page-head')?.after(label);
+ function apply(v){document.body.dataset.vatDensity239=v;select.value=v;settingsSelect.value=v;vatPrefs.setItem('vatDensity239',v);}
+ select.onchange=()=>apply(select.value);settingsSelect.onchange=()=>apply(settingsSelect.value);
  const util=document.querySelector('.topbar .top-utilities');if(util)util.prepend(select);else document.querySelector('.topbar')?.append(select);
 }
 function vatMaxButton239(node,header,id){
@@ -9077,6 +9117,8 @@ const vatOpenCaseBefore239=openCase219;
 openCase219=function(...args){
  const result=vatOpenCaseBefore239(...args),modal=$('#modalRoot .cases-modal219:not(.contract-modal220)');if(modal&&!modal.querySelector('#caseMax239'))vatMaxButton239(modal,modal.querySelector('.modal-head'),'caseMax239');return result;
 };
+const vatWorkBefore239=renderWork;
+renderWork=function(){const result=vatWorkBefore239();if(!currentPeriod()||!$('#workDetail .detail-head'))$('#workMainPane > #workModuleGrid')?.remove();return result;};
 const vatWireBefore239=wire;
 wire=function(){vatWireBefore239();vatDensityMount239();};
 /* VAT_WORKSPACE_SCRIPT_END */

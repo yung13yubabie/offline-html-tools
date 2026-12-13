@@ -123,9 +123,15 @@ function openCase219(id=null){
    <label class="field">進度階段<input class="input" data-progress-stage maxlength="120" value="${esc(stage)}"></label>
    <label class="field">說明（選填）<textarea class="textarea" rows="1" data-progress-note maxlength="1000">${esc(note)}</textarea></label>
    <button class="btn ghost danger" type="button" data-remove-progress>移除</button>
+   <button class="btn small" type="button" data-progress-toggle239 aria-expanded="true">收合</button>
+   <div class="case-progress-brief239" hidden></div>
   </div>`);
-  countProgress();
-  return progressRows.lastElementChild.querySelector('[data-progress-stage]');
+  const row=progressRows.lastElementChild,brief=row.querySelector('.case-progress-brief239'),toggle=row.querySelector('[data-progress-toggle239]');
+  function refresh(){brief.textContent=[row.querySelector('[data-progress-date]').value,row.querySelector('[data-progress-stage]').value,row.querySelector('[data-progress-note]').value].filter(Boolean).join(' · ');}
+  function collapse(on){row.classList.toggle('case-progress-collapsed239',on);brief.hidden=!on;toggle.textContent=on?'編輯':'收合';toggle.setAttribute('aria-expanded',String(!on));}
+  row.addEventListener('input',refresh);toggle.onclick=()=>{const was=row.classList.contains('case-progress-collapsed239');refresh();collapse(!was);if(was)row.querySelector('[data-progress-stage]').focus();};
+  refresh();collapse(!!stage);countProgress();
+  return row.querySelector('[data-progress-stage]');
  }
  (draft.progress||[]).forEach(addProgressRow);
  addProgress.onclick=()=>{if(progressRows.childElementCount<progressLimit)addProgressRow().focus();};
