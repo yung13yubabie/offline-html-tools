@@ -262,6 +262,15 @@ function contractLeasePanels228(contract,basic,{recoveredRent=false}={}){
    </div>
   `)}
   ${panel('notice',`
+   <div id="leasePersonalNotice243" hidden>
+    <p class="muted small">依實際給付日產生兩項核對通知；不會自動寄送或標記繳納。</p>
+    <div class="lease-notice-head224">
+     <label class="field">給付起日<input type="date" class="input" id="leasePersonalFrom243"></label>
+     <label class="field">給付迄日<input type="date" class="input" id="leasePersonalTo243"></label>
+    </div>
+    <label class="field">訊息預覽<textarea class="textarea" id="leasePersonalText243" rows="8" maxlength="12000"></textarea></label>
+    <div class="lease-notice-actions224"><button class="btn" type="button" id="leasePersonalGenerate243">帶入核對結果</button><button class="btn" type="button" id="leasePersonalCopy243">複製通知</button><button class="btn" type="button" id="leasePersonalRecord243">存入紀錄</button></div>
+   </div>
    <div id="leaseNoticeDraft228" hidden>
     <div class="lease-notice-head224">
      <label class="field">核對期間<select id="leaseNoticeRange228" class="select"></select></label>
@@ -816,9 +825,47 @@ function mountContractLease228(modal,baseline,readBasic,recordNotice){
   noticeText.placeholder=mode==='interest'?'本期無已試算的押息':'本期無已確認的異常';
   copy.disabled=$('#leaseRecordNotice228').disabled=!noticeText.value.trim();
  }
+ const personalNotice=$('#leasePersonalNotice243'),personalFrom=$('#leasePersonalFrom243'),personalTo=$('#leasePersonalTo243'),personalText=$('#leasePersonalText243');
+ let personalGeneratedRange='',personalEdited=false;
+ function syncPersonalNotice(){
+  const valid=personalGeneratedRange===personalFrom.value+'/'+personalTo.value&&!!personalText.value.trim();
+  $('#leasePersonalCopy243').disabled=$('#leasePersonalRecord243').disabled=!valid;
+ }
+ function drawPersonalNotice(reset=false){
+  const from=personalFrom.value,to=personalTo.value;
+  if(!from||!to||from>to){toast('請填寫有效的給付起迄日');return;}
+  if(reset&&personalEdited&&!window.confirm('捨棄手動修改的通知，重新帶入？'))return;
+  const rows=paymentReview.collect().filter(r=>r.date>=from&&r.date<=to).sort((a,b)=>a.date.localeCompare(b.date));
+  const fmt=n=>n==null?'未登記':leaseEngine224.format(n)+' 元';
+  const status=d=>d?.status==='checked'?'已核單據':d?.status==='missing'?'缺單':'待核對';
+  const lines=['租約給付核對｜'+readBasic().title,fmtDate(from)+' ～ '+fmtDate(to),'依實際給付日；核對不代表完成申報或繳納。'];
+  for(const row of rows){
+   const due=leaseWithholding238.calculate(row);
+   lines.push(fmtDate(row.date)+' 給付 '+fmt(row.amount));
+   for(const [name,part,actual,doc] of [['租賃所得扣繳','tax',row.taxActual,row.taxDocument],['二代健保補充保費','nhi',row.nhiActual,row.nhiDocument]]){
+    const diff=actual==null?'':'；實扣差 '+fmt(actual-due[part]);
+    const proofDiff=doc?.status==='checked'&&doc.amount!=null?'；單據差 '+fmt(doc.amount-due[part]):'';
+    lines.push(name+'：應扣 '+fmt(due[part])+'；實扣 '+fmt(actual)+diff+'；'+status(doc)+' '+fmt(doc?.amount)+proofDiff);
+   }
+  }
+  const result=rows.length?lines.join('\n'):'';
+  if(result.length>12000){personalText.value='';personalGeneratedRange='';syncPersonalNotice();toast('範圍過大，請縮小給付期間');return;}
+  personalText.value=result;personalGeneratedRange=from+'/'+to;personalEdited=false;syncPersonalNotice();
+  if(!rows.length)toast('此範圍沒有實際給付紀錄');
+ }
+ personalFrom.onchange=personalTo.onchange=syncPersonalNotice;
+ personalText.oninput=()=>{personalEdited=true;syncPersonalNotice();};
+ $('#leasePersonalGenerate243').onclick=()=>attempt(()=>drawPersonalNotice(true));
+ $('#leasePersonalCopy243').onclick=async()=>{
+  if($('#leasePersonalCopy243').disabled)return;
+  try{await navigator.clipboard.writeText(personalText.value.trim());}
+  catch{personalText.focus();personalText.select();if(!document.execCommand('copy')){toast('已選取訊息，請手動複製');return;}}
+  toast('扣繳核對通知已複製');
+ };
+ $('#leasePersonalRecord243').onclick=()=>{if(!$('#leasePersonalRecord243').disabled)recordNotice({at:nowISO(),start:personalFrom.value,end:personalTo.value,mode:'withholding',content:personalText.value.trim()});};
  function drawHistory(){
   $('#leaseHistory228').innerHTML=(baseline.leaseNotices||[]).slice().reverse().map(row=>`<details class="lease-history-entry228">
-   <summary><strong>${esc(leaseNoticeModes228[row.mode])}</strong><span>${esc(leaseRange224(row))}</span><time>${esc(fmtDateTime(row.at))}</time></summary>
+   <summary><strong>${esc(row.mode==='withholding'?'個人租約扣繳核對':leaseNoticeModes228[row.mode])}</strong><span>${esc(leaseRange224(row))}</span><time>${esc(fmtDateTime(row.at))}</time></summary>
    <p>${esc(row.content)}</p>
   </details>`).join('')||'<p class="muted">尚無通知紀錄</p>';
  }
@@ -827,6 +874,7 @@ function mountContractLease228(modal,baseline,readBasic,recordNotice){
   collectCheck();
   if(pane==='review'&&personal())paymentReview.collect();
   updateTerm();
+  personalNotice.hidden=!(personal()&&next==='notice');
   if(personal()&&(next==='review'||next==='notice')){
    $('#leaseNoticeDraft228').hidden=true;
    $('#leaseReviewEmpty228').hidden=true;
@@ -836,6 +884,10 @@ function mountContractLease228(modal,baseline,readBasic,recordNotice){
    if(next==='review'){
     if(validTerm())collect();
     paymentReview.show(validTerm()?periods:[]);
+   }else{
+    const range=paymentReview.noticeRange();
+    if(!personalFrom.value||!personalTo.value){personalFrom.value=range.start;personalTo.value=range.end;}
+    if(!personalEdited)drawPersonalNotice();else syncPersonalNotice();
    }
    activate(next);
    return;
@@ -931,6 +983,7 @@ function mountContractLease228(modal,baseline,readBasic,recordNotice){
    initial=snapshot();
    initialCosts=costsSnapshot();
    $('#leaseRecoveredRent237')?.remove();
+   personalEdited=false;
    drawHistory();
   }
  };

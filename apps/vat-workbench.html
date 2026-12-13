@@ -6438,7 +6438,7 @@ function createContractsEngine220() {
   if(!Array.isArray(notices))fail('notice','通知紀錄格式錯誤');
   return notices.map(row=>{
    if(!dates.iso(row?.at)||!dates.date(row.start)||!dates.date(row.end)||row.end<row.start||
-      !['issues','missing','rent','interest'].includes(row.mode))fail('notice','通知紀錄日期或類別有誤');
+      !['issues','missing','rent','interest','withholding'].includes(row.mode))fail('notice','通知紀錄日期或類別有誤');
    return {at:row.at,start:row.start,end:row.end,mode:row.mode,content:text(row.content,'notice','通知內容',12000,true)};
   });
  }
@@ -7790,6 +7790,15 @@ function contractLeasePanels228(contract,basic,{recoveredRent=false}={}){
    </div>
   `)}
   ${panel('notice',`
+   <div id="leasePersonalNotice243" hidden>
+    <p class="muted small">依實際給付日產生兩項核對通知；不會自動寄送或標記繳納。</p>
+    <div class="lease-notice-head224">
+     <label class="field">給付起日<input type="date" class="input" id="leasePersonalFrom243"></label>
+     <label class="field">給付迄日<input type="date" class="input" id="leasePersonalTo243"></label>
+    </div>
+    <label class="field">訊息預覽<textarea class="textarea" id="leasePersonalText243" rows="8" maxlength="12000"></textarea></label>
+    <div class="lease-notice-actions224"><button class="btn" type="button" id="leasePersonalGenerate243">帶入核對結果</button><button class="btn" type="button" id="leasePersonalCopy243">複製通知</button><button class="btn" type="button" id="leasePersonalRecord243">存入紀錄</button></div>
+   </div>
    <div id="leaseNoticeDraft228" hidden>
     <div class="lease-notice-head224">
      <label class="field">核對期間<select id="leaseNoticeRange228" class="select"></select></label>
@@ -8344,9 +8353,47 @@ function mountContractLease228(modal,baseline,readBasic,recordNotice){
   noticeText.placeholder=mode==='interest'?'本期無已試算的押息':'本期無已確認的異常';
   copy.disabled=$('#leaseRecordNotice228').disabled=!noticeText.value.trim();
  }
+ const personalNotice=$('#leasePersonalNotice243'),personalFrom=$('#leasePersonalFrom243'),personalTo=$('#leasePersonalTo243'),personalText=$('#leasePersonalText243');
+ let personalGeneratedRange='',personalEdited=false;
+ function syncPersonalNotice(){
+  const valid=personalGeneratedRange===personalFrom.value+'/'+personalTo.value&&!!personalText.value.trim();
+  $('#leasePersonalCopy243').disabled=$('#leasePersonalRecord243').disabled=!valid;
+ }
+ function drawPersonalNotice(reset=false){
+  const from=personalFrom.value,to=personalTo.value;
+  if(!from||!to||from>to){toast('請填寫有效的給付起迄日');return;}
+  if(reset&&personalEdited&&!window.confirm('捨棄手動修改的通知，重新帶入？'))return;
+  const rows=paymentReview.collect().filter(r=>r.date>=from&&r.date<=to).sort((a,b)=>a.date.localeCompare(b.date));
+  const fmt=n=>n==null?'未登記':leaseEngine224.format(n)+' 元';
+  const status=d=>d?.status==='checked'?'已核單據':d?.status==='missing'?'缺單':'待核對';
+  const lines=['租約給付核對｜'+readBasic().title,fmtDate(from)+' ～ '+fmtDate(to),'依實際給付日；核對不代表完成申報或繳納。'];
+  for(const row of rows){
+   const due=leaseWithholding238.calculate(row);
+   lines.push(fmtDate(row.date)+' 給付 '+fmt(row.amount));
+   for(const [name,part,actual,doc] of [['租賃所得扣繳','tax',row.taxActual,row.taxDocument],['二代健保補充保費','nhi',row.nhiActual,row.nhiDocument]]){
+    const diff=actual==null?'':'；實扣差 '+fmt(actual-due[part]);
+    const proofDiff=doc?.status==='checked'&&doc.amount!=null?'；單據差 '+fmt(doc.amount-due[part]):'';
+    lines.push(name+'：應扣 '+fmt(due[part])+'；實扣 '+fmt(actual)+diff+'；'+status(doc)+' '+fmt(doc?.amount)+proofDiff);
+   }
+  }
+  const result=rows.length?lines.join('\n'):'';
+  if(result.length>12000){personalText.value='';personalGeneratedRange='';syncPersonalNotice();toast('範圍過大，請縮小給付期間');return;}
+  personalText.value=result;personalGeneratedRange=from+'/'+to;personalEdited=false;syncPersonalNotice();
+  if(!rows.length)toast('此範圍沒有實際給付紀錄');
+ }
+ personalFrom.onchange=personalTo.onchange=syncPersonalNotice;
+ personalText.oninput=()=>{personalEdited=true;syncPersonalNotice();};
+ $('#leasePersonalGenerate243').onclick=()=>attempt(()=>drawPersonalNotice(true));
+ $('#leasePersonalCopy243').onclick=async()=>{
+  if($('#leasePersonalCopy243').disabled)return;
+  try{await navigator.clipboard.writeText(personalText.value.trim());}
+  catch{personalText.focus();personalText.select();if(!document.execCommand('copy')){toast('已選取訊息，請手動複製');return;}}
+  toast('扣繳核對通知已複製');
+ };
+ $('#leasePersonalRecord243').onclick=()=>{if(!$('#leasePersonalRecord243').disabled)recordNotice({at:nowISO(),start:personalFrom.value,end:personalTo.value,mode:'withholding',content:personalText.value.trim()});};
  function drawHistory(){
   $('#leaseHistory228').innerHTML=(baseline.leaseNotices||[]).slice().reverse().map(row=>`<details class="lease-history-entry228">
-   <summary><strong>${esc(leaseNoticeModes228[row.mode])}</strong><span>${esc(leaseRange224(row))}</span><time>${esc(fmtDateTime(row.at))}</time></summary>
+   <summary><strong>${esc(row.mode==='withholding'?'個人租約扣繳核對':leaseNoticeModes228[row.mode])}</strong><span>${esc(leaseRange224(row))}</span><time>${esc(fmtDateTime(row.at))}</time></summary>
    <p>${esc(row.content)}</p>
   </details>`).join('')||'<p class="muted">尚無通知紀錄</p>';
  }
@@ -8355,6 +8402,7 @@ function mountContractLease228(modal,baseline,readBasic,recordNotice){
   collectCheck();
   if(pane==='review'&&personal())paymentReview.collect();
   updateTerm();
+  personalNotice.hidden=!(personal()&&next==='notice');
   if(personal()&&(next==='review'||next==='notice')){
    $('#leaseNoticeDraft228').hidden=true;
    $('#leaseReviewEmpty228').hidden=true;
@@ -8364,6 +8412,10 @@ function mountContractLease228(modal,baseline,readBasic,recordNotice){
    if(next==='review'){
     if(validTerm())collect();
     paymentReview.show(validTerm()?periods:[]);
+   }else{
+    const range=paymentReview.noticeRange();
+    if(!personalFrom.value||!personalTo.value){personalFrom.value=range.start;personalTo.value=range.end;}
+    if(!personalEdited)drawPersonalNotice();else syncPersonalNotice();
    }
    activate(next);
    return;
@@ -8459,6 +8511,7 @@ function mountContractLease228(modal,baseline,readBasic,recordNotice){
    initial=snapshot();
    initialCosts=costsSnapshot();
    $('#leaseRecoveredRent237')?.remove();
+   personalEdited=false;
    drawHistory();
   }
  };
@@ -8713,7 +8766,7 @@ function mountIndividualLease238(baseline){
   get('Summary').innerHTML=`<div class="lease-range-title240"><strong>${esc(year.value?leaseYear224(year.value):'全部年度')} · ${esc(rangeLabel)}</strong><small>依實際給付日期核對</small></div><div class="lease-summary-metrics240"><div><small>契約預計租金</small><strong>${esc(money(planned.reduce((n,r)=>n+r.base,0)))}</strong></div><div><small>實際給付總額</small><strong>${esc(money(visible.reduce((n,r)=>n+r.amount,0)))}</strong></div><div><small>給付筆數</small><strong>${visible.length} 筆</strong></div></div>`;
   renderPlan(planned);
   $('#leasePayPeriods240').innerHTML=['',...Array.from({length:6},(_,i)=>'p'+(i+1))].map(v=>{
-   const subset=rows.filter(r=>inRange(r.date,year.value,v)),pending=subset.filter(row=>['tax','nhi'].some(part=>leaseWithholding238.calculate(row)[part]>0&&row[docKey(part)]?.status!=='checked')).length;
+   const subset=rows.filter(r=>inRange(r.date,year.value,v)),pending=subset.filter(row=>['tax','nhi'].some(part=>{const due=leaseWithholding238.calculate(row)[part],actual=row[actualKey(part)],proof=row[docKey(part)];return (actual!=null&&actual!==due)||proof?.status==='missing'||(proof?.status==='checked'&&proof.amount!==due)||(due>0&&(actual==null||proof?.status!=='checked'));})).length;
    const label=v?((Number(v[1])*2-1)+'–'+Number(v[1])*2+'月'):'全年';
    return `<button class="lease-period-choice240" type="button" data-period240="${v}" aria-pressed="${v===period.value}"><span>${label}</span><small>${subset.length?pending?'待核 '+pending:'已檢視 '+subset.length:'—'}</small></button>`;
   }).join('');
@@ -8760,6 +8813,12 @@ function mountIndividualLease238(baseline){
   };
  }
  return {show(periods){const months=periods.flatMap(p=>p.rentRows);coverageOptions=[...new Set(months.map(monthKey242))];references=months.filter(r=>r.base!==null&&r.base>0);const value=get('Import').value;get('ImportField').hidden=!references.length;get('Import').innerHTML='<option value="">選擇租金月份</option>'+references.map(r=>leaseOption224(r.key,rentMonthLabel234(r)+' · '+money(r.base),value)).join('');render();},
+  noticeRange(){
+   const ds=rows.filter(r=>inRange(r.date)).map(r=>r.date).sort();
+   if(ds.length)return {start:ds[0],end:ds.at(-1)};
+   const [y,m]=localDate().split('-').map(Number);
+   return {start:localDate(new Date(y,m-1,1)),end:localDate(new Date(y,m,0))};
+  },
   snapshot:()=>JSON.stringify([rows,dirtyEditor()?snapshot():'',dirtyDoc()?docSnapshot():'',!planEditor.hidden?[...planEditor.querySelectorAll('input,select')].map(n=>n.value):'']),collect};
 }
 
@@ -9585,13 +9644,23 @@ function vatWorkspaceClient241(view){
  if(view==='cases')id=caseRuntime219.clientId;
  if(view==='contracts')id=contractRuntime220.clientId;
  if(view==='calendar')id=state.calendarFilters?.clientId;
+ if(view==='today'&&taskRuntime210.tab==='work')id=taskRuntime210.client;
+ if(view==='templates'&&state.templateTab==='manage'&&state.noticeMode==='single')id=noticeSelectedPC()?.clientId;
+ if(view==='pdf'){
+  const scope=$('#pdfScope').value;
+  if(isRecordPrint232(scope))id=$('#pdfRecordClient232').value;
+  else if(scope==='calendar')id=$('#pdfCalendarClient').value;
+  else if(scope==='client')id=state.periodClients.find(pc=>pc.id===$('#pdfClient').value)?.clientId;
+ }
  return id?clientById(id):null;
 }
 function vatWorkspaceCanCarry241(target,client,source){
  if(!client)return false;
  if(['cases','contracts','calendar','clients'].includes(target))return true;
  if(['work','accounting'].includes(target))return pcForPeriod().some(pc=>pc.clientId===client.id);
- return target==='pdf'&&['cases','contracts'].includes(source);
+ if(target==='templates')return noticePCs().some(pc=>pc.clientId===client.id);
+ if(target==='today')return true;
+ return target==='pdf'&&(['cases','contracts','calendar'].includes(source)||(['work','accounting'].includes(source)&&pcForPeriod().some(pc=>pc.clientId===client.id)));
 }
 function vatWorkspaceGo241(target,source,clientId=''){
  if(!Object.hasOwn(vatWorkspaceRoutes241,target)||state.view!==source)return false;
@@ -9610,7 +9679,18 @@ function vatWorkspaceGo241(target,source,clientId=''){
  else if(target==='contracts'){Object.assign(contractRuntime220,{query:'',clientId:id,categoryId:'',year:'',status:'all',page:1});$('#contractSearch220').value='';renderContracts220();}
  else if(target==='calendar'){state.calendarFilters={q:'',clientId:id,from:'',to:''};renderCalendar();}
  else if(target==='clients'){openClientModal(client);}
- else if(target==='pdf'){const scope=$('#pdfScope');scope.value=source==='cases'?'casesDetail':'contractsDetail';scope.dispatchEvent(new Event('change',{bubbles:true}));const filter=$('#pdfRecordClient232');filter.value=id;filter.dispatchEvent(new Event('change',{bubbles:true}));}
+ else if(target==='today'){Object.assign(taskRuntime210,{tab:'work',client:id,scope:'all',kind:'',q:'',status:'all',page:1});renderWorkTasks210();}
+ else if(target==='templates'&&pc){state.templatePCId=pc.id;state.noticeMode='single';state.templateTab='manage';renderTemplates();}
+ else if(target==='pdf'){
+  const scope=$('#pdfScope'),change=el=>el.dispatchEvent(new Event('change',{bubbles:true}));
+  scope.value=source==='cases'?'casesDetail':source==='contracts'?'contractsDetail':source==='calendar'?'calendar':'client';
+  if(scope.value==='client')$('#pdfPeriod').value=state.periodId;
+  change(scope);
+  const filter=scope.value==='client'?$('#pdfClient'):scope.value==='calendar'?$('#pdfCalendarClient'):$('#pdfRecordClient232');
+  if(scope.value==='client')$('#pdfClientMode').value='period';
+  if(scope.value==='calendar'){const [y,m]=state.calendarMonth.split('-').map(Number);$('#pdfCalendarFrom').value=localDate(new Date(y,m-1,1));$('#pdfCalendarTo').value=localDate(new Date(y,m,0));}
+  filter.value=scope.value==='client'?pc.id:id;change(filter);
+ }
  return true;
 }
 function vatWorkspaceMenu241(view,menu){
@@ -9631,11 +9711,13 @@ function vatWorkspaceMount241(){
  for(const [view] of Object.entries(vatWorkspaceRoutes241)){
   const root=$('#view-'+view),head=root?.querySelector(':scope>.page-head');if(!root||!head)continue;
   root.dataset.layout241=view;
-  const actions=head.querySelector(':scope>.actions');if(!actions||actions.querySelector('.ws-related241'))continue;
+  let actions=head.querySelector(':scope>.actions');
+  if(!actions){actions=document.createElement('div');actions.className='actions';head.append(actions);}
+  if(actions.querySelector('.ws-related241'))continue;
   const menu=document.createElement('details');menu.className='ws-related241';menu.dataset.wsView241=view;
   const summary=document.createElement('summary');summary.textContent='相關作業';summary.setAttribute('aria-label','相關作業：'+vatWorkspaceLabels241[view]);
   const content=document.createElement('div');menu.append(summary,content);actions.append(menu);
-  menu.addEventListener('toggle',()=>{if(menu.open){for(const other of document.querySelectorAll('.ws-related241[open]'))if(other!==menu)other.open=false;vatWorkspaceMenu241(view,menu);}});
+  menu.addEventListener('toggle',()=>{if(menu.open){for(const other of document.querySelectorAll('.ws-related241[open]'))if(other!==menu)other.open=false;vatWorkspaceMenu241(view,menu);const rect=menu.getBoundingClientRect(),width=content.offsetWidth;content.style.left=(Math.max(8,Math.min(rect.right-width,innerWidth-width-8))-rect.left)+'px';content.style.right='auto';}});
   menu.addEventListener('keydown',event=>{if(event.key==='Escape'&&menu.open){event.preventDefault();event.stopPropagation();menu.open=false;summary.focus();}});
  }
  document.addEventListener('click',event=>{for(const menu of document.querySelectorAll('.ws-related241[open]'))if(!menu.contains(event.target))menu.open=false;});

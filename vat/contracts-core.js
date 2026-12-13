@@ -102,7 +102,7 @@ function createContractsEngine220() {
   if(!Array.isArray(notices))fail('notice','通知紀錄格式錯誤');
   return notices.map(row=>{
    if(!dates.iso(row?.at)||!dates.date(row.start)||!dates.date(row.end)||row.end<row.start||
-      !['issues','missing','rent','interest'].includes(row.mode))fail('notice','通知紀錄日期或類別有誤');
+      !['issues','missing','rent','interest','withholding'].includes(row.mode))fail('notice','通知紀錄日期或類別有誤');
    return {at:row.at,start:row.start,end:row.end,mode:row.mode,content:text(row.content,'notice','通知內容',12000,true)};
   });
  }

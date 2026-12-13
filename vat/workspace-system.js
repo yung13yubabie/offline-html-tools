@@ -21,13 +21,23 @@ function vatWorkspaceClient241(view){
  if(view==='cases')id=caseRuntime219.clientId;
  if(view==='contracts')id=contractRuntime220.clientId;
  if(view==='calendar')id=state.calendarFilters?.clientId;
+ if(view==='today'&&taskRuntime210.tab==='work')id=taskRuntime210.client;
+ if(view==='templates'&&state.templateTab==='manage'&&state.noticeMode==='single')id=noticeSelectedPC()?.clientId;
+ if(view==='pdf'){
+  const scope=$('#pdfScope').value;
+  if(isRecordPrint232(scope))id=$('#pdfRecordClient232').value;
+  else if(scope==='calendar')id=$('#pdfCalendarClient').value;
+  else if(scope==='client')id=state.periodClients.find(pc=>pc.id===$('#pdfClient').value)?.clientId;
+ }
  return id?clientById(id):null;
 }
 function vatWorkspaceCanCarry241(target,client,source){
  if(!client)return false;
  if(['cases','contracts','calendar','clients'].includes(target))return true;
  if(['work','accounting'].includes(target))return pcForPeriod().some(pc=>pc.clientId===client.id);
- return target==='pdf'&&['cases','contracts'].includes(source);
+ if(target==='templates')return noticePCs().some(pc=>pc.clientId===client.id);
+ if(target==='today')return true;
+ return target==='pdf'&&(['cases','contracts','calendar'].includes(source)||(['work','accounting'].includes(source)&&pcForPeriod().some(pc=>pc.clientId===client.id)));
 }
 function vatWorkspaceGo241(target,source,clientId=''){
  if(!Object.hasOwn(vatWorkspaceRoutes241,target)||state.view!==source)return false;
@@ -46,7 +56,18 @@ function vatWorkspaceGo241(target,source,clientId=''){
  else if(target==='contracts'){Object.assign(contractRuntime220,{query:'',clientId:id,categoryId:'',year:'',status:'all',page:1});$('#contractSearch220').value='';renderContracts220();}
  else if(target==='calendar'){state.calendarFilters={q:'',clientId:id,from:'',to:''};renderCalendar();}
  else if(target==='clients'){openClientModal(client);}
- else if(target==='pdf'){const scope=$('#pdfScope');scope.value=source==='cases'?'casesDetail':'contractsDetail';scope.dispatchEvent(new Event('change',{bubbles:true}));const filter=$('#pdfRecordClient232');filter.value=id;filter.dispatchEvent(new Event('change',{bubbles:true}));}
+ else if(target==='today'){Object.assign(taskRuntime210,{tab:'work',client:id,scope:'all',kind:'',q:'',status:'all',page:1});renderWorkTasks210();}
+ else if(target==='templates'&&pc){state.templatePCId=pc.id;state.noticeMode='single';state.templateTab='manage';renderTemplates();}
+ else if(target==='pdf'){
+  const scope=$('#pdfScope'),change=el=>el.dispatchEvent(new Event('change',{bubbles:true}));
+  scope.value=source==='cases'?'casesDetail':source==='contracts'?'contractsDetail':source==='calendar'?'calendar':'client';
+  if(scope.value==='client')$('#pdfPeriod').value=state.periodId;
+  change(scope);
+  const filter=scope.value==='client'?$('#pdfClient'):scope.value==='calendar'?$('#pdfCalendarClient'):$('#pdfRecordClient232');
+  if(scope.value==='client')$('#pdfClientMode').value='period';
+  if(scope.value==='calendar'){const [y,m]=state.calendarMonth.split('-').map(Number);$('#pdfCalendarFrom').value=localDate(new Date(y,m-1,1));$('#pdfCalendarTo').value=localDate(new Date(y,m,0));}
+  filter.value=scope.value==='client'?pc.id:id;change(filter);
+ }
  return true;
 }
 function vatWorkspaceMenu241(view,menu){
@@ -67,11 +88,13 @@ function vatWorkspaceMount241(){
  for(const [view] of Object.entries(vatWorkspaceRoutes241)){
   const root=$('#view-'+view),head=root?.querySelector(':scope>.page-head');if(!root||!head)continue;
   root.dataset.layout241=view;
-  const actions=head.querySelector(':scope>.actions');if(!actions||actions.querySelector('.ws-related241'))continue;
+  let actions=head.querySelector(':scope>.actions');
+  if(!actions){actions=document.createElement('div');actions.className='actions';head.append(actions);}
+  if(actions.querySelector('.ws-related241'))continue;
   const menu=document.createElement('details');menu.className='ws-related241';menu.dataset.wsView241=view;
   const summary=document.createElement('summary');summary.textContent='相關作業';summary.setAttribute('aria-label','相關作業：'+vatWorkspaceLabels241[view]);
   const content=document.createElement('div');menu.append(summary,content);actions.append(menu);
-  menu.addEventListener('toggle',()=>{if(menu.open){for(const other of document.querySelectorAll('.ws-related241[open]'))if(other!==menu)other.open=false;vatWorkspaceMenu241(view,menu);}});
+  menu.addEventListener('toggle',()=>{if(menu.open){for(const other of document.querySelectorAll('.ws-related241[open]'))if(other!==menu)other.open=false;vatWorkspaceMenu241(view,menu);const rect=menu.getBoundingClientRect(),width=content.offsetWidth;content.style.left=(Math.max(8,Math.min(rect.right-width,innerWidth-width-8))-rect.left)+'px';content.style.right='auto';}});
   menu.addEventListener('keydown',event=>{if(event.key==='Escape'&&menu.open){event.preventDefault();event.stopPropagation();menu.open=false;summary.focus();}});
  }
  document.addEventListener('click',event=>{for(const menu of document.querySelectorAll('.ws-related241[open]'))if(!menu.contains(event.target))menu.open=false;});

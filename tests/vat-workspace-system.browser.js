@@ -28,9 +28,9 @@ module.exports=async function(p,h){
  await go('work','cases');assert.equal(await p.locator('#casesClient219').inputValue(),client);
  await go('cases','contracts');assert.equal(await p.locator('#contractClientFilter220').inputValue(),client);
  await go('contracts','pdf');assert.equal(await p.locator('#pdfScope').inputValue(),'contractsDetail');assert.equal(await p.locator('#pdfRecordClient232').inputValue(),client);
- await nav('cases');await go('cases','work');assert.equal(await p.locator('#workClientList .client-card.active').getAttribute('data-pcid'),pcid);
+ await go('pdf','cases');assert.equal(await p.locator('#casesClient219').inputValue(),client);await go('cases','work');assert.equal(await p.locator('#workClientList .client-card.active').getAttribute('data-pcid'),pcid);
  await go('work','accounting');assert.equal(await p.locator('[data-accounting-pc][aria-pressed="true"]').getAttribute('data-accounting-pc'),pcid);
- await go('accounting','work');
+ await go('accounting','work');await go('work','pdf');assert.equal(await p.locator('#pdfScope').inputValue(),'client');assert.equal(await p.locator('#pdfClient').inputValue(),pcid);await go('pdf','work');await go('work','templates');assert.equal(await p.locator('#noticeClient').inputValue(),pcid);await go('templates','work');
  // Draft rejection via contextual navigation is the original guard, not a bypass.
  await p.locator('[data-work-focus="receipt"]').click();
  await p.locator('#wNotes').fill('SYNTHETIC UNSAVED ROUTE CHECK');

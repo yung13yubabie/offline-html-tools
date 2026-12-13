@@ -691,6 +691,13 @@ async function landlordPayments(page,h){
  await page.locator('#leaseNhiSelect240').check();
  page.once('dialog',dialog=>dialog.accept());await page.locator('[data-review-part240="nhi"] [data-review-action240="check"]').click();
  assert.match(await nhiRows.first().innerText(),/單據差 -1 元/);
+ await tab('notice').click();
+ assert(await page.locator('#leasePersonalNotice243').isVisible());
+ const message=await page.locator('#leasePersonalText243').inputValue();
+ assert.match(message,/租賃所得扣繳/);assert.match(message,/二代健保補充保費/);assert.match(message,/單據差 -1/);
+ await page.locator('#leasePersonalRecord243').click();await waitToast(page,'租約費用已儲存');
+ assert.match(await page.locator('#leaseHistory228').innerText(),/個人租約扣繳核對/);
+ await tab('review').click();
  await h.screenshot(page,'vat240-independent-review-desktop');
  await page.setViewportSize({width:320,height:844});
  assert(await page.locator('#leaseIndividualReview238').evaluate(n=>n.scrollWidth<=n.clientWidth+1));

@@ -242,7 +242,7 @@ function mountIndividualLease238(baseline){
   get('Summary').innerHTML=`<div class="lease-range-title240"><strong>${esc(year.value?leaseYear224(year.value):'全部年度')} · ${esc(rangeLabel)}</strong><small>依實際給付日期核對</small></div><div class="lease-summary-metrics240"><div><small>契約預計租金</small><strong>${esc(money(planned.reduce((n,r)=>n+r.base,0)))}</strong></div><div><small>實際給付總額</small><strong>${esc(money(visible.reduce((n,r)=>n+r.amount,0)))}</strong></div><div><small>給付筆數</small><strong>${visible.length} 筆</strong></div></div>`;
   renderPlan(planned);
   $('#leasePayPeriods240').innerHTML=['',...Array.from({length:6},(_,i)=>'p'+(i+1))].map(v=>{
-   const subset=rows.filter(r=>inRange(r.date,year.value,v)),pending=subset.filter(row=>['tax','nhi'].some(part=>leaseWithholding238.calculate(row)[part]>0&&row[docKey(part)]?.status!=='checked')).length;
+   const subset=rows.filter(r=>inRange(r.date,year.value,v)),pending=subset.filter(row=>['tax','nhi'].some(part=>{const due=leaseWithholding238.calculate(row)[part],actual=row[actualKey(part)],proof=row[docKey(part)];return (actual!=null&&actual!==due)||proof?.status==='missing'||(proof?.status==='checked'&&proof.amount!==due)||(due>0&&(actual==null||proof?.status!=='checked'));})).length;
    const label=v?((Number(v[1])*2-1)+'–'+Number(v[1])*2+'月'):'全年';
    return `<button class="lease-period-choice240" type="button" data-period240="${v}" aria-pressed="${v===period.value}"><span>${label}</span><small>${subset.length?pending?'待核 '+pending:'已檢視 '+subset.length:'—'}</small></button>`;
   }).join('');
@@ -289,5 +289,11 @@ function mountIndividualLease238(baseline){
   };
  }
  return {show(periods){const months=periods.flatMap(p=>p.rentRows);coverageOptions=[...new Set(months.map(monthKey242))];references=months.filter(r=>r.base!==null&&r.base>0);const value=get('Import').value;get('ImportField').hidden=!references.length;get('Import').innerHTML='<option value="">選擇租金月份</option>'+references.map(r=>leaseOption224(r.key,rentMonthLabel234(r)+' · '+money(r.base),value)).join('');render();},
+  noticeRange(){
+   const ds=rows.filter(r=>inRange(r.date)).map(r=>r.date).sort();
+   if(ds.length)return {start:ds[0],end:ds.at(-1)};
+   const [y,m]=localDate().split('-').map(Number);
+   return {start:localDate(new Date(y,m-1,1)),end:localDate(new Date(y,m,0))};
+  },
   snapshot:()=>JSON.stringify([rows,dirtyEditor()?snapshot():'',dirtyDoc()?docSnapshot():'',!planEditor.hidden?[...planEditor.querySelectorAll('input,select')].map(n=>n.value):'']),collect};
 }
