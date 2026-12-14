@@ -11,6 +11,7 @@ const calculatorPool=require('./calculator-pool.browser.js');
 const vatCollection=require('./vat-collection.browser.js');
 const vatWorkspace=require('./vat-workspace.browser.js');
 const vatWorkspaceVisual=require('./vat-workspace-visual.browser.js');
+const vatClientProfile=require('./vat-client-profile.browser.js');
 const vatGlobalEditor=require('./vat-global-editor.browser.js');
 const vatCrossAdversarial=require('./vat-cross-period-adversarial.browser.js');
 const vatAccountingLinksUI=require('./vat-accounting-links-ui.browser.js');
@@ -30,6 +31,8 @@ const vatContracts=require('./vat-contracts.browser.js');
 const vatLeases=require('./vat-leases.browser.js');
 const vatSamples=require('./vat-samples.browser.js');
 const vatToday=require('./vat-today.browser.js');
+const vatWorkspaceCandidate=require('./vat-workspace-candidate.browser.js');
+const vatWorkspaceSystem=require('./vat-workspace-system.browser.js');
 const vatCalendar=require('./vat-calendar.browser.js');
 const vatOperations=require('./vat-operations.browser.js');
 const intranetFinder=require('./intranet-file-finder.browser.js');
@@ -540,6 +543,7 @@ async function vatPreviewPaperGeometry(p){
  await context.close();
  }
  await check('vat revision populated dates + save identity + persistence + locking + mobile',()=>vatRevisionContext(vatUIRevision));
+ await check('vat client filing method, notes, shipping, imports and snapshots',()=>vatRevisionContext(p=>vatClientProfile(p,vatNoticeHelpers)));
  await check('vat four work steps + ROC date drafts + shipping defaults + clean missing-document preview',()=>vatRevisionContext(p=>vatBulkWork.workAndClients(p,vatNoticeHelpers)));
  await check('vat period shared messages + revenue + dirty guards + one-pass variables',()=>vatRevisionContext(p=>vatWorkspace.periodAndRevenue(p,vatNoticeHelpers)));
  await check('vat group payments atomic shares + partial backup closure + restore safety + cancellation',()=>vatRevisionContext(p=>vatWorkspace.groupPayments(p,vatNoticeHelpers)));
@@ -557,6 +561,8 @@ async function vatPreviewPaperGeometry(p){
  for(const [name,flow] of Object.entries(vatGlobalEditor))await check('vat global/editor '+name,()=>vatRevisionContext(p=>flow(p,vatNoticeHelpers)));
  for(const [name,flow] of Object.entries(vatOperations))await check('vat workspace '+name+' navigation and edit controls',()=>vatRevisionContext(p=>flow(p,vatNoticeHelpers)));
  await check('vat today reminder layout + grouped contracts + customer jump + shared header',()=>vatRevisionContext(p=>vatToday(p,vatNoticeHelpers)));
+ await check('vat candidate density, drawer and navigation',()=>vatRevisionContext(p=>vatWorkspaceCandidate(p,vatNoticeHelpers)));
+ await check('vat shared workspace all 11 modules, connected routes, same-customer and draft guard',()=>vatRevisionContext(p=>vatWorkspaceSystem(p,vatNoticeHelpers)));
  await check('vat calendar source filters + crowded dates + compact chronological list + actions',()=>vatRevisionContext(p=>vatCalendar(p,vatNoticeHelpers)));
  await check('vat sample volumes + module navigation + draft, backup and storage isolation',()=>vatRevisionContext(p=>vatSamples(p,vatNoticeHelpers)));
  await check('vat revision accounting four-card desktop + phone geometry',()=>vatRevisionContext(vatAccountingRevision));

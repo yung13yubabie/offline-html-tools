@@ -96,6 +96,25 @@ async function samples(p,h){
    assert.match(await sample.locator('#contractCount220').innerText(),new RegExp(count+' 位客戶'));
    assert(await sample.locator('#contractPagination220 select').isVisible());
    await sample.waitForFunction(async name=>!(await indexedDB.databases()).some(db=>db.name===name),previous);
+   if(tier==='medium'){
+    await nav(sample,'accounting');
+    for(const density of ['compact','normal','comfortable']){
+     await sample.locator('#vatDensity239').selectOption(density);
+     for(const width of [1366,1024,390]){
+      await sample.setViewportSize({width,height:800});
+      const picker=sample.locator('#accountingPicker223');
+      if(!await picker.evaluate(el=>el.open))await picker.locator('summary').click();
+      const cards=sample.locator('#accountingClientList [data-accounting-pc]');
+      assert.equal(await cards.count(),count);
+      assert(await cards.evaluateAll(nodes=>nodes.every(node=>{
+       const box=node.getBoundingClientRect(),badges=node.querySelector('.meta').getBoundingClientRect();
+       return box.height>0&&badges.bottom<=box.bottom+1&&node.scrollWidth<=node.clientWidth+1&&node.scrollHeight<=node.clientHeight+1;
+      })),`Accounting rows contain all badges at ${width} in ${density}`);
+     }
+     await sample.setViewportSize({width:1440,height:900});
+    }
+    await sample.locator('#vatDensity239').selectOption('compact');
+   }
    if(tier==='large'){
     const group=sample.locator('#contractsList220 [data-client-folder222="sample-client-001"]');
     await group.locator('summary').click();

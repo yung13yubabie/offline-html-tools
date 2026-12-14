@@ -282,6 +282,8 @@ async function progressAndPrint(p,h){
  assert.equal(await p.locator('.case-current-progress232').textContent(),'第二批送件');
  await p.locator('[data-record-toggle222]').click();
  assert.deepEqual(await p.locator('.case-progress-log232 li strong').allTextContents(),['備齊文件','第一批送件','第二批送件']);
+ assert.equal(await p.locator('.case-progress-log232 li[aria-current=step] strong').textContent(),'第二批送件');
+ assert.equal(await p.locator('.case-progress-log232 .case-step239').count(),3);
  assert.equal((await h.backup(p)).data.cases[0].progress.length,3);
  await nav(p,'pdf');
  await scope.selectOption('cases');
@@ -293,11 +295,22 @@ async function progressAndPrint(p,h){
  assert.match(caseHtml,/第二批送件/);
  assert.match(caseHtml,/案件進度清單/);
  assert.doesNotMatch(caseHtml,/營業稅本期總表/);
+ await scope.selectOption('casesDetail');
+ assert.match(await paper.innerText(),/備齊文件/);
+ assert.match(await paper.innerText(),/第一批送件/);
+ assert.match(await paper.innerText(),/第二批送件/);
+ assert.match(await paper.innerText(),/合成進度說明/);
+ await p.locator('[data-detail-group239="progress"]').uncheck();
+ assert.doesNotMatch(await paper.innerText(),/合成進度說明/);
+ await p.locator('[data-detail-group239="progress"]').check();
+ assert.match(await paper.innerText(),/合成進度說明/);
+ await h.screenshot(p,'vat239-case-details-print');
 
  await nav(p,'contracts');
  await p.locator('#newContract220').click();
  await p.locator('#contract-clientId220').selectOption('synthetic-b');
  await p.locator('#contract-title220').fill('合成新增租約');
+ await p.locator('#contract-rentalAddress220').fill('合成租賃地址 123 號');
  await p.locator('#contract-startDate220').fill('2026-11-01');
  await p.locator('#contract-endDate220').fill('2027-10-31');
  await p.locator('#contract-monthlyRent220').fill('10,000');
@@ -313,6 +326,7 @@ async function progressAndPrint(p,h){
  await p.locator('#pdfRecordClient232').selectOption('synthetic-b');
  assert.equal(await paper.locator('.pdf-title').textContent(),'租約與合約清單');
  assert.match(await paper.innerText(),/10,000 元.*30,000 元/s);
+ assert.match(await paper.innerText(),/合成租賃地址 123 號/);
  await h.screenshot(p,'vat232-contracts-print-desktop');
  const contractHtml=await h.printCapture(p,'vat232-contract-report',{heading:'租約與合約清單',contains:['合成新增租約','30,000 元']});
  assert.match(contractHtml,/合成新增租約/);

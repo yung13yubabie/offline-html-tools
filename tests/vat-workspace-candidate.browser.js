@@ -1,0 +1,42 @@
+'use strict';
+const assert=require('node:assert/strict');
+module.exports=async function(p,h){
+ await p.setViewportSize({width:1440,height:900});
+ await p.locator('#vatDensity239').selectOption('comfortable');
+ assert.equal(await p.locator('body').getAttribute('data-vat-density239'),'comfortable');
+ await p.locator('#vatDensity239').selectOption('compact');
+ await p.locator('.nav-btn[data-view="today"]').click();
+ await p.locator('#newWorkTask210').click();
+ const dialog=p.locator('#taskDialog210');
+ assert(await dialog.isVisible());
+ assert(await dialog.evaluate(n=>n.getBoundingClientRect().width>=650));
+ await p.locator('#taskMax239').click();
+ assert(await dialog.evaluate(n=>n.getBoundingClientRect().width>=innerWidth-2));
+ await p.locator('#taskMax239').click();
+ const handle=dialog.locator('.task-resize239');const before=await dialog.evaluate(n=>n.getBoundingClientRect().width);await handle.focus();await handle.press('ArrowLeft');assert(await dialog.evaluate(n=>n.getBoundingClientRect().width)>before);
+ await h.screenshot(p,'vat239-task-wide');
+ await p.locator('[data-task-close210]').click();
+ await p.locator('.nav-btn[data-view="work"]').click();
+ assert.equal(await p.locator('#workMainPane > #workModuleGrid').count(),1);
+ await p.locator('[data-work-focus="billing"]').click();
+ assert(await p.locator('[data-focus-panel="billing"]').isVisible());
+ await h.screenshot(p,'vat239-work-nav');
+ const cards=p.locator('#workClientList .client-card');
+ assert(await cards.count()>0);
+ for(const width of [1920,1440,1366,1280,1024,768,390,320]){
+  await p.setViewportSize({width,height:width<800?844:900});
+  assert(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),'No document overflow '+width);
+  assert(await cards.evaluateAll(nodes=>nodes.every(n=>n.scrollWidth<=n.clientWidth+1)),'No client-row overflow '+width);
+  assert(await p.locator('#workClientList .cc-sub240 .badge').evaluateAll(nodes=>nodes.every(n=>getComputedStyle(n).whiteSpace==='nowrap')),'Priority never wraps');
+  assert(await p.locator('#workClientList .cc-name').evaluateAll(nodes=>nodes.every(n=>getComputedStyle(n).whiteSpace==='nowrap'&&n.title===n.textContent)),'Compact name is one line with complete tooltip');
+  if([1440,390,320].includes(width))await h.screenshot(p,'vat240-client-list-'+width);
+ }
+ await p.setViewportSize({width:1440,height:900});
+ await p.locator('.nav-btn[data-view="pdf"]').click();
+ await p.locator('#pdfScope').selectOption('casesDetail');
+ assert.equal(await p.locator('#pdfPaper217 .pdf-title').first().textContent(),'案件完整明細');
+ assert(await p.locator('#pdfDetailFields239').isVisible());
+ assert.equal(await p.locator('[data-detail-group239="identity"]').isChecked(),false);
+ await p.locator('#pdfScope').selectOption('contractsDetail');
+ assert.equal(await p.locator('#pdfPaper217 .pdf-title').first().textContent(),'租約與合約完整明細');
+};

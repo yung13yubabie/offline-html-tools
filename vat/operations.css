@@ -18,7 +18,7 @@
   color:var(--brand);border-color:var(--line);background:var(--panel);box-shadow:0 1px 2px rgba(0,0,0,.06)
  }
  .operations-count{padding:0 5px;border-radius:4px;background:var(--panel3);font-variant-numeric:tabular-nums}
- #view-accounting .accounting-layout{grid-template-columns:minmax(195px,245px) minmax(0,1fr);gap:14px}
+ #view-accounting .accounting-layout{gap:18px}
  #view-accounting .accounting-stats{gap:8px;margin-bottom:14px}
  #view-accounting .accounting-stats>.stat{min-height:74px;padding:8px 11px}
  #view-accounting .accounting-stats .stat-num{font-variant-numeric:tabular-nums}
@@ -35,14 +35,26 @@
  }
  #noticeLibrary223[open] #noticeLibrarySelection223{display:none}
  .accounting-client-filters{display:grid;gap:6px;padding:9px}
+ /* One intrinsic-height track per customer. A scrollable flex column can shrink buttons below their content. */
  #view-accounting .accounting-client-list{
-  padding:1px 9px 9px;gap:5px;max-height:min(54dvh,34rem);overflow-y:auto
+  display:grid;grid-template-columns:minmax(0,1fr);grid-auto-rows:max-content;align-content:start;
+  padding:2px 9px 10px;gap:6px;max-height:min(54dvh,34rem);overflow-y:auto;scrollbar-gutter:stable
  }
  #view-accounting .accounting-client-card{
-  width:100%;min-width:0;font:inherit;color:var(--text);text-align:left;padding:8px 9px
+  display:grid;grid-template-columns:minmax(0,1fr);gap:7px;width:100%;min-width:0;height:auto;
+  font:inherit;color:var(--text);text-align:left;padding:10px 11px;white-space:normal;
+  border:1px solid var(--line);background:var(--panel)
  }
- #view-accounting .accounting-client-card .cc-top{align-items:baseline;flex-wrap:wrap;gap:4px 8px}
- #view-accounting .accounting-client-card .meta{margin:4px 0 0;gap:4px}
+ #view-accounting .accounting-client-card:hover{border-color:var(--brand)}
+ #view-accounting .accounting-client-card[aria-pressed=true]{
+  background:var(--brand-soft);border-color:var(--brand);box-shadow:inset 3px 0 var(--brand)
+ }
+ #view-accounting .accounting-client-card .cc-top{
+  display:grid;grid-template-columns:minmax(0,1fr) fit-content(42%);align-items:baseline;gap:10px
+ }
+ #view-accounting .accounting-client-card :is(.cc-name,.cc-code){min-width:0;overflow-wrap:anywhere;white-space:normal;line-height:1.5}
+ #view-accounting .accounting-client-card .cc-code{text-align:right;font-variant-numeric:tabular-nums}
+ #view-accounting .accounting-client-card .meta{display:flex;flex-wrap:wrap;gap:5px;margin:0}
  #view-accounting .accounting-detail-head{
   align-items:start;gap:8px;min-width:0;margin-bottom:10px;overflow-wrap:anywhere
  }
@@ -209,12 +221,14 @@
  #view-templates #templateEditorCard .template-compose210{grid-template-columns:minmax(0,1fr)}
  #view-templates #templateEditorCard .template-compose210 .textarea{min-height:184px!important}
 }
+@media screen and (max-width:1040px){
+ #view-accounting .accounting-client-pane{position:static!important}
+ #view-accounting .accounting-client-list{grid-template-columns:repeat(auto-fit,minmax(min(100%,225px),1fr));max-height:275px}
+}
 @media screen and (max-width:799px){
- #view-accounting .accounting-layout,
  #view-templates #templateManagePane>.template-workspace,#view-templates #templateReminderPane>.template-workspace{
   grid-template-columns:minmax(0,1fr);gap:9px
  }
- #view-accounting .accounting-client-pane{position:static}
  #view-accounting .accounting-stats>.stat{min-height:62px}
  #view-accounting .accounting-doc-table,#view-accounting .accounting-doc-table tbody{
   display:block;width:100%;min-width:0

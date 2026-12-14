@@ -1,0 +1,229 @@
+/* VAT candidate: scoped screen density and adaptive panels. */
+@media screen {
+ body[data-vat-density239="compact"]{--vat-gap239:8px;--vat-pad239:8px;--vat-control239:36px;--vat-row239:34px}
+ body[data-vat-density239="normal"]{--vat-gap239:12px;--vat-pad239:12px;--vat-control239:40px;--vat-row239:42px}
+ body[data-vat-density239="comfortable"]{--vat-gap239:16px;--vat-pad239:16px;--vat-control239:44px;--vat-row239:48px}
+ body[data-vat-density239] .main .field{gap:4px}
+ body[data-vat-density239] .main :is(.input,.select):not([multiple]){min-height:var(--vat-control239)}
+ body[data-vat-density239] .main .form-grid{gap:var(--vat-gap239)}
+ body[data-vat-density239] .main .table-wrap :is(th,td){padding-block:calc(var(--vat-pad239) * .7)}
+ body[data-vat-density239] .main .card-b{padding:var(--vat-pad239)}
+ #vatDensity239{max-width:105px;min-width:0}
+ #taskDialog210{width:min(var(--task-width239,760px),100vw);max-width:100vw}
+ #taskDialog210[data-max239]{width:100vw}
+ #taskDialog210 .task-dialog-head210{padding:12px 18px;align-items:center}
+ #taskDialog210 .task-dialog-head210>div:first-child{flex:1;min-width:0}
+ #taskDialog210 .task-dialog-body210{padding:12px 18px;gap:12px}
+ #taskDialog210 .task-dialog-foot210{flex-direction:row;justify-content:space-between;align-items:center;flex-wrap:wrap}
+ #taskDialog210 .task-foot-actions210{margin-inline-start:auto}
+ #taskDialog210 .task-resize239{position:absolute;inset:0 auto 0 0;width:10px;cursor:ew-resize;touch-action:none;z-index:2;border:0;background:transparent}
+ #taskDialog210 .task-resize239:hover,#taskDialog210 .task-resize239:focus-visible{background:var(--brand-soft);outline:2px solid var(--brand);outline-offset:-2px}
+ #taskDialog210[data-max239] .task-resize239{display:none}
+ #taskDialog210::backdrop{background:#10203020}
+ #calendarDrawer{width:min(650px,100vw);border-radius:0}
+ #calendarDrawer .drawer-body{padding:6px 12px}
+ #calendarDrawer .calendar-row230 .note-card{display:grid!important;grid-template-columns:58px minmax(0,1fr) auto!important;align-items:center;gap:8px;padding:6px 4px;min-height:var(--vat-row239,40px);margin:0}
+ #calendarDrawer .calendar-row230 .note-card>div:nth-child(2){min-width:0;overflow-wrap:anywhere}
+ #calendarDrawer .calendar-row230 .note-actions{display:flex!important;grid-column:3!important;flex-direction:row!important;flex-wrap:nowrap!important;align-items:center;justify-content:flex-end;gap:3px}
+ #calendarDrawer .calendar-row230 .note-actions .btn{white-space:nowrap;min-height:36px;padding:4px 7px}
+ #calendarDrawer .calendar-row230 .note-content{margin:0}
+ #modalRoot .cases-modal219:not(.contract-modal220){width:min(1040px,calc(100vw - 26px));max-height:calc(100dvh - 24px)}
+ #modalRoot .cases-modal219[data-max239]:not(.contract-modal220){width:calc(100vw - 16px);max-height:calc(100dvh - 16px)}
+ #caseForm219 .case-progress-editor232{padding:12px}
+ #caseForm219 .case-progress-row232{grid-template-columns:minmax(130px,1fr) minmax(0,3fr) auto;align-items:start;gap:8px;padding:12px 0}
+ #caseForm219 .case-progress-row232>.field:nth-child(3){grid-column:1/-1;grid-row:2}
+ #caseForm219 .case-progress-row232>[data-remove-progress]{grid-column:3;grid-row:1;align-self:end}
+ #caseForm219 .case-progress-row232 textarea{min-height:72px}
+ #view-cases .record-note222{min-width:0;margin:0;overflow-wrap:anywhere}
+ #workMainPane>#workModuleGrid{display:flex!important;flex-wrap:wrap;gap:4px;background:var(--panel);border-bottom:1px solid var(--line);margin:0 0 12px;padding:2px}
+ #workMainPane>#workModuleGrid .work-module-card{display:block;flex:1 1 0;min-width:0;min-height:40px!important;height:auto;padding:8px 6px;border:0;border-bottom:2px solid transparent;border-radius:0;background:transparent;box-shadow:none;color:var(--muted);text-align:center}
+ #workMainPane>#workModuleGrid .work-module-card.is-current217{border-bottom-color:var(--brand);background:var(--brand-soft);color:var(--brand)}
+ #workMainPane>#workModuleGrid :is(.module-step,.module-arrow,.module-sub,.module-status){display:none}
+ #workMainPane>#workModuleGrid .module-title{font-size:14px;font-weight:700;line-height:1.4;white-space:normal}
+ #view-work .detail-stage{border:0;background:transparent;box-shadow:none}
+ #view-work #workDetail .focus-section-shell{border:0;box-shadow:none;border-bottom:1px solid var(--line)}
+ #view-work #workDetail .focus-section-heading{padding:8px 0;background:transparent}
+ #leasePayPlan239{margin:8px 0;display:grid;gap:4px}
+ #leasePayPlan239 .lease-plan-row239{display:grid;grid-template-columns:1fr 1fr;gap:6px;padding:4px 8px;border-bottom:1px solid var(--line)}
+ #leasePayPlan239 strong{text-align:end}
+ .lease-pay-actions238{flex-wrap:wrap;align-items:center}
+ .lease-pay-batch239{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:8px 0}
+}
+@media screen and (max-width:800px){
+ #workMainPane>#workModuleGrid .work-module-card{flex:1 1 42%}
+ #vatDensity239{max-width:90px;font-size:12px}
+}
+@media screen and (max-width:520px){
+ #taskDialog210{width:100vw}
+ #taskDialog210 .task-resize239,#taskMax239{display:none}
+ #calendarDrawer{width:100vw}
+ #calendarDrawer .calendar-row230 .note-card{grid-template-columns:46px minmax(0,1fr)!important;gap:4px}
+ #calendarDrawer .calendar-row230 .note-actions{grid-column:2!important;justify-content:flex-start}
+ #caseForm219 .case-progress-row232{grid-template-columns:minmax(0,1fr) auto}
+ #caseForm219 .case-progress-row232>.field:nth-child(2){grid-column:1/-1;grid-row:2}
+ #caseForm219 .case-progress-row232>.field:nth-child(3){grid-row:3}
+ #caseForm219 .case-progress-row232>[data-remove-progress]{grid-column:2}
+ #vatDensity239{max-width:76px}
+}
+
+@media screen{
+ .vat-density-settings239{max-width:240px;margin-block:8px 12px}
+ #view-cases .case-detail-content239{display:grid;grid-template-columns:minmax(0,1fr);gap:12px;min-width:0}
+ #view-cases .case-detail-content239:empty{display:none}
+ #caseForm219 .case-progress-row232{grid-template-columns:minmax(130px,1fr) minmax(0,3fr) auto auto}
+ #caseForm219 .case-progress-row232>[data-progress-toggle239]{grid-column:3;grid-row:1;align-self:end}
+ #caseForm219 .case-progress-row232>[data-remove-progress]{grid-column:4;grid-row:1}
+ #caseForm219 .case-progress-collapsed239{grid-template-columns:minmax(0,1fr) auto auto;align-items:center;padding:8px 0}
+ #caseForm219 .case-progress-collapsed239>.field{display:none}
+ #caseForm219 .case-progress-collapsed239 .case-progress-brief239{grid-column:1;grid-row:1;overflow-wrap:anywhere;white-space:pre-wrap}
+ #caseForm219 .case-progress-collapsed239>[data-progress-toggle239]{grid-column:2;align-self:center}
+ #caseForm219 .case-progress-collapsed239>[data-remove-progress]{grid-column:3;align-self:center}
+}
+@media screen and (max-width:520px){
+ #vatDensity239{display:none}
+ #caseForm219 .case-progress-row232{grid-template-columns:minmax(0,1fr) auto auto}
+ #caseForm219 .case-progress-row232>[data-progress-toggle239]{grid-column:2}
+ #caseForm219 .case-progress-row232>[data-remove-progress]{grid-column:3}
+}
+
+@media screen{
+ #pdfDetailFields239{display:grid;gap:5px;padding:8px;border:1px solid var(--line);border-radius:6px;margin-block:8px;min-width:0}
+ #pdfDetailFields239[hidden]{display:none}
+ #pdfDetailFields239 label{display:flex;align-items:center;gap:6px}
+}
+
+/* PatternFly primary-detail rail + Carbon compact tables; scoped to the individual review. */
+@media screen{
+ #leaseIndividualReview238{container-type:inline-size;padding:0;border:0;background:transparent}
+ .lease-individual-heading240{display:flex;justify-content:space-between;align-items:center;gap:8px;margin:0 0 8px;flex-wrap:wrap}
+ .lease-individual-heading240 h3{font-size:16px;margin:0}
+ .lease-individual-heading240>div{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+ .lease-individual-heading240 .lease-pay-rules238{position:relative}
+ .lease-individual-heading240 .lease-pay-rules238[open]{max-width:min(100%,660px)}
+ .lease-individual-layout240{display:grid;grid-template-columns:clamp(132px,15cqw,176px) minmax(0,1fr);gap:14px;align-items:start}
+ .lease-individual-period240{min-width:0;display:grid;gap:8px;padding-inline-end:10px;border-inline-end:1px solid var(--line)}
+ .lease-individual-period240 .field{font-size:12px;color:var(--muted)}
+ .lease-individual-period240 .select{min-height:34px;width:100%}
+ #leasePayPeriods240{display:grid;gap:3px}
+ .lease-period-choice240{display:flex;align-items:center;justify-content:space-between;gap:4px;min-height:35px;padding:5px 8px;border:1px solid transparent;border-radius:4px;background:var(--panel2);font-size:13px;text-align:left;white-space:nowrap}
+ .lease-period-choice240 small{color:var(--muted);font-size:11px}
+ .lease-period-choice240[aria-pressed=true]{background:var(--brand-soft);border-color:var(--brand);color:var(--brand);font-weight:700}
+ .lease-period-help240{font-size:12px;color:var(--muted);margin:0;line-height:1.45}
+ .lease-individual-main240{min-width:0;display:grid;gap:10px;container-type:inline-size}
+ #leasePaySummary238{display:block;margin:0}
+ .lease-range-title240{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap;margin-bottom:6px}
+ .lease-range-title240 strong{font-size:15px;color:var(--text)}
+ .lease-range-title240 small{font-size:12px;color:var(--muted)}
+ .lease-summary-metrics240{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0;border-block:1px solid var(--line)}
+ .lease-summary-metrics240>div{min-width:0;padding:7px 10px;border-inline-start:1px solid var(--line)}
+ .lease-summary-metrics240>div:first-child{border-inline-start:0;padding-inline-start:0}
+ .lease-summary-metrics240 small{display:block;font-size:12px;color:var(--muted)}
+ .lease-summary-metrics240 strong{display:block;font-size:16px;font-variant-numeric:tabular-nums;white-space:normal;overflow-wrap:anywhere}
+ .lease-plan240{font-size:13px;color:var(--muted)}
+ .lease-plan240 summary{cursor:pointer;padding:2px 0;color:var(--brand)}
+ #leasePayPlan239{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,105px),1fr));gap:4px 10px;margin:6px 0}
+ #leasePayPlan239 .lease-plan-row239{display:flex;flex-direction:column;gap:1px;padding:5px 7px;background:var(--panel2);border:0;border-radius:3px}
+ #leasePayPlan239 strong{text-align:start;font-size:13px;white-space:nowrap}
+ .lease-review-panel240{min-width:0;border-top:2px solid var(--line);padding-top:8px}
+ .lease-review-head240{display:flex;align-items:start;justify-content:space-between;gap:8px;flex-wrap:wrap}
+ .lease-review-head240 h4{font-size:15px;margin:0}
+ .lease-review-head240 p{margin:2px 0;font-size:12px;color:var(--muted)}
+ .lease-review-total240{display:flex;align-items:start;gap:8px 14px;flex-wrap:wrap;font-size:12px;color:var(--muted)}
+ .lease-review-total240 b{display:block;color:var(--text);font-size:14px;font-variant-numeric:tabular-nums}
+ .lease-review-total240 small{display:block;font-size:11px;color:var(--muted)}
+ .lease-review-tools240{display:flex;align-items:center;gap:6px;flex-wrap:wrap;padding:5px 0;font-size:12px;color:var(--muted)}
+ .lease-review-tools240 label{display:flex;align-items:center;gap:4px;white-space:nowrap}
+ .lease-review-buttons240{display:flex;gap:4px;flex-wrap:wrap;margin-inline-start:auto}
+ .lease-review-buttons240 .btn,.lease-review-actions240 .btn{font-size:12px;padding:4px 7px;min-height:32px;white-space:nowrap}
+ .lease-review-table240{border-block:1px solid var(--line)}
+ .lease-review-row240{display:grid;grid-template-columns:24px minmax(112px,1.3fr) minmax(70px,.65fr) minmax(80px,.8fr) minmax(122px,1.1fr) minmax(76px,auto);gap:6px;align-items:center;min-height:var(--vat-row239,40px);padding:5px 4px;border-bottom:1px solid var(--line);font-size:13px;line-height:1.35}
+ .lease-review-row240:last-child{border-bottom:0}
+ .lease-review-column240{background:var(--panel2);color:var(--muted);font-size:12px;font-weight:650}
+ .lease-review-row240>div{min-width:0}
+ .lease-review-row240 small{display:block;font-size:11px;color:var(--muted);overflow-wrap:anywhere}
+ .lease-review-date240 strong{display:block;font-weight:650}
+ .lease-review-date240 small,.lease-review-proof240 small{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+ .lease-review-number240{text-align:end;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+ .lease-review-proof240{display:grid;justify-items:start;gap:2px}
+ .lease-review-proof240 .badge{white-space:normal;overflow-wrap:anywhere}
+ .lease-review-actions240{display:flex;align-items:center;justify-content:flex-end;gap:3px;flex-wrap:wrap}
+ .lease-review-empty240{padding:10px 8px;color:var(--muted);background:var(--panel2);font-size:13px}
+ .lease-document-editor240{border:1px solid var(--brand);border-radius:6px;padding:10px;background:var(--panel)}
+ .lease-document-editor240 h4{margin:0 0 4px;font-size:15px}
+ .lease-document-editor240 p{margin:4px 0;font-size:13px;color:var(--muted)}
+ .lease-document-fields240{display:grid;grid-template-columns:minmax(100px,.8fr) minmax(130px,1fr) minmax(0,1.3fr);gap:6px}
+ .lease-document-fields240>.field{min-width:0}
+ .lease-document-actions240{display:flex;justify-content:flex-end;flex-wrap:wrap;gap:5px;margin-top:7px}
+}
+@container (max-width:850px){
+ .lease-individual-layout240{grid-template-columns:minmax(0,1fr);gap:7px}
+ .lease-individual-period240{grid-template-columns:minmax(95px,1fr) minmax(120px,1.3fr);padding:0;border:0}
+ #leasePayPeriods240{grid-row:2;grid-column:1/-1;grid-template-columns:repeat(7,minmax(0,1fr))}
+ .lease-period-choice240{flex-direction:column;justify-content:center;gap:1px;padding:3px;min-height:35px;white-space:normal}
+ .lease-period-help240{grid-column:1/-1}
+}
+@container (max-width:650px){
+ .lease-review-column240{display:none}
+ .lease-review-row240{grid-template-columns:22px minmax(0,1fr) minmax(0,1fr);gap:4px 8px;padding:7px 2px}
+ .lease-review-date240{grid-column:2/-1;display:flex;gap:6px;flex-wrap:wrap;align-items:baseline}
+ .lease-review-date240 small{white-space:normal;flex-basis:100%}
+ .lease-review-number240,.lease-review-proof240{text-align:start;grid-column:auto}
+ .lease-review-number240::before,.lease-review-proof240::before{content:attr(data-label240);display:block;font-size:11px;color:var(--muted)}
+ .lease-review-row240>.lease-review-number240:nth-child(3),.lease-review-proof240{grid-column:2}
+ .lease-review-actions240{justify-content:flex-start;grid-column:2/-1}
+ .lease-document-fields240{grid-template-columns:minmax(0,1fr)}
+}
+@container (max-width:440px){
+ #leasePayPeriods240{grid-template-columns:repeat(4,minmax(0,1fr))}
+ .lease-summary-metrics240>div{padding:5px}
+ .lease-summary-metrics240 strong{font-size:14px}
+ .lease-review-buttons240{margin-inline-start:0}
+}
+
+/* PatternFly compact data-list / primary-detail. Width is assigned to content, not glyph size. */
+@media screen{
+ .app #view-work .work-layout{grid-template-columns:minmax(0,clamp(280px,26%,380px)) minmax(0,1fr)!important;gap:12px;align-items:start}
+ #view-work .client-pane{min-width:0;container-type:inline-size;container-name:vat-client-list240}
+ #view-work .work-list-card{border:1px solid var(--line);border-radius:5px;box-shadow:none}
+ #view-work .work-list-card .card-h{padding:7px 9px;min-height:0}
+ #view-work .work-list-card .card-b{padding:7px;gap:5px}
+ #view-work .work-list-toolbar{gap:4px}
+ #view-work .work-quick229{gap:4px;margin-top:4px}
+ #view-work .work-quick229>.btn{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:5px;align-items:center;min-height:32px;padding:5px 6px;font-size:12px;line-height:1.25;text-align:start;white-space:normal;overflow-wrap:normal}
+ #view-work .work-quick229 strong{justify-self:end;white-space:nowrap}
+ #workClientList{gap:0;padding:0;margin-top:6px;max-height:var(--client-list-max240,calc(100dvh - 290px));border-block:1px solid var(--line);scrollbar-gutter:stable;background:var(--panel)}
+ #workClientList .client-card{flex:none;display:grid;gap:4px;padding:7px 9px;border:0;border-bottom:1px solid var(--line);border-inline-start:3px solid transparent;border-radius:0;box-shadow:none;background:var(--panel);min-width:0;cursor:pointer}
+ #workClientList .client-card:last-child{border-bottom:0}
+ #workClientList .client-card:hover{background:var(--panel2)}
+ #workClientList .client-card.active{background:var(--brand-soft);border-inline-start-color:var(--brand);box-shadow:none}
+ #workClientList .client-card:focus-visible{outline:2px solid var(--brand);outline-offset:-2px}
+ #workClientList .cc-top{display:grid;grid-template-columns:minmax(0,1fr);gap:2px;align-items:start}
+ #workClientList .cc-name{min-width:0;max-width:100%;font-size:14px;line-height:1.35;font-weight:650;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;overflow-wrap:normal}
+ #workClientList .cc-sub240{display:flex;align-items:center;justify-content:space-between;gap:6px;min-width:0}
+ #workClientList .cc-code{font-size:11px;line-height:1.2;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+ #workClientList .cc-sub240 .badge{flex:none;margin-inline-start:auto;white-space:nowrap;word-break:normal;overflow-wrap:normal}
+ #workClientList .cc-meta{display:flex;align-items:center;gap:3px 5px;flex-wrap:wrap;margin:0;min-width:0;font-size:12px}
+ #workClientList .cc-meta[hidden]{display:none}
+ #workClientList .badge{display:inline-flex;max-width:100%;min-height:0;padding:2px 5px;line-height:1.2;font-size:11.5px;font-weight:600;border-radius:3px;white-space:nowrap;word-break:normal;overflow-wrap:normal}
+ #workClientList .cc-finance240{display:grid;grid-template-columns:minmax(0,auto) minmax(0,1fr);gap:6px;align-items:baseline;min-width:0}
+ #workClientList .cc-finance240>:only-child{grid-column:1/-1}
+ #workClientList .cc-finance240>.badge{justify-self:start;max-width:100%;white-space:normal;overflow-wrap:anywhere}
+ #workClientList .client-sales214{display:flex;justify-content:space-between;align-items:baseline;gap:5px;margin:0;padding:0;border:0;min-width:0;font-size:11.5px;line-height:1.3;color:var(--muted);background:transparent}
+ #workClientList .client-sales214 span{font-weight:400;white-space:normal}
+ #workClientList .client-sales214 strong{color:var(--text);font-size:13px;font-weight:650;text-align:end;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+ body[data-vat-density239="normal"] #workClientList .client-card{padding:9px 10px;gap:5px}
+ body[data-vat-density239="comfortable"] #workClientList .client-card{padding:12px;gap:7px}
+ body:is([data-vat-density239="normal"],[data-vat-density239="comfortable"]) #workClientList .cc-name{white-space:normal;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow-wrap:anywhere}
+}
+@media screen and (min-width:800px) and (max-width:1199px){
+ .app #view-work .work-layout{grid-template-columns:minmax(240px,32%) minmax(0,1fr)!important;gap:10px}
+}
+@media screen and (max-width:799px){
+ .app #view-work .work-layout{grid-template-columns:minmax(0,1fr)!important;gap:8px}
+ #workClientList{max-height:min(var(--client-list-max240,280px),40dvh)}
+}
+@container vat-client-list240 (max-width:300px){
+ #workClientList .cc-finance240{grid-template-columns:minmax(0,1fr);gap:3px}
+ #workClientList .cc-finance240 .client-sales214{grid-column:1/-1}
+ #view-work .work-quick229>.btn{font-size:11.5px;padding:4px 5px}
+}

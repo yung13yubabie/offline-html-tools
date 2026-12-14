@@ -34,3 +34,23 @@ contracts.validate({clients,contracts:[record]});
 assert.throws(()=>contracts.validate({clients,contracts:[{...record,leasePayments:[{...payment,taxActual:'10'}]}]}),/實扣金額/);
 assert.throws(()=>contracts.validate({clients,contracts:[{...record,rental:{...rental,kind:'unknown'}}]}),/出租對象/);
 console.log('PASS per-payment withholding, independent boundaries, cap, exemptions and contract backup validation');
+
+const taxDocument={status:'checked',amount:0,date:'2026-11-05',reference:'SYNTHETIC-TAX'},nhiDocument={status:'missing',amount:null,date:'',reference:''};
+const documented={...payment,taxDocument,nhiDocument};
+assert.deepEqual(engine.normalize([documented]),[documented]);
+assert.deepEqual(engine.normalize([{...payment,taxDocument:{status:'pending',amount:null,date:'',reference:''}}]),[payment]);
+assert.throws(()=>engine.normalize([{...payment,taxDocument:{status:'checked',amount:null,date:'',reference:''}}]),/核實金額/);
+assert.throws(()=>engine.normalize([{...payment,nhiDocument:{...nhiDocument,date:'2026-02-29'}}]),/單據格式/);
+const documentedContract=contracts.save({draft:{...draft,rental,leasePayments:[documented]},...settings});
+assert.deepEqual(contracts.normalize(documentedContract,{clients}).leasePayments,[documented]);
+assert.deepEqual(engine.calculate(documented),engine.calculate(payment));
+console.log('PASS independent tax and NHI document validation, legacy records and backup round-trip');
+
+const covered={...payment,coverageMonths:['2026-10','2026-11']};
+assert.deepEqual(engine.normalize([covered]),[covered]);
+assert.deepEqual(engine.calculate(covered),engine.calculate(payment));
+assert.throws(()=>engine.normalize([{...covered,coverageMonths:['2026-11','2026-11']}]),/月份/);
+assert.throws(()=>engine.normalize([{...covered,coverageMonths:['2026-13']}]),/月份/);
+assert.throws(()=>contracts.save({draft:{...draft,rental,leasePayments:[{...covered,coverageMonths:['2027-01']}]},...settings}),/超出租期/);
+assert.deepEqual(contracts.save({draft:{...draft,rental,leasePayments:[covered]},...settings}).leasePayments,[covered]);
+console.log('PASS payment coverage month validation, no effect on single-payment tax, legacy and contract boundaries');

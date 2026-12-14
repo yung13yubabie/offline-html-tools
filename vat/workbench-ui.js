@@ -24,6 +24,7 @@ function renderClientOverview214(){
  for(const item of vatClientFacts214(pc,master)){
   const row=vatElement214('div','vat-client-fact214'+(item.financial?' is-financial':'')+(item.empty?' is-empty':''));row.append(vatElement214('dt','',item.label),vatElement214('dd','',item.value));facts.append(row);
  }
+ identity.insertAdjacentHTML('beforeend',clientProfile239(periodProfile239(pc,master),'detail'));
  identity.append(facts);copy.insertBefore(identity,title);
  // Remove only the old title and its two immediate metadata lines. Keep live controls,
  // the portfolio strip and any feature content mounted elsewhere in this container.
@@ -32,3 +33,35 @@ function renderClientOverview214(){
 const renderWorkDetailBefore214Visual=renderWorkDetail;
 renderWorkDetail=function(){const result=renderWorkDetailBefore214Visual();renderClientOverview214();return result;};
 /* VAT_WORKBENCH_UI214_END */
+
+// Customer-wide guidance is independent of work notes and shipping instructions.
+const filingMethods239=['簽證','所得','書審','其他'];
+function filingChoices239(clients){
+ return [...new Set([...filingMethods239,...clients.map(c=>c.filingMethod).filter(Boolean)])];
+}
+function filingEditor239(client){
+ const method=client?.filingMethod||'',custom=method&&!filingMethods239.includes(method);
+ return `<div class="field"><label for="mFilingMethod">申報方式</label>
+   <select class="select" id="mFilingMethod"><option value="">未設定</option>${filingMethods239.map(v=>
+    preShipOption291(v,v,custom?'其他':method)).join('')}</select></div>
+  <div class="field span-2" id="mFilingCustomField" ${custom||method==='其他'?'':'hidden'}>
+   <label for="mFilingCustom">其他申報方式（選填）</label>
+   <input class="input" id="mFilingCustom" value="${esc(custom?method:'')}"></div>`;
+}
+function readFilingMethod239(){
+ const method=$('#mFilingMethod').value;
+ return method==='其他'?($('#mFilingCustom').value.trim()||method):method;
+}
+function periodProfile239(pc,master=clientById(pc.clientId)){
+ // Use the whole source so a cleared master value never revives an old note.
+ const source=master||pc.snapshot||{};
+ return {filingMethod:source.filingMethod||'',note:source.note||'',fromSnapshot:!master};
+}
+function clientProfile239(profile,mode='list'){
+ const {filingMethod,note,fromSnapshot}=profile;
+ if(!filingMethod&&!note&&mode==='card')return '';
+ const badge=filingMethod?`<span class="filing-method239">申報方式 · ${esc(filingMethod)}</span>`:
+  '<span class="muted">申報方式未設定</span>';
+ const text=note?`<span class="client-note239"><b>備註</b> ${esc(note)}</span>`:'';
+ return `<div class="client-profile239 profile-${mode}">${badge}${fromSnapshot?'<span class="muted">期別快照</span>':''}${text}</div>`;
+}
