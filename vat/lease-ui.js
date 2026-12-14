@@ -307,7 +307,9 @@ function mountContractLease228(modal,baseline,readBasic,recordNotice,terms){
  const personal=()=>readBasic().rental.kind==='individual';
  function syncMode(){
   const individual=personal();
-  modal.querySelectorAll('[data-company-lease238]').forEach(node=>node.hidden=individual);
+  const owned=contractEngine220.owned(readBasic());
+  modal.querySelectorAll('[data-company-lease238]').forEach(node=>node.hidden=individual||owned);
+  if(owned)return;
   $('#leaseDepositTitle231').textContent=individual?'押金紀錄':'押金與設算利息';
   $('#leaseDepositPersonal238').hidden=!individual;
   $('#lease-tab-review').textContent=individual?'逐期扣繳核對':'逐期核對';
@@ -927,7 +929,7 @@ function mountContractLease228(modal,baseline,readBasic,recordNotice,terms){
   switchNotice(allowed&&(usualButton.hidden||!expiry.hidden));
  }
  function showPane(next){
-  if(next===pane)return;
+  if(next===pane||contractEngine220.owned(readBasic()))return;
   collectCheck();
   if(pane==='review'&&personal())paymentReview.collect();
   updateTerm();

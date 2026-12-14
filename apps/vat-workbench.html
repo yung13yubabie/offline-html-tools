@@ -4,7 +4,7 @@
 <head>
 <meta charset="utf-8"/>
 <meta content="width=device-width, initial-scale=1" name="viewport"/>
-<title>營業稅工作台 v2.42.0</title>
+<title>營業稅工作台 v2.43.0</title>
 <style>
 :root{
   --bg:#f4f7fb;--panel:#ffffff;--panel2:#f8fbff;--text:#1f2a3a;--muted:#66758a;--line:#dbe4ee;
@@ -2353,6 +2353,117 @@ body:has(#modalRoot.show .cases-modal219) #toastWrap{z-index:90;pointer-events:n
 @media screen and (max-width:600px){
  #view-templates .operations-tabs button{flex:1 1 calc(50% - 6px)}
 }
+/* Fit controls to the space left by the sidebar, independently of viewport width. */
+@media screen {
+ #view-settings .settings-layout243{
+  display:grid;grid-template-columns:188px minmax(0,1fr);gap:clamp(12px,1.6vw,24px);
+  align-items:start;max-width:1120px;margin-inline:auto;min-width:0;
+ }
+ #view-settings .settings-body243{min-width:0;container-type:inline-size}
+ #view-settings .vat-settings-content217{display:block;min-width:0}
+ .app #view-settings[data-layout241] .vat-settings-nav217{
+  display:grid;gap:4px;padding:5px;background:var(--panel);border:1px solid var(--line);border-radius:10px;
+  align-self:start;position:sticky;top:12px;min-width:0
+ }
+ #view-settings .vat-settings-nav217 button{
+  display:flex;position:relative;align-items:center;justify-content:flex-start;min-width:0;
+  min-height:44px;border:1px solid transparent;box-shadow:none;background:transparent;
+  color:var(--muted);text-align:left;padding:8px 14px;white-space:normal;font-weight:600;
+ }
+ #view-settings .vat-settings-nav217 button:hover{background:var(--panel2);color:var(--text)}
+ #view-settings .vat-settings-nav217 button.active{
+  background:var(--brand-soft);box-shadow:inset 3px 0 var(--brand);color:var(--brand);font-weight:700
+ }
+ #view-settings button[data-edited]:after{content:"";position:absolute;right:5px;top:6px;width:6px;height:6px;border-radius:50%;background:var(--orange,#bb6713)}
+ #view-settings :is(button,select,input,summary):focus-visible{outline:2px solid var(--brand);outline-offset:2px}
+ .app #view-settings .settings-body243 .card{border-radius:10px;overflow:visible;min-width:0}
+ .app #view-settings .settings-body243 .card-h{
+  display:flex;align-items:center;justify-content:start;gap:0;font-size:17px;padding:14px 18px;border-radius:10px 10px 0 0
+ }
+ .app #view-settings .settings-body243 .card-b{padding:clamp(12px,2cqi,20px);min-width:0}
+ #view-settings .settings-body243 :is(.field,.input,.select,.form-grid){min-width:0;max-width:100%}
+ #view-settings .settings-body243 :is(.input,.select){min-height:39px;font-size:15px}
+ #view-settings .settings-body243 :is(.tiny,.motion-description211){font-size:13px;line-height:1.65}
+ #view-settings .settings-body243 :is(.check-row,.setting-row243 label){
+  display:flex;align-items:center;gap:7px;min-height:40px;cursor:pointer;line-height:1.45;margin:0;font-weight:500
+ }
+ #view-settings .settings-body243 input[type=checkbox]{flex:none;width:17px;height:17px;margin:0;accent-color:var(--brand)}
+ #view-settings .settings-body243 :is(.field>label,label.field){font-weight:600}
+ #view-settings .settings-body243 :is(.field>select,#setDispatchDays){width:min(100%,340px)}
+ #view-settings .settings-body243 .field{gap:7px}
+ #view-settings .settings-body243 .hr{margin-block:16px}
+ #view-settings .settings-body243 .field>button,#view-settings #addCourierBtn{justify-self:start;align-self:flex-start;width:auto;min-height:38px;color:var(--brand);padding-inline:12px}
+ #view-settings :is(#addCourierBtn,#addReceiptStatusBtn,#addReminderDayBtn):before{content:"＋ ";font-weight:600}
+ #view-settings :is(#courierSettings,#receiptStatusSettings,#reminderDaysSettings){display:grid;gap:8px;min-width:0}
+ #view-settings .setting-row243{
+  display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:10px;min-width:0;
+  background:var(--panel2);border:1px solid var(--line);border-radius:8px;padding:9px 12px;scroll-margin-block:14px
+ }
+ #view-settings #receiptStatusSettings .setting-row243{grid-template-columns:minmax(0,1fr) auto auto auto;gap:16px}
+ #view-settings .setting-row243 .btn{min-height:38px;padding-inline:10px;background:var(--panel)}
+ #view-settings #reminderDaysSettings .rd-val{width:clamp(74px,48%,94px);text-align:center}
+ #view-settings #reminderDaysSettings label{white-space:nowrap}
+ #view-settings #settingPanel217-3 .form-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr));gap:16px}
+ #view-settings .priority-row243{display:grid;grid-template-columns:1fr minmax(148px,36%);align-items:center;gap:6px;padding-block:8px;font-size:15px}
+ #view-settings .priority-row243:first-child{padding-top:0}
+ #view-settings .priority-row243:last-child{padding-bottom:0}
+ #view-settings .priority-row243+.priority-row243{border-top:1px solid var(--line)}
+ #view-settings #cardFieldSettings{grid-template-columns:repeat(auto-fit,minmax(min(100%,156px),1fr));gap:6px}
+ #view-settings #cardFieldSettings .check-row{padding:6px 10px;border-radius:6px;background:var(--panel2)}
+ #view-settings .settings-save243{
+  display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;
+  gap:8px;margin-top:12px;padding:0 0 56px;color:var(--muted);font-size:13px
+ }
+ #view-settings .settings-save243 button{min-height:40px}
+ #view-settings .setting-row243:focus-within{border-color:var(--brand)}
+ #view-settings .vat-density-settings239{margin:0 0 14px;max-width:340px}
+ #view-settings :is(#courierSettings,#reminderDaysSettings,#receiptStatusSettings):empty:after{
+  display:block;content:"尚未設定";color:var(--muted);padding:12px;border:1px dashed var(--line);border-radius:6px
+ }
+ .app .main[data-space241=narrow] #view-settings .settings-layout243{grid-template-columns:minmax(0,1fr);gap:10px}
+ .app .main[data-space241=narrow] #view-settings .vat-settings-nav217{
+  position:static;grid-template-columns:repeat(3,minmax(0,1fr));margin:0
+ }
+ .app .main[data-space241=narrow] #view-settings .vat-settings-nav217 button{
+  justify-content:center;padding:6px 5px;text-align:center;line-height:1.4;text-wrap:balance;font-size:14px
+ }
+ .app .main[data-space241=narrow] #view-settings .vat-settings-nav217 button.active{box-shadow:inset 0 -3px var(--brand)}
+ @container (max-width:460px){
+  #view-settings #receiptStatusSettings .setting-row243{grid-template-columns:auto 1fr auto;gap:6px 9px;padding:9px}
+  #view-settings .setting-row243 .rs-name{grid-column:1/-1}
+  #view-settings .priority-row243{grid-template-columns:minmax(0,1fr)}
+  #view-settings .settings-body243 .setting-row243 label{font-size:14px;gap:4px}
+  #view-settings .settings-body243 .setting-row243 button{min-height:40px;padding-inline:6px;font-size:14px}
+ }
+ @container (max-width:265px){
+  #view-settings #receiptStatusSettings .setting-row243{grid-template-columns:1fr auto;gap:2px 4px}
+  #view-settings .setting-row243 .rs-name{margin-bottom:6px}
+  #view-settings #receiptStatusSettings .setting-row243 button{grid-column:2;grid-row:2/4;align-self:center}
+  #view-settings .setting-row243{padding:7px;gap:4px}
+  #view-settings .settings-save243 button{width:100%}
+ }
+}
+@media screen and (max-width:760px){
+ .app .main:has(#view-settings.active){height:auto!important;margin-bottom:64px}
+ .app #view-settings .settings-save243{padding-bottom:8px}
+}
+@media screen and (max-width:490px){
+ .app .main[data-space241=narrow] #view-settings .vat-settings-nav217{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media screen and (min-height:520px){
+ #modalRoot .modal:has(#periodError214,#tplReminderRows){
+  display:flex;flex-direction:column;min-width:0;overflow:hidden;max-height:calc(100dvh - 88px)
+ }
+ #modalRoot .modal:has(#periodError214,#tplReminderRows) :is(.modal-head,.modal-foot){flex:none}
+ #modalRoot .modal:has(#periodError214,#tplReminderRows) .modal-body{min-height:0;overflow:auto;overscroll-behavior:contain}
+ #modalRoot .modal:has(#periodError214) .shared-message-row214{gap:10px;padding-block:8px}
+}
+@media screen and (max-width:980px) and (min-height:520px){
+ #modalRoot:has(#periodError214,#tplReminderRows,.contract-modal220,.lease-batch-modal228,.lease-rate-modal224){
+  padding:12px 12px 68px
+ }
+ #modalRoot :is(.contract-modal220,.lease-batch-modal228,.lease-rate-modal224){max-height:calc(100dvh - 88px)!important}
+}
 </style>
 <!-- VAT_WORKSPACE_STYLE_END -->
 </head>
@@ -2362,7 +2473,7 @@ body:has(#modalRoot.show .cases-modal219) #toastWrap{z-index:90;pointer-events:n
 <div class="brand-wrap">
 <div aria-hidden="true" class="brand-mark"></div>
 <div class="brand-block">
-<div class="brand">營業稅工作台 <small>v2.42.0</small></div>
+<div class="brand">營業稅工作台 <small>v2.43.0</small></div>
 <div class="brand-sub">離線單檔｜稅務待辦、通知、日曆與 PDF 匯出</div>
 </div>
 </div>
@@ -2610,8 +2721,8 @@ body:has(#modalRoot.show .cases-modal219) #toastWrap{z-index:90;pointer-events:n
 <section class="view" id="view-settings" data-review-id="vat-workbench-view-settings" data-review-name="設定">
 <div class="page-head"><div><h1 class="page-title">設定</h1><div class="page-sub">調整日常工作規則；不需修改檔案本身。</div></div><div class="actions"><button class="btn primary" id="saveSettingsBtn">儲存設定</button></div></div>
 <div class="grid grid-2">
-<div class="card"><div class="card-h">收發票</div><div class="card-b"><div class="field"><label>平常預設：預約收發票日前幾天寄出</label><input class="input" id="setDispatchDays" min="0" placeholder="尚未設定" type="number"/></div><div class="hr"></div><div class="field"><label>收件狀態</label><div id="receiptStatusSettings" data-review-id="vat-workbench-receiptStatusSettings" data-review-name="收件狀態設定"></div><button class="btn small" id="addReceiptStatusBtn" style="margin-top:6px">新增狀態</button></div></div></div>
-<div class="card"><div class="card-h">款項提醒</div><div class="card-b"><div class="field"><label>款項資料完成判定</label><select class="select" id="billingCompleteMode"><option value="amount">有輸入金額即視為完成</option><option value="manual">由我手動確認完成</option></select></div><div class="hr"></div><div class="field"><label>最晚匯款日前提醒（天）</label><div id="reminderDaysSettings" data-review-id="vat-workbench-reminderDaysSettings" data-review-name="提醒天數設定"></div><button class="btn small" id="addReminderDayBtn" style="margin-top:6px">新增提醒節點</button><div class="tiny muted" style="margin-top:6px">只能設定在最晚匯款日前；最晚匯款日當天固定為最後提醒。</div></div></div></div>
+<div class="card"><div class="card-h">收發票</div><div class="card-b"><div class="field"><label>預約收發票日前幾天寄出</label><input class="input" id="setDispatchDays" min="0" placeholder="尚未設定" type="number"/></div><div class="hr"></div><div class="field"><label>收件狀態</label><div id="receiptStatusSettings" data-review-id="vat-workbench-receiptStatusSettings" data-review-name="收件狀態設定"></div><button class="btn small" id="addReceiptStatusBtn" style="margin-top:6px">新增狀態</button></div></div></div>
+<div class="card"><div class="card-h">款項提醒</div><div class="card-b"><div class="field"><label>款項資料完成判定</label><select class="select" id="billingCompleteMode"><option value="amount">有輸入金額即視為完成</option><option value="manual">由我手動確認完成</option></select></div><div class="hr"></div><div class="field"><label>最晚匯款日前提醒</label><div id="reminderDaysSettings" data-review-id="vat-workbench-reminderDaysSettings" data-review-name="提醒天數設定"></div><button class="btn small" id="addReminderDayBtn" style="margin-top:6px">新增提醒節點</button><div class="tiny muted" style="margin-top:6px">只能設定在最晚匯款日前；最晚匯款日當天固定為最後提醒。</div></div></div></div>
 <div class="card"><div class="card-h">快遞方式</div><div class="card-b"><div id="courierSettings" data-review-id="vat-workbench-courierSettings" data-review-name="物流方式設定"></div><button class="btn small" id="addCourierBtn" style="margin-top:6px">新增方式</button></div></div>
 <div class="card"><div class="card-h">法規參數</div><div class="card-b"><div class="form-grid two"><div class="field"><label>法規年度（西元）</label><input class="input" id="lawYear" type="number"/></div><div class="field"><label>年度利率（%）</label><input class="input" id="lawInterest" step="0.001" type="number"/></div><div class="field"><label>每逾幾日</label><input class="input" id="lawDays" type="number"/></div><div class="field"><label>每次滯納金（%）</label><input class="input" id="lawPct" step="0.1" type="number"/></div><div class="field"><label>滯納金上限（%）</label><input class="input" id="lawMax" step="0.1" type="number"/></div><div class="field"><label>滯納期間（日）</label><input class="input" id="lawPeriod" type="number"/></div></div><div class="tiny muted" style="margin-top:7px">修改後不自動追溯舊案件；舊案件可個別重新計算。</div></div></div>
 <div class="card"><div class="card-h">今日待辦優先級</div><div class="card-b" id="prioritySettings" data-review-id="vat-workbench-prioritySettings" data-review-name="工作優先順序設定"></div></div>
@@ -2639,7 +2750,7 @@ body:has(#modalRoot.show .cases-modal219) #toastWrap{z-index:90;pointer-events:n
 <div class="toast-wrap" id="toastWrap"></div>
 <script>
 (()=>{'use strict';
-const APP_VERSION='2.42.0', BACKUP_VERSION=11, DB_NAME='VAT_WORKBENCH_DB', DB_VERSION=7;
+const APP_VERSION='2.43.0', BACKUP_VERSION=11, DB_NAME='VAT_WORKBENCH_DB', DB_VERSION=7;
 const vatSampleTiers={small:{label:'少量',clients:6,depth:1},medium:{label:'中量',clients:30,depth:2},large:{label:'大量',clients:120,depth:3}};
 const vatSampleQuery=new URLSearchParams(location.hash.slice(1));
 const vatSampleTier=Object.hasOwn(vatSampleTiers,vatSampleQuery.get('vatSample'))?vatSampleQuery.get('vatSample'):'';
@@ -2691,8 +2802,11 @@ function del(store,id){return new Promise((res,rej)=>{const r=tx(store,'readwrit
 function clearStore(store){return new Promise((res,rej)=>{const r=tx(store,'readwrite').clear();r.onsuccess=()=>res();r.onerror=()=>rej(r.error)})}
 async function loadAll(){const vals=await Promise.all(STORES.map(getAll));STORES.forEach((s,i)=>{if(s==='settings')state.settings=vals[i][0]||null;else state[s]=vals[i]});if(!state.settings)await seedDefaults();state.settings=(await getAll('settings'))[0];const hadOldStickerStock=Object.prototype.hasOwnProperty.call(state.settings,'stickerStock')||Object.prototype.hasOwnProperty.call(state.settings,'stickerHistory');if(hadOldStickerStock){delete state.settings.stickerStock;delete state.settings.stickerHistory;state.settings.updatedAt=nowISO();await put('settings',state.settings)}state.settings.cardFields=state.settings.cardFields||{code:true,name:true,receipt:true,appointment:true,payment:true,debt:true,taxPaid:true,closed:true,priority:true};state.settings.billingCompleteMode=state.settings.billingCompleteMode||'amount';state.settings.dateMode=state.settings.dateMode||vatPrefs.getItem('vatDateMode')||'gregorian';state.settings.sectionOrder=state.settings.sectionOrder||['receipt','billing','carry','payment','taxpay','late','notice','notes','close'];if(!state.settings.sectionOrder.includes('carry'))state.settings.sectionOrder.splice(Math.max(0,state.settings.sectionOrder.indexOf('billing')+1),0,'carry');state.settings.sectionCollapsed=state.settings.sectionCollapsed||{};state.settings.priorities=state.settings.priorities||{...DEFAULT_PRIORITIES};state.settings.reminderDays=state.settings.reminderDays||[];state.settings.couriers=state.settings.couriers||[];state.settings.receiptStatuses=(state.settings.receiptStatuses||[]).map(x=>({...x,active:x.active!==false}));state.templates=await getAll('templates');state.laws=await getAll('laws');state.periods=(await getAll('periods')).map(p=>({...p,latestDispatchDate:p.latestDispatchDate||''}));state.clients=await getAll('clients');state.clients=state.clients.map(c=>({...c,contacts:(c.contacts||[]).map(x=>({...x,title:x.title||''})),businessItem:c.businessItem||'',businessStatus:c.businessStatus||'',businessStatusExplicit:c.businessStatusExplicit===true,pauseStart:c.pauseStart||'',pauseEnd:c.pauseEnd||'',bookkeepingFee:c.bookkeepingFee??'',stickerCount:Math.max(0,Math.floor(Number(c.stickerCount||0))),stickerHistory:Array.isArray(c.stickerHistory)?c.stickerHistory:[],shippingPreset:normalizeShip(c.shippingPreset||{}),shippingSettingHistory:Array.isArray(c.shippingSettingHistory)?c.shippingSettingHistory:[]}));state.periodClients=(await getAll('periodClients')).map(pc=>({...pc,receiptNote:pc.receiptNote||'',receiptStatusHistory:Array.isArray(pc.receiptStatusHistory)?pc.receiptStatusHistory:[],payments:(pc.payments||[]).map(pay=>({...pay,account:pay.account||'',target:pay.target||'auto'})),carryInvoiceForward:!!pc.carryInvoiceForward,priorCarryInvoiceHandled:!!pc.priorCarryInvoiceHandled,preShipping:normalizeShip(pc.preShipping||pc.snapshot?.shippingPreset||{}),shippingHistory:Array.isArray(pc.shippingHistory)?pc.shippingHistory:[],preShippingChangeHistory:Array.isArray(pc.preShippingChangeHistory)?pc.preShippingChangeHistory:[],accountingCompletedAt:pc.accountingCompletedAt||'',accountingMissingDocs:Array.isArray(pc.accountingMissingDocs)?pc.accountingMissingDocs:[],accountingReturnItems:Array.isArray(pc.accountingReturnItems)?pc.accountingReturnItems:[]}));state.notifications=await getAll('notifications');state.calendarNotes=await getAll('calendarNotes');state.calendarHistory=await getAll('calendarHistory');state.notificationTypes=await getAll('notificationTypes');state.completed=await getAll('completed');await ensureNotificationModel();await ensureAccountingNotificationModel();state.notificationTypes=await getAll('notificationTypes');state.templates=await getAll('templates');if(!state.periodId||!state.periods.some(p=>p.id===state.periodId))state.periodId=vatPrefs.getItem('vatCurrentPeriod')||state.periods.sort((a,b)=>b.id.localeCompare(a.id))[0]?.id||null;if(!state.periods.some(p=>p.id===state.periodId))state.periodId=state.periods[0]?.id||null;syncTheme();syncDateMode();renderAll()}
 async function seedDefaults(){const t=nowISO();const settings={id:'main',dispatchLeadDays:null,reminderDays:[],couriers:[],receiptStatuses:[{id:uid('st'),name:'未收到',complete:false,active:true},{id:uid('st'),name:'部分收到',complete:false,active:true},{id:uid('st'),name:'已收到',complete:true,active:true}],priorities:{...DEFAULT_PRIORITIES},theme:'light',sectionOrder:['receipt','billing','carry','payment','taxpay','late','notice','notes','close'],sectionCollapsed:{},cardFields:{code:true,name:true,receipt:true,appointment:true,payment:true,debt:true,taxPaid:true,closed:true,priority:true},billingCompleteMode:'amount',dateMode:'gregorian',createdAt:t,updatedAt:t};await put('settings',settings);for(const [id,name] of TEMPLATE_TYPES){await put('notificationTypes',{id,name,builtIn:true,enabled:true,createdAt:t,updatedAt:t});await put('templates',{id,typeId:id,name:'預設模板',text:id==='firstBilling'?DEFAULT_FIRST:id==='finalRemit'?DEFAULT_FINAL:'',builtIn:true,enabled:true,remindersEnabled:false,reminders:[],createdAt:t,updatedAt:t})};await put('laws',{id:'2026',year:2026,interest:1.725,lateEveryDays:3,latePct:1,lateMaxPct:10,latePeriodDays:30,createdAt:t,updatedAt:t})}
-function syncTheme(){const th=state.settings?.theme||vatPrefs.getItem('vatTheme')||'light';document.documentElement.dataset.theme=th}
-function syncDateMode(){const mode=currentDateMode();const b=$('#dateModeBtn');if(b){b.textContent=mode==='roc'?'民國':'西元';b.title=mode==='roc'?'目前：民國日期，按一下切換西元':'目前：西元日期，按一下切換民國'}const s=$('#dateDisplayMode');if(s)s.value=mode}
+let sessionTheme243;
+function syncTheme(){
+ document.documentElement.dataset.theme=state.settings?.rememberTheme===false?(sessionTheme243||'light'):(state.settings?.theme||vatPrefs.getItem('vatTheme')||'light');
+}
+function syncDateMode(){const mode=currentDateMode();const b=$('#dateModeBtn');if(b){b.textContent=mode==='roc'?'民國':'西元';b.title=mode==='roc'?'目前：民國日期，按一下切換西元':'目前：西元日期，按一下切換民國'}const s=$('#dateDisplayMode');if(s&&(!settingsUI243.dirty.size||s.dataset.mode243!==mode)){s.value=mode;s.dataset.mode243=mode}}
 function currentPeriod(){return state.periods.find(p=>p.id===state.periodId)||null}
 function currentPC(){return state.periodClients.find(x=>x.id===state.selectedPCId)||null}
 function clientById(id){return state.clients.find(c=>c.id===id)}
@@ -2850,7 +2964,7 @@ function renderDoneList(){
  $('#donePager').innerHTML=rows.length?`<span>共 ${rows.length} 筆｜每頁 10 筆</span><div class="pager-center"><button class="btn small" data-done-page="prev" ${state.donePage<=1?'disabled':''}>上一頁</button><span>${state.donePage} / ${totalPages}</span><button class="btn small" data-done-page="next" ${state.donePage>=totalPages?'disabled':''}>下一頁</button></div>`:'';
  $$('[data-done-page]').forEach(b=>b.onclick=()=>{state.donePage+=b.dataset.donePage==='next'?1:-1;renderDoneList()});
 }
-function renderClients(){const q=($('#clientSearch')?.value||'').trim().toLowerCase(),f=state.clientFilters||{},sort=state.clientSort||{key:'code',dir:'asc'};let list=state.clients.filter(c=>{const sh=normalizeShip(c.shippingPreset||{}),status=clientBusinessStatus(c),text=[c.name,c.code,c.address,c.businessItem,c.filingMethod,c.note,c.bookkeepingFee,clientStickerCount(c),sh.type,sh.addressSource,sh.addressText,sh.recipientSource,sh.recipientName,...(c.contacts||[]).flatMap(x=>[x.name,x.contact])].join(' ').toLowerCase();return (!q||text.includes(q))&&(!f.filingMethod||c.filingMethod===f.filingMethod)&&(!f.shipType||sh.type===f.shipType)&&(!f.addressSource||sh.addressSource===f.addressSource)&&(!f.recipientSource||sh.recipientSource===f.recipientSource)&&(!f.status||(f.status==='正常營業'?!status:status===f.status))});const val=(c,k)=>{const sh=normalizeShip(c.shippingPreset||{});return k==='shipType'?sh.type:k==='addressSource'?sh.addressSource:k==='recipient'?sh.recipientName:k==='status'?clientBusinessStatus(c):k==='stickerCount'?clientStickerCount(c):c[k]||''};list.sort((a,b)=>{const av=val(a,sort.key),bv=val(b,sort.key);const r=sort.key==='stickerCount'?Number(av)-Number(bv):String(av).localeCompare(String(bv),'zh-Hant',{numeric:true});return sort.dir==='desc'?-r:r});$('#clientCount').textContent=`${list.length} 位客戶`;const th=(k,n)=>`<button class="th-sort" data-client-sort="${esc(k)}">${n}${sortArrow(k,sort)}</button>`;$('#clientTable').innerHTML=list.length||state.clients.length?`<table><thead><tr><th>${th('code','代號')}</th><th>${th('name','客戶資料')}</th><th>${th('shipType','寄送種類')}</th><th>${th('stickerCount','貼紙')}</th><th>${th('addressSource','地址來源')}</th><th>${th('recipient','收件人')}</th><th>${th('status','狀態')}</th><th>${th('bookkeepingFee','記帳費')}</th><th></th></tr><tr class="filter-row"><th></th><th><select id="clientFilingFilter" class="select" aria-label="篩選申報方式"><option value="">全部申報方式</option>${filingChoices239(state.clients).map(v=>preShipOption291(v,v,f.filingMethod)).join('')}</select></th><th><select id="clientShipFilter" class="select" aria-label="篩選寄送種類"><option value="">寄送種類</option>${['便利帶','便利箱','掛號','親送','交換','其他'].map(x=>`<option ${f.shipType===x?'selected':''}>${x}</option>`).join('')}</select></th><th></th><th><select id="clientAddressFilter" class="select" aria-label="篩選地址來源"><option value="">地址來源</option><option value="設籍地" ${f.addressSource==='設籍地'?'selected':''}>設籍地</option><option value="聯絡地" ${f.addressSource==='聯絡地'?'selected':''}>聯絡地</option></select></th><th><select id="clientRecipientFilter" class="select" aria-label="篩選收件人"><option value="">收件人</option><option value="負責人" ${f.recipientSource==='負責人'?'selected':''}>負責人</option><option value="聯絡人" ${f.recipientSource==='聯絡人'?'selected':''}>聯絡人</option></select></th><th><select id="clientStatusFilter" class="select" aria-label="篩選狀態"><option value="">狀態</option><option value="__normal__" ${f.status==='正常營業'?'selected':''}>正常營業</option><option value="執行業務" ${f.status==='執行業務'?'selected':''}>執行業務</option><option value="暫停" ${f.status==='暫停'?'selected':''}>暫停</option></select></th><th></th><th></th></tr></thead><tbody>${list.map(c=>{const sh=normalizeShip(c.shippingPreset||{}),status=clientBusinessStatus(c),paused=status==='暫停',range=paused?`${fmtDate(c.pauseStart)} ～ ${fmtDate(c.pauseEnd)}`:'';return `<tr><td class="strong">${esc(c.code)}</td><td class="client-profile-cell239"><div class="strong">${esc(c.name)}</div>${c.businessItem?`<div class="muted small">${esc(c.businessItem)}</div>`:''}${clientProfile239(c)}</td><td>${sh.type?statusBadge(sh.type,['便利帶','掛號'].includes(sh.type)?'blue':'gray'):'—'}</td><td class="money strong">${money(clientStickerCount(c))}</td><td>${esc(sh.addressSource==='client'?'客戶資料':sh.addressSource||'—')}${sh.addressText?`<div class="muted small">${esc(sh.addressText)}</div>`:''}</td><td>${esc(sh.recipientName||'—')}${sh.recipientSource?`<div class="muted small">${esc(sh.recipientSource==='client'?'客戶資料':sh.recipientSource)}</div>`:''}</td><td>${paused?`${statusBadge('暫停','yellow')}<div class="muted small">${esc(range)}</div>`:status==='執行業務'?statusBadge('執行業務','green'):'正常營業'}</td><td class="money">${c.bookkeepingFee===''||c.bookkeepingFee==null?'—':money(c.bookkeepingFee)}</td><td><div class="row-actions"><button class="btn small" data-edit-client="${esc(c.id)}">編輯</button><button class="btn small danger" data-delete-client="${esc(c.id)}">刪除</button></div></td></tr>`}).join('')}</tbody></table>`:'<div class="empty">尚未建立客戶</div>';$$('[data-client-sort]').forEach(b=>b.onclick=()=>{const k=b.dataset.clientSort;if(state.clientSort.key===k)state.clientSort.dir=state.clientSort.dir==='asc'?'desc':'asc';else state.clientSort={key:k,dir:'asc'};renderClients()});const bind=(id,key,map=v=>v)=>{$(id)?.addEventListener('change',e=>{state.clientFilters[key]=map(e.target.value);renderClients()})};bind('#clientFilingFilter','filingMethod');bind('#clientShipFilter','shipType');bind('#clientAddressFilter','addressSource');bind('#clientRecipientFilter','recipientSource');bind('#clientStatusFilter','status',v=>v==='__normal__'?'正常營業':v);$$('[data-edit-client]').forEach(b=>b.onclick=()=>openClientModal(clientById(b.dataset.editClient)));$$('[data-delete-client]').forEach(b=>b.onclick=async()=>{const c=clientById(b.dataset.deleteClient);if(await confirm2('刪除客戶',`確定刪除「${c.name}」？此操作不會刪除既有舊期別快照。`,'刪除')){try{await del('clients',c.id);await loadAll();toast('已刪除客戶')}catch(e){toast(e.message||'無法刪除客戶')}}})}
+function renderClients(){const q=($('#clientSearch')?.value||'').trim().toLowerCase(),f=state.clientFilters||{},sort=state.clientSort||{key:'code',dir:'asc'};let list=state.clients.filter(c=>{const sh=normalizeShip(c.shippingPreset||{}),status=clientBusinessStatus(c),text=[c.name,c.code,c.address,c.businessItem,c.filingMethod,c.note,c.bookkeepingFee,clientStickerCount(c),sh.type,sh.addressSource,sh.addressText,sh.recipientSource,sh.recipientName,...(c.contacts||[]).flatMap(x=>[x.name,x.contact])].join(' ').toLowerCase();return (!q||text.includes(q))&&(!f.filingMethod||c.filingMethod===f.filingMethod)&&(!f.shipType||sh.type===f.shipType)&&(!f.addressSource||sh.addressSource===f.addressSource)&&(!f.recipientSource||sh.recipientSource===f.recipientSource)&&(!f.status||(f.status==='正常營業'?!status:status===f.status))});const val=(c,k)=>{const sh=normalizeShip(c.shippingPreset||{});return k==='shipType'?sh.type:k==='addressSource'?sh.addressSource:k==='recipient'?sh.recipientName:k==='status'?clientBusinessStatus(c):k==='stickerCount'?clientStickerCount(c):c[k]||''};list.sort((a,b)=>{const av=val(a,sort.key),bv=val(b,sort.key);const r=sort.key==='stickerCount'?Number(av)-Number(bv):compareClient243(av,bv);return sort.dir==='desc'?-r:r});$('#clientCount').textContent=`${list.length} 位客戶`;const th=(k,n)=>`<button class="th-sort" data-client-sort="${esc(k)}">${n}${sortArrow(k,sort)}</button>`;$('#clientTable').innerHTML=list.length||state.clients.length?`<table><thead><tr><th>${th('code','代號')}</th><th>${th('name','客戶資料')}</th><th>${th('shipType','寄送種類')}</th><th>${th('stickerCount','貼紙')}</th><th>${th('addressSource','地址來源')}</th><th>${th('recipient','收件人')}</th><th>${th('status','狀態')}</th><th>${th('bookkeepingFee','記帳費')}</th><th></th></tr><tr class="filter-row"><th></th><th><select id="clientFilingFilter" class="select" aria-label="篩選申報方式"><option value="">全部申報方式</option>${filingChoices239(state.clients).map(v=>preShipOption291(v,v,f.filingMethod)).join('')}</select></th><th><select id="clientShipFilter" class="select" aria-label="篩選寄送種類"><option value="">寄送種類</option>${['便利帶','便利箱','掛號','親送','交換','其他'].map(x=>`<option ${f.shipType===x?'selected':''}>${x}</option>`).join('')}</select></th><th></th><th><select id="clientAddressFilter" class="select" aria-label="篩選地址來源"><option value="">地址來源</option><option value="設籍地" ${f.addressSource==='設籍地'?'selected':''}>設籍地</option><option value="聯絡地" ${f.addressSource==='聯絡地'?'selected':''}>聯絡地</option></select></th><th><select id="clientRecipientFilter" class="select" aria-label="篩選收件人"><option value="">收件人</option><option value="負責人" ${f.recipientSource==='負責人'?'selected':''}>負責人</option><option value="聯絡人" ${f.recipientSource==='聯絡人'?'selected':''}>聯絡人</option></select></th><th><select id="clientStatusFilter" class="select" aria-label="篩選狀態"><option value="">狀態</option><option value="__normal__" ${f.status==='正常營業'?'selected':''}>正常營業</option><option value="執行業務" ${f.status==='執行業務'?'selected':''}>執行業務</option><option value="暫停" ${f.status==='暫停'?'selected':''}>暫停</option></select></th><th></th><th></th></tr></thead><tbody>${list.map(c=>{const sh=normalizeShip(c.shippingPreset||{}),status=clientBusinessStatus(c),paused=status==='暫停',range=paused?`${fmtDate(c.pauseStart)} ～ ${fmtDate(c.pauseEnd)}`:'';return `<tr><td class="strong">${esc(c.code)}</td><td class="client-profile-cell239"><div class="strong">${esc(c.name)}</div>${c.businessItem?`<div class="muted small">${esc(c.businessItem)}</div>`:''}${clientProfile239(c)}</td><td>${sh.type?statusBadge(sh.type,['便利帶','掛號'].includes(sh.type)?'blue':'gray'):'—'}</td><td class="money strong">${money(clientStickerCount(c))}</td><td>${esc(sh.addressSource==='client'?'客戶資料':sh.addressSource||'—')}${sh.addressText?`<div class="muted small">${esc(sh.addressText)}</div>`:''}</td><td>${esc(sh.recipientName||'—')}${sh.recipientSource?`<div class="muted small">${esc(sh.recipientSource==='client'?'客戶資料':sh.recipientSource)}</div>`:''}</td><td>${paused?`${statusBadge('暫停','yellow')}<div class="muted small">${esc(range)}</div>`:status==='執行業務'?statusBadge('執行業務','green'):'正常營業'}</td><td class="money">${c.bookkeepingFee===''||c.bookkeepingFee==null?'—':money(c.bookkeepingFee)}</td><td><div class="row-actions"><button class="btn small" data-edit-client="${esc(c.id)}">編輯</button><button class="btn small danger" data-delete-client="${esc(c.id)}">刪除</button></div></td></tr>`}).join('')}</tbody></table>`:'<div class="empty">尚未建立客戶</div>';$$('[data-client-sort]').forEach(b=>b.onclick=()=>{const k=b.dataset.clientSort;if(state.clientSort.key===k)state.clientSort.dir=state.clientSort.dir==='asc'?'desc':'asc';else state.clientSort={key:k,dir:'asc'};renderClients()});const bind=(id,key,map=v=>v)=>{$(id)?.addEventListener('change',e=>{state.clientFilters[key]=map(e.target.value);renderClients()})};bind('#clientFilingFilter','filingMethod');bind('#clientShipFilter','shipType');bind('#clientAddressFilter','addressSource');bind('#clientRecipientFilter','recipientSource');bind('#clientStatusFilter','status',v=>v==='__normal__'?'正常營業':v);$$('[data-edit-client]').forEach(b=>b.onclick=()=>openClientModal(clientById(b.dataset.editClient)));$$('[data-delete-client]').forEach(b=>b.onclick=async()=>{const c=clientById(b.dataset.deleteClient);if(await confirm2('刪除客戶',`確定刪除「${c.name}」？此操作不會刪除既有舊期別快照。`,'刪除')){try{await del('clients',c.id);await loadAll();toast('已刪除客戶')}catch(e){toast(e.message||'無法刪除客戶')}}})}
 function shippingOptions229(options,current){
  const choices=options.some(([value])=>value===current)?options:[...options,[current,current]];
  return choices.map(([value,label])=>`<option value="${esc(value)}" ${value===current?'selected':''}>${esc(label)}</option>`).join('');
@@ -3120,7 +3234,7 @@ async function restoreBuiltInTemplate(){const t=state.templates.find(x=>x.id===s
 async function copyNotice(){const pc=currentPC();if(!pc){toast('請先在「本期工作」選擇客戶');return}const content=$('#templatePreview').value;try{await navigator.clipboard.writeText(content)}catch{const ta=$('#templatePreview');ta.select();document.execCommand('copy')}const n={id:uid('notice'),periodId:pc.periodId,periodClientId:pc.id,type:state.templateType,content,sentAt:nowISO(),createdAt:nowISO(),updatedAt:nowISO()};await put('notifications',n);await loadAll();toast('已複製訊息並保留紀錄')}
 function renderPdf(){
  const pval=$('#pdfPeriod')?.value||state.periodId;if($('#pdfPeriod'))$('#pdfPeriod').value=pval||'';const pcs=pcForPeriod(pval);$('#pdfClient').innerHTML=pcs.map(pc=>`<option value="${esc(pc.id)}">${esc(pc.snapshot?.code||'')}｜${esc(pc.snapshot?.name||'')}</option>`).join('');
- const calClient=$('#pdfCalendarClient');if(calClient){const keep=calClient.value||'all';calClient.innerHTML='<option value="all">全部內容</option><option value="none">未指定客戶</option>'+state.clients.slice().sort((a,b)=>String(a.code).localeCompare(String(b.code),'zh-Hant',{numeric:true})).map(c=>`<option value="${esc(c.id)}">${esc(c.code)}｜${esc(c.name)}</option>`).join('');calClient.value=[...calClient.options].some(o=>o.value===keep)?keep:'all'}
+ const calClient=$('#pdfCalendarClient');if(calClient){const keep=calClient.value||'all';calClient.innerHTML='<option value="all">全部內容</option><option value="none">未指定客戶</option>'+state.clients.slice().sort((a,b)=>compareClient243(a.code,b.code)).map(c=>`<option value="${esc(c.id)}">${esc(c.code)}｜${esc(c.name)}</option>`).join('');calClient.value=[...calClient.options].some(o=>o.value===keep)?keep:'all'}
  if($('#pdfCalendarFrom')&&!$('#pdfCalendarFrom').value){const [y,m]=state.calendarMonth.split('-').map(Number);$('#pdfCalendarFrom').value=localDate(new Date(y,m-1,1));$('#pdfCalendarTo').value=localDate(new Date(y,m,0))}
  const recordClient=$('#pdfRecordClient232'),keep=recordClient.value;
  recordClient.innerHTML='<option value="">全部客戶</option>'+recordClientOptions220(keep);
@@ -3174,9 +3288,6 @@ else if(scope==='calendar')b.data.cases=clone(state.cases||[]);
 else if(scope==='clients'||scope==='client'){const ids=new Set(b.data.clients.map(client=>client.id));b.data.cases=clone((state.cases||[]).filter(row=>ids.has(row.clientId)))}
 addContractPartial220(b.data,scope);
 b.data.settings=clone([state.settings]);const selectedCount214=b.data.periodClients.length;try{b.data=closeGroupBackup214(b.data)}catch(e){toast(e.message);return}if(b.data.periodClients.length>selectedCount214)toast('已連同跨期／合併付款關聯資料匯出，共 '+b.data.periodClients.length+' 筆工作紀錄');downloadBlob(new Blob([JSON.stringify(b,null,2)],{type:'application/json'}),`${vatSampleTier?'測試樣本_':''}營業稅部分資料_${localDate()}.taxbackup`)}
-function renderSettings(){const s=state.settings;syncDateMode();$('#setDispatchDays').value=s.dispatchLeadDays??'';$('#billingCompleteMode').value=s.billingCompleteMode||'amount';$('#receiptStatusSettings').innerHTML=(s.receiptStatuses||[]).map((x,i)=>`<div class="form-grid" style="grid-template-columns:1fr auto auto auto;align-items:end;margin-bottom:6px"><div class="field"><label>狀態</label><input class="input rs-name" data-i="${esc(i)}" value="${esc(x.name)}"></div><label class="check-row"><input class="rs-active" data-i="${esc(i)}" type="checkbox" ${x.active!==false?'checked':''}>啟用</label><label class="check-row"><input class="rs-complete" data-i="${esc(i)}" type="checkbox" ${x.complete?'checked':''}>視為完成</label><button class="btn small danger rs-del" data-i="${esc(i)}">刪除</button></div>`).join('');$('#reminderDaysSettings').innerHTML=(s.reminderDays||[]).map((n,i)=>`<div class="form-grid two" style="align-items:end;margin-bottom:6px"><div class="field"><label>提前天數</label><input class="input rd-val" data-i="${esc(i)}" type="number" min="1" value="${esc(n)}"></div><button class="btn small danger rd-del" data-i="${esc(i)}">刪除</button></div>`).join('');$('#courierSettings').innerHTML=(s.couriers||[]).map((x,i)=>`<div style="display:flex;gap:6px;margin-bottom:6px"><input class="input courier-val" data-i="${esc(i)}" value="${esc(x)}"><button class="btn small danger courier-del" data-i="${esc(i)}">刪除</button></div>`).join('');const law=state.laws.find(l=>Number(l.year)===new Date().getFullYear())||state.laws[0]||{};$('#lawYear').value=law.year||new Date().getFullYear();$('#lawInterest').value=law.interest??'';$('#lawDays').value=law.lateEveryDays??3;$('#lawPct').value=law.latePct??1;$('#lawMax').value=law.lateMaxPct??10;$('#lawPeriod').value=law.latePeriodDays??30;$('#prioritySettings').innerHTML=Object.entries(EVENT_LABELS).map(([k,n])=>`<div class="form-grid two" style="align-items:end;margin-bottom:6px"><div class="small">${esc(n)}</div><select class="select pri-val" data-k="${esc(k)}"><option value="urgent" ${s.priorities[k]==='urgent'?'selected':''}>緊急</option><option value="today" ${s.priorities[k]==='today'?'selected':''}>今天要處理</option><option value="tracking" ${s.priorities[k]==='tracking'?'selected':''}>持續追蹤</option></select></div>`).join('');const cfNames={code:'客戶代號',name:'客戶名稱',receipt:'收件狀態',appointment:'預約收件日',payment:'付款狀態',debt:'尚欠金額',taxPaid:'繳納狀態',closed:'結案狀態',priority:'今日優先級'};$('#cardFieldSettings').innerHTML=Object.entries(cfNames).map(([k,n])=>`<label class="check-row"><input class="card-field-opt" data-k="${esc(k)}" type="checkbox" ${s.cardFields[k]!==false?'checked':''}>${n}</label>`).join('');bindSettingsRows()}
-function bindSettingsRows(){$$('.rs-del').forEach(b=>b.onclick=async()=>{if(await confirm2('刪除收件狀態','刪除後舊紀錄中的這個狀態也不再保留。','刪除')){const i=Number(b.dataset.i),deleted=state.settings.receiptStatuses[i];state.settings.receiptStatuses.splice(i,1);for(const pc of state.periodClients)if(pc.receiptStatusId===deleted.id){pc.receiptStatusId='';pc.receiptStatusText='';await put('periodClients',pc)}renderSettings()}});$$('.rd-del').forEach(b=>b.onclick=()=>{state.settings.reminderDays.splice(Number(b.dataset.i),1);renderSettings()});$$('.courier-del').forEach(b=>b.onclick=()=>{state.settings.couriers.splice(Number(b.dataset.i),1);renderSettings()})}
-async function saveSettings(){const s=state.settings;s.dateMode=$('#dateDisplayMode')?.value||s.dateMode||'gregorian';vatPrefs.setItem('vatDateMode',s.dateMode);s.dispatchLeadDays=$('#setDispatchDays').value===''?null:Number($('#setDispatchDays').value);s.billingCompleteMode=$('#billingCompleteMode').value;s.receiptStatuses=$$('.rs-name').map((el,i)=>({...s.receiptStatuses[i],name:el.value.trim(),active:$$('.rs-active')[i].checked,complete:$$('.rs-complete')[i].checked})).filter(x=>x.name);s.reminderDays=[...new Set($$('.rd-val').map(x=>Number(x.value)).filter(x=>x>0))].sort((a,b)=>b-a);s.couriers=$$('.courier-val').map(x=>x.value.trim()).filter(Boolean);s.priorities=Object.fromEntries($$('.pri-val').map(x=>[x.dataset.k,x.value]));s.cardFields=Object.fromEntries($$('.card-field-opt').map(x=>[x.dataset.k,x.checked]));s.updatedAt=nowISO();await put('settings',s);const y=Number($('#lawYear').value);const old=state.laws.find(l=>Number(l.year)===y);await put('laws',{id:String(y),year:y,interest:Number($('#lawInterest').value||0),lateEveryDays:Number($('#lawDays').value||3),latePct:Number($('#lawPct').value||1),lateMaxPct:Number($('#lawMax').value||10),latePeriodDays:Number($('#lawPeriod').value||30),createdAt:old?.createdAt||nowISO(),updatedAt:nowISO()});await loadAll();toast('設定已儲存')}
 async function saveSettingsQuiet(){state.settings.updatedAt=nowISO();await put('settings',state.settings)}
 function openPeriodManager(){const rows=state.periods.slice().sort((a,b)=>b.id.localeCompare(a.id));const html=`<div class="actions" style="justify-content:flex-start;margin-bottom:10px"><button id="newPeriodBtn" class="btn primary">建立新一期</button></div>${rows.length?`<div class="table-wrap"><table><thead><tr><th>期別</th><th>狀態</th><th>本期最晚匯款日</th><th>本期最晚寄出日</th><th>未填寄出日時</th><th></th></tr></thead><tbody>${rows.map(p=>`<tr><td>${esc(periodLabel(p))}</td><td>${esc(p.status)}</td><td>${fmtDate(p.latestRemitDate)}</td><td>${p.latestDispatchDate?fmtDate(p.latestDispatchDate):'—'}</td><td>${effectiveDispatchLeadDays(p)==null?'不自動推算':`預約日前 ${effectiveDispatchLeadDays(p)} 天${p.dispatchLeadDaysOverride==null?'（沿用平常設定）':''}`}</td><td><div class="row-actions"><button class="btn small" data-period-open="${esc(p.id)}">切換</button><button class="btn small" data-period-edit="${esc(p.id)}">本期設定</button>${p.status==='尚未開始'?`<button class="btn small" data-period-start="${esc(p.id)}">開始本期</button>`:''}${p.status!=='已結束'?`<button class="btn small" data-period-close="${esc(p.id)}">結束本期</button>`:''}<button class="btn small danger" data-period-delete="${esc(p.id)}">刪除</button></div></td></tr>`).join('')}</tbody></table></div>`:'<div class="empty">尚未建立期別</div>'}`;showModal('期別管理',html,[{text:'關閉',value:true}],()=>{});setTimeout(()=>{$('#newPeriodBtn').onclick=openNewPeriodModal;$$('[data-period-open]').forEach(b=>b.onclick=()=>{state.periodId=b.dataset.periodOpen;vatPrefs.setItem('vatCurrentPeriod',state.periodId);$('#modalRoot').classList.remove('show');renderAll()});$$('[data-period-edit]').forEach(b=>b.onclick=()=>openPeriodSettings(state.periods.find(p=>p.id===b.dataset.periodEdit)));$$('[data-period-start]').forEach(b=>b.onclick=async()=>{const p=state.periods.find(x=>x.id===b.dataset.periodStart);p.status='進行中';p.updatedAt=nowISO();await put('periods',p);await loadAll();openPeriodManager()});$$('[data-period-close]').forEach(b=>b.onclick=()=>attemptClosePeriod(b.dataset.periodClose));$$('[data-period-delete]').forEach(b=>b.onclick=()=>deletePeriodData(b.dataset.periodDelete))},0)}
 async function deletePeriodData(id){const p=state.periods.find(x=>x.id===id);if(!p)return;if(!await confirm2('刪除本期工作',`確定刪除「${periodLabel(p)}」？本期客戶工作、通知與已完成紀錄都會一併刪除；客戶庫不受影響。`,'刪除本期'))return;for(const x of state.periodClients.filter(x=>x.periodId===id))await del('periodClients',x.id);for(const x of state.notifications.filter(x=>x.periodId===id))await del('notifications',x.id);for(const x of state.completed.filter(x=>x.periodId===id))await del('completed',x.id);await del('periods',id);if(state.periodId===id){state.periodId=null;state.selectedPCId=null;vatPrefs.removeItem('vatCurrentPeriod')}await loadAll();if(state.periodId)vatPrefs.setItem('vatCurrentPeriod',state.periodId);toast('本期工作已刪除');openPeriodManager()}
@@ -3290,7 +3401,7 @@ function renderCalendar(){
   if(!$('#calendarGrid'))return;const f=state.calendarFilters||{};
   $('#calendarMonthTab').classList.toggle('active',state.calendarView==='month');$('#calendarListTab').classList.toggle('active',state.calendarView==='list');$('#calendarMonthPane').classList.toggle('hidden',state.calendarView!=='month');$('#calendarListPane').classList.toggle('hidden',state.calendarView!=='list');
   $('#calendarSearch').value=f.q||'';$('#calendarDateFrom').value=f.from||'';$('#calendarDateTo').value=f.to||'';
-  const oldClient=f.clientId||'';$('#calendarClientFilter').innerHTML='<option value="">全部客戶</option>'+state.clients.slice().sort((a,b)=>String(a.code).localeCompare(String(b.code),'zh-Hant',{numeric:true})).map(c=>`<option value="${esc(c.id)}" ${c.id===oldClient?'selected':''}>${esc(c.code)}｜${esc(c.name)}</option>`).join('');
+  const oldClient=f.clientId||'';$('#calendarClientFilter').innerHTML='<option value="">全部客戶</option>'+state.clients.slice().sort((a,b)=>compareClient243(a.code,b.code)).map(c=>`<option value="${esc(c.id)}" ${c.id===oldClient?'selected':''}>${esc(c.code)}｜${esc(c.name)}</option>`).join('');
   const month=state.calendarView==='month';
   $('#calendarSource230').value=f.source||'';
   $('#calendarSort').value=state.calendarSort||'asc';
@@ -3308,7 +3419,7 @@ function noteCardHtml(n){const c=clientById(n.clientId),st=calendarReminderState
 function closeCalendarDrawer(){$('#calendarDrawer')?.classList.remove('show');$('#calendarDrawer')?.setAttribute('aria-hidden','true')}
 function bindCalendarNoteActions(){$$('[data-note-edit]').forEach(b=>b.onclick=e=>{e.stopPropagation();openCalendarNoteModal(state.calendarNotes.find(n=>n.id===b.dataset.noteEdit))});$$('[data-note-delete]').forEach(b=>b.onclick=e=>{e.stopPropagation();deleteCalendarNote(b.dataset.noteDelete)})}
 async function deleteCalendarNote(id){const n=state.calendarNotes.find(x=>x.id===id);if(!n)return;if(!await confirm2('刪除記事','確定刪除這筆記事？','刪除'))return;await put('calendarHistory',{id:uid('calh'),noteId:n.id,action:'刪除',at:nowISO(),before:clone(n),after:null,createdAt:nowISO(),updatedAt:nowISO()});await del('calendarNotes',n.id);await loadAll();renderCalendar();if($('#calendarDrawer').classList.contains('show'))openCalendarDrawer(state.calendarSelectedDate);toast('記事已刪除')}
-function openCalendarNoteModal(note=null,presetDate=null){const isEdit=!!note,n=note||{},date=n.date||presetDate||state.calendarSelectedDate||localDate(),time=n.time||new Date().toTimeString().slice(0,5);const html=`<div class="form-grid two"><div class="field"><label>日期</label><input id="noteDate" class="input" type="date" value="${esc(date)}"></div><div class="field"><label>時間</label><input id="noteTime" class="input" type="time" value="${esc(time)}"></div><div class="field span-2"><label>客戶（選填）</label><select id="noteClient" class="select"><option value="">不指定客戶</option>${state.clients.slice().sort((a,b)=>String(a.code).localeCompare(String(b.code),'zh-Hant',{numeric:true})).map(c=>`<option value="${esc(c.id)}" ${c.id===n.clientId?'selected':''}>${esc(c.code)}｜${esc(c.name)}</option>`).join('')}</select></div><div class="field span-2"><label>記事內容</label><textarea id="noteContent" class="textarea" style="min-height:130px">${esc(n.content||'')}</textarea></div></div><div class="check-row" style="margin-top:9px"><input id="noteReminderEnabled" type="checkbox" ${n.reminderEnabled?'checked':''}><label for="noteReminderEnabled">設定提醒</label></div><div id="noteReminderFields" class="form-grid two ${n.reminderEnabled?'':'hidden'}" style="margin-top:5px"><div class="field"><label>提醒日期</label><input id="noteReminderDate" class="input" type="date" value="${esc(n.reminderDate||date)}"></div><div class="field"><label>提醒時間</label><input id="noteReminderTime" class="input" type="time" value="${esc(n.reminderTime||time)}"></div></div>`;showModal(isEdit?'編輯記事':'新增記事',html,[{text:'取消',value:false},{text:'儲存',value:true,cls:'primary'}],async ok=>{if(!ok)return;const content=$('#noteContent').value.trim(),nd=$('#noteDate').value,nt=$('#noteTime').value;if(!nd||!nt||!content){toast('請填日期、時間與記事內容');return}const enabled=$('#noteReminderEnabled').checked,rd=enabled?$('#noteReminderDate').value:'',rt=enabled?$('#noteReminderTime').value:'';if(enabled&&(!rd||!rt)){toast('請填提醒日期與時間');return}const before=isEdit?clone(note):null,next={id:note?.id||uid('cal'),date:nd,time:nt,clientId:$('#noteClient').value||'',content,reminderEnabled:enabled,reminderDate:rd,reminderTime:rt,reminderCompletedAt:note?.reminderCompletedAt||'',createdAt:note?.createdAt||nowISO(),updatedAt:nowISO()};if(isEdit&&(note.reminderEnabled!==enabled||note.reminderDate!==rd||note.reminderTime!==rt))next.reminderCompletedAt='';await put('calendarNotes',next);if(isEdit&&JSON.stringify(before)!==JSON.stringify(next))await put('calendarHistory',{id:uid('calh'),noteId:next.id,action:'編輯',at:nowISO(),before,after:clone(next),createdAt:nowISO(),updatedAt:nowISO()});await loadAll();state.calendarMonth=nd.slice(0,7);state.calendarSelectedDate=nd;renderCalendar();if($('#calendarDrawer').classList.contains('show'))openCalendarDrawer(nd);toast(isEdit?'記事已更新':'記事已新增')});setTimeout(()=>{$('#noteReminderEnabled').onchange=()=>$('#noteReminderFields').classList.toggle('hidden',!$('#noteReminderEnabled').checked)},0)}
+function openCalendarNoteModal(note=null,presetDate=null){const isEdit=!!note,n=note||{},date=n.date||presetDate||state.calendarSelectedDate||localDate(),time=n.time||new Date().toTimeString().slice(0,5);const html=`<div class="form-grid two"><div class="field"><label>日期</label><input id="noteDate" class="input" type="date" value="${esc(date)}"></div><div class="field"><label>時間</label><input id="noteTime" class="input" type="time" value="${esc(time)}"></div><div class="field span-2"><label>客戶（選填）</label><select id="noteClient" class="select"><option value="">不指定客戶</option>${state.clients.slice().sort((a,b)=>compareClient243(a.code,b.code)).map(c=>`<option value="${esc(c.id)}" ${c.id===n.clientId?'selected':''}>${esc(c.code)}｜${esc(c.name)}</option>`).join('')}</select></div><div class="field span-2"><label>記事內容</label><textarea id="noteContent" class="textarea" style="min-height:130px">${esc(n.content||'')}</textarea></div></div><div class="check-row" style="margin-top:9px"><input id="noteReminderEnabled" type="checkbox" ${n.reminderEnabled?'checked':''}><label for="noteReminderEnabled">設定提醒</label></div><div id="noteReminderFields" class="form-grid two ${n.reminderEnabled?'':'hidden'}" style="margin-top:5px"><div class="field"><label>提醒日期</label><input id="noteReminderDate" class="input" type="date" value="${esc(n.reminderDate||date)}"></div><div class="field"><label>提醒時間</label><input id="noteReminderTime" class="input" type="time" value="${esc(n.reminderTime||time)}"></div></div>`;showModal(isEdit?'編輯記事':'新增記事',html,[{text:'取消',value:false},{text:'儲存',value:true,cls:'primary'}],async ok=>{if(!ok)return;const content=$('#noteContent').value.trim(),nd=$('#noteDate').value,nt=$('#noteTime').value;if(!nd||!nt||!content){toast('請填日期、時間與記事內容');return}const enabled=$('#noteReminderEnabled').checked,rd=enabled?$('#noteReminderDate').value:'',rt=enabled?$('#noteReminderTime').value:'';if(enabled&&(!rd||!rt)){toast('請填提醒日期與時間');return}const before=isEdit?clone(note):null,next={id:note?.id||uid('cal'),date:nd,time:nt,clientId:$('#noteClient').value||'',content,reminderEnabled:enabled,reminderDate:rd,reminderTime:rt,reminderCompletedAt:note?.reminderCompletedAt||'',createdAt:note?.createdAt||nowISO(),updatedAt:nowISO()};if(isEdit&&(note.reminderEnabled!==enabled||note.reminderDate!==rd||note.reminderTime!==rt))next.reminderCompletedAt='';await put('calendarNotes',next);if(isEdit&&JSON.stringify(before)!==JSON.stringify(next))await put('calendarHistory',{id:uid('calh'),noteId:next.id,action:'編輯',at:nowISO(),before,after:clone(next),createdAt:nowISO(),updatedAt:nowISO()});await loadAll();state.calendarMonth=nd.slice(0,7);state.calendarSelectedDate=nd;renderCalendar();if($('#calendarDrawer').classList.contains('show'))openCalendarDrawer(nd);toast(isEdit?'記事已更新':'記事已新增')});setTimeout(()=>{$('#noteReminderEnabled').onchange=()=>$('#noteReminderFields').classList.toggle('hidden',!$('#noteReminderEnabled').checked)},0)}
 function openCalendarNoteMore(id){const n=state.calendarNotes.find(x=>x.id===id);if(!n)return;showModal('記事操作',`<div class="strong">${fmtDate(n.date)} ${esc(n.time)}</div><div class="muted small" style="margin-top:4px;white-space:pre-wrap">${esc(n.content)}</div>`,[{text:'取消',value:false},{text:'刪除',value:'delete',cls:'danger'}],async v=>{if(v!=='delete')return;if(!await confirm2('刪除記事','確定刪除這筆記事？','刪除'))return;await put('calendarHistory',{id:uid('calh'),noteId:n.id,action:'刪除',at:nowISO(),before:clone(n),after:null,createdAt:nowISO(),updatedAt:nowISO()});await del('calendarNotes',n.id);await loadAll();renderCalendar();if($('#calendarDrawer').classList.contains('show'))openCalendarDrawer(state.calendarSelectedDate);toast('記事已刪除')})}
 async function cleanCalendarMonth(key=state.calendarMonth){const notes=(state.calendarNotes||[]).filter(n=>n.date.startsWith(key)&&calendarSource230(n)==='note');if(!notes.length){toast('這個月份沒有記事');return}const title=calendarMonthTitle(key);if(!await confirm2('清理本月',`將刪除 ${title} 全部 ${notes.length} 筆記事。`,'繼續'))return;if(!await confirm2('再次確認',`確定刪除 ${notes.length} 筆記事？清理操作會留下紀錄。`,'確認清理'))return;await put('calendarHistory',{id:uid('calh'),noteId:'',action:'清理月份',month:key,count:notes.length,at:nowISO(),before:clone(notes),after:null,createdAt:nowISO(),updatedAt:nowISO()});for(const n of notes)await del('calendarNotes',n.id);await loadAll();closeCalendarDrawer();toast(`已清理 ${notes.length} 筆記事`)}
 function openCalendarHistory(){const rows=(state.calendarHistory||[]).slice().sort((a,b)=>String(b.at).localeCompare(String(a.at)));const html=rows.length?`<div style="max-height:480px;overflow:auto">${rows.map(h=>`<div class="history-item"><div class="strong small">${esc(h.action)}</div><div class="muted small">${fmtDateTime(h.at)}${h.month?`｜${esc(h.month)}`:''}${h.count!=null?`｜${h.count} 筆`:''}</div>${h.before&&!Array.isArray(h.before)?`<div class="small" style="margin-top:3px">${esc(h.before.content||'')}</div>`:''}</div>`).join('')}</div>`:'<div class="empty">尚無操作紀錄</div>';showModal('日曆記事操作紀錄',html,[{text:'關閉',value:false}],()=>{})}
@@ -3853,7 +3964,10 @@ function switchView(v){if(v!=='work')closePreShipFilter291();state.view=v;if(v!=
 function wire(){
   $$('.nav-btn').forEach(b=>b.onclick=()=>switchView(b.dataset.view));$$('[data-go]').forEach(b=>b.onclick=()=>switchView(b.dataset.go));
   $('#dateModeBtn').onclick=async()=>{const retain=workDirty210();state.settings.dateMode=currentDateMode()==='roc'?'gregorian':'roc';vatPrefs.setItem('vatDateMode',state.settings.dateMode);await saveSettingsQuiet();syncDateMode();state.workDateRefresh229=retain;try{renderAll()}finally{state.workDateRefresh229=false}};
-  $('#themeBtn').onclick=async()=>{state.settings.theme=document.documentElement.dataset.theme==='dark'?'light':'dark';vatPrefs.setItem('vatTheme',state.settings.theme);await saveSettingsQuiet();syncTheme()};
+  $('#themeBtn').onclick=async()=>{
+   sessionTheme243=document.documentElement.dataset.theme==='dark'?'light':'dark';
+   if(state.settings.rememberTheme===false){syncTheme();return;}
+   state.settings.theme=sessionTheme243;vatPrefs.setItem('vatTheme',state.settings.theme);await saveSettingsQuiet();syncTheme()};
   $('#topPeriod').onchange=()=>{state.periodId=$('#topPeriod').value;vatPrefs.setItem('vatCurrentPeriod',state.periodId);state.selectedPCId=null;state.workFilters=[];state.workQuick229='';renderAll()};
   bindGlobalSearch226();
   $('#clientSearch').oninput=renderClients;$('#addClientBtn').onclick=()=>openClientModal();$('#bulkImportBtn').onclick=openBulkImport;$('#downloadTemplateBtn').onclick=xlsxTemplate;
@@ -3872,7 +3986,7 @@ function wire(){
   $('#exportTemplateAllBtn').onclick=()=>{$$('.txt-template-choice').forEach(o=>o.checked=true);renderTxtClientOptions();updateExportSummary()};$('#exportTemplateClearBtn').onclick=()=>{$$('.txt-template-choice').forEach(o=>o.checked=false);renderTxtClientOptions();updateExportSummary()};$('#txtSelectAllBtn').onclick=()=>{$$('#txtClients option').forEach(o=>o.selected=true);updateExportSummary()};$('#txtClearBtn').onclick=()=>{$$('#txtClients option').forEach(o=>o.selected=false);updateExportSummary()};$('#txtClientSearch').oninput=renderTxtClientOptions;$('#exportTxtBtn').onclick=exportTemplateTxt;
 
   $('#pdfScope').onchange=()=>{togglePdfFields();renderPdf()};$('#pdfPeriod').onchange=renderPdf;$('#pdfSection').onchange=()=>{togglePdfFields();renderPdf()};$('#pdfAccountingMissingMode').onchange=renderPdf;$('#exportPdfBtn').onclick=buildPdf;$('#fullBackupBtn').onclick=()=>downloadBackup();$('#restoreMergeBtn').onclick=()=>restoreFile('merge');$('#restoreOverwriteBtn').onclick=()=>restoreFile('overwrite');$('#partialScope').onchange=renderPartialOptions;$('#partialExportBtn').onclick=partialExport;$('#partialImportFile').onchange=async e=>{const f=e.target.files[0];if(!f)return;try{await mergeBackup(await fileJson(f))}catch{toast('無法讀取部分資料檔')}};
-  $('#addReceiptStatusBtn').onclick=()=>{state.settings.receiptStatuses.push({id:uid('st'),name:'新狀態',complete:false,active:true});renderSettings()};$('#addReminderDayBtn').onclick=()=>{state.settings.reminderDays.push(1);renderSettings()};$('#addCourierBtn').onclick=()=>{state.settings.couriers.push('新方式');renderSettings()};$('#saveSettingsBtn').onclick=saveSettings;window.onafterprint=()=>{$('#printRoot').innerHTML=''};
+  window.onafterprint=()=>{$('#printRoot').innerHTML=''};
 }
 function miniDockButtonsV29(){
   const box=document.getElementById('sidebarMiniActions');
@@ -4079,7 +4193,7 @@ function workTasks210(){const rows=[];for(const pc of state.periodClients){for(c
 }
 function selectedTask210(key){return workTasks210().find(x=>x.key===key)||null}
 function taskList210(){const f=taskRuntime210,q=f.q.trim().toLocaleLowerCase();return workTasks210().filter(x=>(f.scope==='all'||!x.periodId||x.periodId===state.periodId)&&(!f.kind||x.kind===f.kind)&&(!f.client||x.clientId===f.client)&&(!q||[x.clientName,x.clientCode,x.name,x.note,x.sourceLabel].join(' ').toLocaleLowerCase().includes(q)))}
-function filteredTasks210(){const f=taskRuntime210;return taskList210().filter(x=>f.status==='all'||(f.status==='done'?x.status==='done':f.status==='scheduled'?x.status!=='done'&&x.plan.date:x.status!=='done')).sort((a,b)=>{if(f.status==='done')return String(b.completedAt).localeCompare(String(a.completedAt));return (a.plan.date||'9999').localeCompare(b.plan.date||'9999')||(a.plan.time||'').localeCompare(b.plan.time||'')||String(a.clientCode).localeCompare(String(b.clientCode),'zh-Hant',{numeric:true})||String(a.createdAt).localeCompare(String(b.createdAt))||a.key.localeCompare(b.key,'zh-Hant',{numeric:true})})}
+function filteredTasks210(){const f=taskRuntime210;return taskList210().filter(x=>f.status==='all'||(f.status==='done'?x.status==='done':f.status==='scheduled'?x.status!=='done'&&x.plan.date:x.status!=='done')).sort((a,b)=>{if(f.status==='done')return String(b.completedAt).localeCompare(String(a.completedAt));return (a.plan.date||'9999').localeCompare(b.plan.date||'9999')||(a.plan.time||'').localeCompare(b.plan.time||'')||compareClient243(a.clientCode,b.clientCode)||String(a.createdAt).localeCompare(String(b.createdAt))||a.key.localeCompare(b.key,'zh-Hant',{numeric:true})})}
 function validatePlan210(plan){if(plan.time&&!plan.date)throw new Error('填寫時間前，請先選擇預計處理日期');if(plan.reminderEnabled&&(!plan.date||!plan.reminderDate||!plan.reminderTime))throw new Error('提醒需有預計處理日期、提醒日期與時間');}
 async function changeTasks210(keys,changes){const rows=keys.map(selectedTask210);if(rows.some(x=>!x))throw new Error('來源資料已變更，請重新整理待辦');if(rows.some(x=>x.locked))throw new Error('選取資料含已結束期別，請先解鎖該期再修改');const pcMap=new Map(),ops=[],t=nowISO();
  for(const row of rows){let item;if(row.kind==='manual')item=clone((state.workTasks||[]).find(x=>x.id===row.itemId));else{if(!pcMap.has(row.pcId))pcMap.set(row.pcId,clone(state.periodClients.find(x=>x.id===row.pcId)));item=pcMap.get(row.pcId)[row.kind==='missing'?'accountingMissingDocs':'accountingReturnItems'].find(x=>x.id===row.itemId)}
@@ -4183,7 +4297,7 @@ function taskStatusHtml210(x){const done=x.status==='done';return `<span class="
 function renderWorkTasks210(){const root=$('#workTaskPane210');if(!root)return;const f=taskRuntime210,system=f.tab==='system';root.hidden=system;$('#systemTaskPane210').hidden=!system;$$('[data-today-tab210]').forEach(b=>{b.classList.toggle('active',b.dataset.todayTab210===f.tab);b.setAttribute('aria-selected',String(b.dataset.todayTab210===f.tab));b.tabIndex=b.dataset.todayTab210===f.tab?0:-1});$('#newWorkTask210').hidden=system;$('#printWorkTasks210').hidden=system;
  const rows=filteredTasks210(),list=taskList210(),current=new Set(rows.map(x=>x.key));f.selected=new Set([...f.selected].filter(k=>current.has(k)));const pages=Math.max(1,Math.ceil(rows.length/f.size));f.page=Math.max(1,Math.min(f.page,pages));const visible=rows.slice((f.page-1)*f.size,f.page*f.size);
  for(const [id,key] of [['taskSearch210','q'],['taskKind210','kind'],['taskScope210','scope']])if($('#'+id)&&$('#'+id).value!==f[key])$('#'+id).value=f[key];
- const clientOptions=[...new Map(workTasks210().filter(x=>x.clientId&&(f.scope==='all'||!x.periodId||x.periodId===state.periodId)).map(x=>[x.clientId,x])).values()].sort((a,b)=>String(a.clientCode).localeCompare(String(b.clientCode),'zh-Hant',{numeric:true}));$('#taskClient210').innerHTML='<option value="">全部客戶</option>'+clientOptions.map(x=>`<option value="${esc(x.clientId)}">${esc(x.clientCode)} ${esc(x.clientName)}</option>`).join('');$('#taskClient210').value=f.client;
+ const clientOptions=[...new Map(workTasks210().filter(x=>x.clientId&&(f.scope==='all'||!x.periodId||x.periodId===state.periodId)).map(x=>[x.clientId,x])).values()].sort((a,b)=>compareClient243(a.clientCode,b.clientCode));$('#taskClient210').innerHTML='<option value="">全部客戶</option>'+clientOptions.map(x=>`<option value="${esc(x.clientId)}">${esc(x.clientCode)} ${esc(x.clientName)}</option>`).join('');$('#taskClient210').value=f.client;
  const counts={open:list.filter(x=>x.status!=='done').length,scheduled:list.filter(x=>x.status!=='done'&&x.plan.date).length,done:list.filter(x=>x.status==='done').length,all:list.length};for(const b of $$('[data-task-status210]')){const k=b.dataset.taskStatus210;b.classList.toggle('active',f.status===k);b.setAttribute('aria-pressed',String(f.status===k));b.querySelector('span').textContent=counts[k]}
  $('#taskResultCount210').textContent=`${rows.length} 筆${f.scope==='all'?' · 全部期別':' · 目前期別與未指定期別'}`;
  $('#taskTableBody210').innerHTML=visible.length?visible.map(x=>`<tr data-task-row210="${esc(x.key)}" class="${f.selected.has(x.key)?'selected':''}"><td><input class="task-check210" type="checkbox" data-task-check210="${esc(x.key)}" aria-label="選取 ${esc(x.name)}" ${f.selected.has(x.key)?'checked':''}></td><td><div class="task-client-name210">${esc(x.clientName||'一般待辦')}</div><div class="task-secondary210">${esc(x.clientCode)}${x.clientCode?' · ':''}${esc(taskPeriodLabel210(x.periodId))}</div></td><td><button class="task-title210" data-task-open210="${esc(x.key)}">${esc(x.name||'未命名')}</button>${x.note?`<div class="task-excerpt210" title="${esc(x.note)}">${esc(x.note)}</div>`:''}${x.inherited?'<span class="task-lineage210">跨期承接</span>':''}</td><td>${esc(TASK_KINDS210[x.kind])}</td><td class="task-date-cell210">${x.plan.date?`<button class="task-date-link210" data-task-calendar210="${esc(x.key)}">${esc(planLabel210(x))}</button>`:`<button class="task-date-link210 muted" data-task-plan210="${esc(x.key)}">安排日期</button>`}${x.status==='done'?`${x.completedAt?`<button class="task-actual-link210" data-task-calendar210="${esc(x.key)}" data-event-kind210="completed">實際 ${esc(fmtDateTime(x.completedAt))}</button>`:'<div class="task-secondary210">完成時間未記錄</div>'}`:x.plan.date&&x.plan.date<localDate()?'<div class="task-overdue210">已過預計日</div>':''}</td><td>${taskStatusHtml210(x)}</td><td class="task-row-action210"><button class="btn small" data-task-open210="${esc(x.key)}" title="開啟${esc(x.name)}">處理</button></td></tr>`).join(''):'<tr><td colspan="7"><div class="task-empty210"><strong>目前沒有符合條件的待辦</strong><div>可清除篩選，或新增其他待辦；缺件與待歸資料會從帳務處理帶入。</div><button class="btn small" data-task-clear210>清除篩選</button></div></td></tr>';
@@ -4269,7 +4383,7 @@ async function commitBackupMerge211(b,choice){
  validateBackupReferences211(data);await writeBatch210(ops,{linkMode218:'restore'});
 }
 
-restoreFile=async function(mode){const f=$('#restoreFile').files[0];if(!f){toast('請先選擇備份檔');return}let b;try{b=await fileJson(f);validateBackup210(b)}catch(e){toast(e.message||'無法讀取備份');return}if(mode!=='overwrite')return mergeBackup(b);if(b.kind!=='full'){toast('部分資料不能完整覆蓋，請使用「合併」或選擇完整備份');return}if(!await confirm2('完整覆蓋',`將以備份取代目前資料，包含工作待辦、客戶、期別與通知。備份內自訂待辦 ${(b.data.workTasks||[]).length} 筆、案件 ${(b.data.cases||[]).length} 筆、合約 ${(b.data.contracts||[]).length} 筆。`,'繼續'))return;await downloadBackup('覆蓋前安全備份');if(!await confirm2('請確認安全備份已保存','請確認剛下載的安全備份已保存在電腦，再繼續覆蓋。舊版完整備份若沒有案件、合約或自訂待辦，還原後該區會清空。','確認已保存並覆蓋'))return;const ops=[];for(const s of STORES){ops.push({store:s,action:'clear'});for(const x of b.data[s]||[])ops.push({store:s,value:x})}try{await writeBatch210(ops);await loadAll();toast('完整還原完成')}catch(e){toast('還原未完成，交易已取消；請保留安全備份');console.error(e)}};
+restoreFile=async function(mode){const f=$('#restoreFile').files[0];if(!f){toast('請先選擇備份檔');return}let b;try{b=await fileJson(f);validateBackup210(b)}catch(e){toast(e.message||'無法讀取備份');return}if(mode!=='overwrite')return mergeBackup(b);if(b.kind!=='full'){toast('部分資料不能完整覆蓋，請使用「合併」或選擇完整備份');return}if(!await confirm2('完整覆蓋',`將以備份取代目前資料，包含工作待辦、客戶、期別與通知。備份內自訂待辦 ${(b.data.workTasks||[]).length} 筆、案件 ${(b.data.cases||[]).length} 筆、合約 ${(b.data.contracts||[]).length} 筆。`,'繼續'))return;await downloadBackup('覆蓋前安全備份');if(!await confirm2('請確認安全備份已保存','請確認剛下載的安全備份已保存在電腦，再繼續覆蓋。舊版完整備份若沒有案件、合約或自訂待辦，還原後該區會清空。','確認已保存並覆蓋'))return;const ops=[];for(const s of STORES){ops.push({store:s,action:'clear'});for(const x of b.data[s]||[])ops.push({store:s,value:x})}try{await writeBatch210(ops);settingsUI243.dirty.clear();settingsUI243.removed.clear();settingsUI243.key='';settingStatus243();await loadAll();toast('完整還原完成')}catch(e){toast('還原未完成，交易已取消；請保留安全備份');console.error(e)}};
 const originalMerge210=mergeBackup;
 mergeBackup=async function(b){try{validateBackup210(b)}catch(e){toast(e.message);return}return originalMerge210(b)};
 
@@ -5314,9 +5428,7 @@ function vatGlobalMount217(){
  $('#globalSearch')?.setAttribute('aria-label','搜尋全部客戶');
  // Settings becomes a category workspace; existing controls and save behavior are retained.
  const settings=$('#view-settings'),grid=settings?.querySelector(':scope>.grid');
- if(grid){const cards=[...grid.children],nav=vatElement214('nav','vat-settings-nav217');nav.setAttribute('aria-label','設定分類');grid.before(nav);grid.classList.add('vat-settings-content217');
-  cards.forEach((card,i)=>{const title=card.querySelector('.card-h')?.textContent.trim()||`設定 ${i+1}`,b=vatElement214('button','btn',title);b.type='button';b.setAttribute('aria-controls','settingPanel217-'+i);card.id='settingPanel217-'+i;b.onclick=()=>{cards.forEach((c,j)=>c.hidden=j!==i);[...nav.children].forEach((n,j)=>{n.classList.toggle('active',j===i);n.setAttribute('aria-pressed',String(j===i));});};nav.append(b);});nav.firstElementChild?.click();
- }
+ if(grid)mountSettings243(settings,grid);
  // Restore stays visually separated from export and keeps its safety text visible.
  $('#view-backup')?.querySelectorAll(':scope>.grid>.card').forEach((card,i)=>{const h=card.querySelector('.card-h');if(h)h.dataset.step217=String(i+1);});
  vatWorkCompose217();vatHelp217();
@@ -6300,6 +6412,7 @@ function createLeaseWithholding238(){
 if(typeof module!=='undefined'&&module.exports)module.exports={createLeaseWithholding238};
 
 /* Shared client folders and compact record details for cases and contracts. */
+const compareClient243=new Intl.Collator('zh-Hant',{numeric:true}).compare;
 function recordFacts220(facts) {
  const values=facts.filter(([,value])=>value&&String(value).trim()&&value!=='—');
  if(!values.length)return '';
@@ -6401,7 +6514,7 @@ function clientFolders222({host,pager,runtime,matched,all,kind,columns,makeRow,r
  const otherKind=kind==='案件'?'合約':'案件';
  const folders=[...groups].sort(([a],[b])=>{
   const label=id=>clients.get(id)?.code||clients.get(id)?.name||id;
-  return label(a).localeCompare(label(b),'zh-Hant',{numeric:true})||a.localeCompare(b);
+  return compareClient243(label(a),label(b))||a.localeCompare(b);
  });
  const revealIds=runtime.revealIds;
  if(revealIds?.size){
@@ -6491,7 +6604,7 @@ function recordPage220(host,runtime,total,render,name) {
  });
 }
 function recordClientOptions220(selected) {
- return state.clients.slice().sort((a,b)=>String(a.code||a.name||'').localeCompare(String(b.code||b.name||''),'zh-Hant',{numeric:true}))
+ return state.clients.slice().sort((a,b)=>compareClient243(a.code||a.name||'',b.code||b.name||''))
   .map(client=>`<option value="${esc(client.id)}" ${client.id===selected?'selected':''}>${esc([client.code,client.name].filter(Boolean).join(' · '))}</option>`).join('');
 }
 
@@ -7132,6 +7245,10 @@ function mountLeaseTerms241(draft,get){
   }catch(error){for(const node of all)node.querySelector('output').textContent=error.message;}
  }
  function refresh(){
+  if(get('lessorKind').value==='owned'){
+   $('#leaseCompanyTerms241').hidden=$('#leaseIndividualTerms241').hidden=true;
+   return;
+  }
   const individual=get('lessorKind').value==='individual';
   const grouped=mode.value==='grouped';
   mode.closest('.field').querySelector('label').textContent=individual?'既有公司發票':'公司給付方式／租金發票';
@@ -7401,6 +7518,7 @@ function renderContracts220() {
  const statusById=new Map(all.map(({row,status})=>[row.id,status]));
  const cache=new Map();
  const progress=row=>{
+  if(contractEngine220.owned(row))return null;
   if(!cache.has(row))cache.set(row,contractEngine220.leaseProgress(row,today));
   return cache.get(row);
  };
@@ -7427,7 +7545,7 @@ function renderContracts220() {
    extra:owned?'':leaseSummary224(row),
    facts:[...(isLease&&!owned?[['給付方式',row.rental?.kind==='individual'?'每月 '+(row.rentInstallments||1)+' 次':row.lease?.rentInvoices?.length?'多月一次開立':'逐月開立']]:[]),
     ['出租對象',row.rental?[lessorLabel240(row),owned?'':row.rental.name].filter(Boolean).join(' · '):''],
-    ['租賃地址',row.rental?.address],['出租方聯絡方式',owned?'':row.rental?.contact],
+    [owned?'據點地址':'租賃地址',row.rental?.address],['出租方聯絡方式',owned?'':row.rental?.contact],
     ['提醒狀態',row.reminderEnabled?taskStatus:''],['待辦',row.reminderEnabled?row.task:''],
     ...(previous?[['上期合約',previous.title+' · '+fmtDate(previous.endDate)]]:row.previousContractId?[['上期合約','找不到上期，請在管理合約核對']]:[]),
     ...(next?[['續約期間',fmtDate(next.startDate)+' ～ '+fmtDate(next.endDate)]]:[])],note:row.note,
@@ -7562,7 +7680,10 @@ function openContract220(id,renewalFrom=null,initialPane='basic') {
   rental:{kind:get('lessorKind').value,name:get('lessorName').value,address:get('rentalAddress').value,contact:get('lessorContact').value},
   ...(existing?.leaseNotices?{leaseNotices:existing.leaseNotices}:{})});
  const term=$('#contractRenewTerm221');
- if(renewalFrom)get('clientId').disabled=true;
+ if(renewalFrom){
+  get('clientId').disabled=true;
+  get('lessorKind').querySelector('[value=owned]').disabled=true;
+ }
  if(term){
   if(!draft.endDate)term.value='';
   const updateTerm=()=>{
@@ -7602,6 +7723,10 @@ function openContract220(id,renewalFrom=null,initialPane='basic') {
  function updatePreview(){
   const personal=get('lessorKind').value==='individual',owned=get('lessorKind').value==='owned';
   modal.classList.toggle('owned-contract242',owned);
+  for(const node of modal.querySelectorAll('.lease-terms241,.record-reminder-settings227,.contract-costs231,.lease-tabs224')){
+   node.hidden=owned;
+   node.inert=owned;
+  }
   $('#ownedHint242').hidden=!owned;
   for(const key of ['lessorName','lessorContact'])get(key).closest('.field').hidden=owned;
   get('endDate').required=!owned;
@@ -7610,7 +7735,7 @@ function openContract220(id,renewalFrom=null,initialPane='basic') {
   const paid=get('rentPaidThrough');
   paid.min=get('startDate').value.slice(0,7);
   paid.max=get('endDate').value.slice(0,7);
-  paid.closest('.lease-paid-field240').hidden=!(personal||get('categoryId').value==='lease'||draft.lease||paid.value||get('monthlyRent')?.value);
+  paid.closest('.lease-paid-field240').hidden=owned||!(personal||get('categoryId').value==='lease'||draft.lease||paid.value||get('monthlyRent')?.value);
   if(rentPanel)get('rentBasis').closest('.field').hidden=personal;
   lease?.syncMode();
   terms.refresh();
@@ -7622,7 +7747,7 @@ function openContract220(id,renewalFrom=null,initialPane='basic') {
   try{date=contractEngine220.reminderDate(get('endDate').value,get('leadMonths').value);}catch{}
   $('#contractReminderFields222').hidden=!get('reminderEnabled').checked;
   $('#contractPreviewDate220').textContent=get('reminderEnabled').checked&&date?'提醒日 '+fmtDate(date):'';
-  if(depositPanel)updateNewDepositPreview();
+  if(depositPanel&&!owned)updateNewDepositPreview();
   const context=$('#contractManagerContext228');
   if(context)context.textContent=[clientById(get('clientId').value)?.name,get('title').value.trim()].filter(Boolean).join(' · ');
  }
@@ -7750,7 +7875,7 @@ function openContract220(id,renewalFrom=null,initialPane='basic') {
   remove.onclick=()=>{if(!busy&&window.confirm(existing.previousContractId?'確定刪除這一期？上期會恢復原有狀態與提醒。':'確定刪除合約及其到期提醒？'))commit('delete');};
   footer.prepend(remove);
  }
- if(lease&&initialPane==='expiry'){
+ if(lease&&initialPane==='expiry'&&!contractEngine220.owned(existing)){
   $('#lease-tab-notice').click();
   $('#leaseExpiryMode242').click();
   $('#leaseExpiry242 textarea')?.focus();
@@ -7772,7 +7897,7 @@ function contractReminderEvents220() {
 }
 function rentChangeReminderEvents233(){
  const today=localDate();
- return contracts220().filter(contractRefsReady237).flatMap(contract=>leaseEngine224.rentChanges(contract.lease)
+ return contracts220().filter(row=>!contractEngine220.owned(row)&&contractRefsReady237(row)).flatMap(contract=>leaseEngine224.rentChanges(contract.lease)
   .filter(change=>contractEngine220.rentReminderDue(contract,change,today))
   .map(change=>{
    const customer=clientById(contract.clientId);
@@ -8571,7 +8696,9 @@ function mountContractLease228(modal,baseline,readBasic,recordNotice,terms){
  const personal=()=>readBasic().rental.kind==='individual';
  function syncMode(){
   const individual=personal();
-  modal.querySelectorAll('[data-company-lease238]').forEach(node=>node.hidden=individual);
+  const owned=contractEngine220.owned(readBasic());
+  modal.querySelectorAll('[data-company-lease238]').forEach(node=>node.hidden=individual||owned);
+  if(owned)return;
   $('#leaseDepositTitle231').textContent=individual?'押金紀錄':'押金與設算利息';
   $('#leaseDepositPersonal238').hidden=!individual;
   $('#lease-tab-review').textContent=individual?'逐期扣繳核對':'逐期核對';
@@ -9191,7 +9318,7 @@ function mountContractLease228(modal,baseline,readBasic,recordNotice,terms){
   switchNotice(allowed&&(usualButton.hidden||!expiry.hidden));
  }
  function showPane(next){
-  if(next===pane)return;
+  if(next===pane||contractEngine220.owned(readBasic()))return;
   collectCheck();
   if(pane==='review'&&personal())paymentReview.collect();
   updateTerm();
@@ -9693,6 +9820,7 @@ function openLeaseBatch228(clientId=''){
    <div class="lease-batch-row-actions228"><button type="button" class="btn ghost" data-batch-copy>複製此列</button>
     <button type="button" class="btn ghost danger" data-batch-remove>刪除</button></div></div>
    <p class="contract-field-error220" id="lease-batch-row-error-${index}" hidden></p>`;
+  syncOwnedRow(row,common('lessorKind').value==='owned');
   if(after)after.after(row);
   else list.append(row);
   drawCount();
@@ -9763,9 +9891,13 @@ function openLeaseBatch228(clientId=''){
   if(row)clearRow(row);
   else applied.textContent='';
  };
+ function syncOwnedRow(row,owned){
+  for(const key of ['rent','deposit'])row.querySelector('[data-batch-field="'+key+'"]').closest('label').hidden=owned;
+ }
  common('lessorKind').onchange=()=>{
   const owned=common('lessorKind').value==='owned',personal=common('lessorKind').value!=='company';
   form.classList.toggle('owned-batch242',owned);
+  for(const row of rows())syncOwnedRow(row,owned);
   $('#batchHint242').hidden=!owned;
   for(const key of ['leadMonths','lessorName','lessorContact'])common(key).closest('label').hidden=owned;
   for(const key of ['frequency','rentBasis','regime'])common(key).closest('label').hidden=personal;
@@ -9852,8 +9984,8 @@ const recordPrints232={
     record.title,contractTypeName220(record.categoryId),
     contractStatus220[contractEngine220.status(record,today,successors.has(record.id))][0],
     record.startDate?fmtDate(record.startDate):'—',fmtDate(record.endDate),
-    record.lease?.steps.length?leaseRentDisplay225(record,today).value:'—',
-    record.lease?.deposit!=null?leaseMoney224(record.lease.deposit):'—',record.rental?.address||'—',isRent240(record)?lessorLabel240(record):'—',record.rental?.name||'—'
+    !contractEngine220.owned(record)&&record.lease?.steps.length?leaseRentDisplay225(record,today).value:'—',
+    !contractEngine220.owned(record)&&record.lease?.deposit!=null?leaseMoney224(record.lease.deposit):'—',record.rental?.address||'—',isRent240(record)?lessorLabel240(record):'—',contractEngine220.owned(record)?'—':record.rental?.name||'—'
    ]}));
   }
  }
@@ -9862,12 +9994,18 @@ const recordPrints232={
 const recordDetailGroups239=[['identity','客戶聯絡及地址、出租方聯絡'],['basic','基本資料與提醒'],['progress','案件進度'],['rental','出租方與租賃地址'],['money','租金、調租與押金'],['review','實際給付與核對'],['note','備註及更新']];
 const recordDetailChoices239={casesDetail:new Set(['basic','progress','note']),contractsDetail:new Set(['basic','rental','money','review','note'])};
 const recordDetailScopeGroups239=scope=>scope==='casesDetail'?['identity','basic','progress','note']:['identity','basic','rental','money','review','note'];
+function onlyOwned243(clientId){
+ const records=contracts220().filter(row=>!clientId||row.clientId===clientId);
+ return records.length>0&&records.every(contractEngine220.owned);
+}
 function vatRecordPrintMount239(){
  const root=document.createElement('fieldset');root.id='pdfDetailFields239';root.hidden=true;$('#pdfRecordClientField232').after(root);
  function sync(){const scope=$('#pdfScope').value,selected=recordDetailChoices239[scope];root.hidden=!selected;if(!selected)return;
-  root.innerHTML='<legend>完整明細項目（可選）</legend>'+recordDetailGroups239.filter(([key])=>recordDetailScopeGroups239(scope).includes(key)).map(([key,label])=>'<label><input type="checkbox" data-detail-group239="'+key+'" value="'+(selected.has(key)?'1':'0')+'" '+(selected.has(key)?'checked':'')+'>'+esc(label)+'</label>').join('');
+  const self=scope==='contractsDetail'&&onlyOwned243($('#pdfRecordClient232').value);
+  root.innerHTML='<legend>完整明細項目（可選）</legend>'+recordDetailGroups239.filter(([key])=>recordDetailScopeGroups239(scope).includes(key)&&!(self&&['money','review'].includes(key))).map(([key,label])=>'<label><input type="checkbox" data-detail-group239="'+key+'" value="'+(selected.has(key)?'1':'0')+'" '+(selected.has(key)?'checked':'')+'>'+esc(label)+'</label>').join('');
  }
  root.addEventListener('change',event=>{const box=event.target.closest('[data-detail-group239]'),scope=$('#pdfScope').value,chosen=recordDetailChoices239[scope];if(!box||!chosen)return;if(box.checked)chosen.add(box.dataset.detailGroup239);else chosen.delete(box.dataset.detailGroup239);box.value=box.checked?'1':'0';pdfLayoutRender212();});
+ $('#pdfRecordClient232').addEventListener('change',sync);
  const before=togglePdfFields;togglePdfFields=function(){before();sync();};sync();
 }
 
@@ -9884,19 +10022,24 @@ function recordDetailRows239(scope){
    for(const entry of caseEngine219().progressInOrder(record)){add('進度 '+fmtDate(entry.date),entry.stage+(entry.note?'\n'+entry.note:''),'progress');}
   }else{
    add('類別',contractTypeName220(record.categoryId));add('到期日',fmtDate(record.endDate));add('到期提醒',contractEngine220.owned(record)?'自有免提醒':record.reminderEnabled?'提前 '+record.leadMonths+' 個月；'+(record.task||''):'未設定');
-   add('租賃地址',record.rental?.address||'—','rental');add('出租對象',isRent240(record)?lessorLabel240(record):'—','rental');add('出租方名稱',record.rental?.name||'—','rental');add('出租方聯絡',record.rental?.contact||'—','identity');
-   for(const step of record.lease?.steps||[])add('月租／調租 '+fmtDate(step.from),leaseMoney224(step.cents),'money');
-   add('押金本金',record.lease?.deposit==null?'—':leaseMoney224(record.lease.deposit),'money');
-   if(record.rental?.kind==='individual'){
-    add('預計給付','每月 '+(record.rentInstallments||1)+' 次','review');
-    for(const row of record.leasePayments||[]){const x=leaseWithholding238.calculate(row);add('實際給付 '+fmtDate(row.date),['給付 '+leaseMoney224(row.amount),'所得稅應扣 '+leaseMoney224(x.tax)+'／實扣 '+(row.taxActual==null?'待核對':leaseMoney224(row.taxActual)),'補充保費應扣 '+leaseMoney224(x.nhi)+'／實扣 '+(row.nhiActual==null?'待核對':leaseMoney224(row.nhiActual)),row.coverageMonths?.length?'租金歸屬 '+row.coverageMonths.join('、'):'租金歸屬未指定',row.note].filter(Boolean).join('；'),'review');
-     for(const [label,proof] of [['所得扣繳繳款書',row.taxDocument],['健保補充保費繳款單',row.nhiDocument]])if(proof)add(label+' '+fmtDate(row.date),[{'pending':'待核對','missing':'缺單','checked':'已核對'}[proof.status],proof.amount==null?'未填金額':leaseMoney224(proof.amount),proof.date?fmtDate(proof.date):'',proof.reference].filter(Boolean).join('；'),'review');}
+   if(contractEngine220.owned(record)){
+    add('據點地址',record.rental.address||'—','rental');
+    add('出租對象','自有','rental');
    }else{
-    for(const row of record.lease?.rentInvoices||[])add('多月發票 '+row.from+' ～ '+row.to,
-     [row.number,rentBasisLabel234(row.basis),row.actual==null?'待填實開總額':leaseMoney224(row.actual)].filter(Boolean).join('／'),'review');
-    for(const check of record.lease?.checks||[])add('整期核對 '+check.key,'租金 '+check.rentStatus+'／'+(check.rentActual==null?'—':leaseMoney224(check.rentActual))+'；押息 '+check.interestStatus+'／'+(check.interestActual==null?'—':leaseMoney224(check.interestActual)),'review');
-    for(const row of record.lease?.rentMonths||[])add('月租核對 '+row.key,(row.status==='issued'?'已開':'未開')+'／'+(row.actual==null?'—':leaseMoney224(row.actual))+'／'+rentBasisLabel234(row.basis),'review');
-    for(const row of record.lease?.interestChecks||[])add('押息核對 '+row.key,(row.charged?'計息':'不計息')+'／'+row.status+'／'+(row.actual==null?'—':leaseMoney224(row.actual)),'review');
+    add('租賃地址',record.rental?.address||'—','rental');add('出租對象',isRent240(record)?lessorLabel240(record):'—','rental');add('出租方名稱',record.rental?.name||'—','rental');add('出租方聯絡',record.rental?.contact||'—','identity');
+    for(const step of record.lease?.steps||[])add('月租／調租 '+fmtDate(step.from),leaseMoney224(step.cents),'money');
+    add('押金本金',record.lease?.deposit==null?'—':leaseMoney224(record.lease.deposit),'money');
+    if(record.rental?.kind==='individual'){
+     add('預計給付','每月 '+(record.rentInstallments||1)+' 次','review');
+     for(const row of record.leasePayments||[]){const x=leaseWithholding238.calculate(row);add('實際給付 '+fmtDate(row.date),['給付 '+leaseMoney224(row.amount),'所得稅應扣 '+leaseMoney224(x.tax)+'／實扣 '+(row.taxActual==null?'待核對':leaseMoney224(row.taxActual)),'補充保費應扣 '+leaseMoney224(x.nhi)+'／實扣 '+(row.nhiActual==null?'待核對':leaseMoney224(row.nhiActual)),row.coverageMonths?.length?'租金歸屬 '+row.coverageMonths.join('、'):'租金歸屬未指定',row.note].filter(Boolean).join('；'),'review');
+      for(const [label,proof] of [['所得扣繳繳款書',row.taxDocument],['健保補充保費繳款單',row.nhiDocument]])if(proof)add(label+' '+fmtDate(row.date),[{'pending':'待核對','missing':'缺單','checked':'已核對'}[proof.status],proof.amount==null?'未填金額':leaseMoney224(proof.amount),proof.date?fmtDate(proof.date):'',proof.reference].filter(Boolean).join('；'),'review');}
+    }else{
+     for(const row of record.lease?.rentInvoices||[])add('多月發票 '+row.from+' ～ '+row.to,
+      [row.number,rentBasisLabel234(row.basis),row.actual==null?'待填實開總額':leaseMoney224(row.actual)].filter(Boolean).join('／'),'review');
+     for(const check of record.lease?.checks||[])add('整期核對 '+check.key,'租金 '+check.rentStatus+'／'+(check.rentActual==null?'—':leaseMoney224(check.rentActual))+'；押息 '+check.interestStatus+'／'+(check.interestActual==null?'—':leaseMoney224(check.interestActual)),'review');
+     for(const row of record.lease?.rentMonths||[])add('月租核對 '+row.key,(row.status==='issued'?'已開':'未開')+'／'+(row.actual==null?'—':leaseMoney224(row.actual))+'／'+rentBasisLabel234(row.basis),'review');
+     for(const row of record.lease?.interestChecks||[])add('押息核對 '+row.key,(row.charged?'計息':'不計息')+'／'+row.status+'／'+(row.actual==null?'—':leaseMoney224(row.actual)),'review');
+    }
    }
   }
   add('備註',record.note||'—','note');add('最後更新',record.updatedAt?fmtDateTime(record.updatedAt):'—','note');
@@ -9914,13 +10057,16 @@ function recordPrintPages232(scope,clientId,orientation){
  const records=rows().filter(({record})=>!clientId||record.clientId===clientId)
   .sort((a,b)=>a.date.localeCompare(b.date)||a.record.title.localeCompare(b.record.title,'zh-Hant')||a.record.id.localeCompare(b.record.id));
  const pageSize=scope.endsWith('Detail')?(orientation==='landscape'?5:8):(orientation==='landscape'?12:16),total=Math.max(1,Math.ceil(records.length/pageSize));
- const heading=headings.map(label=>`<th>${esc(label)}</th>`).join('');
+ const self=scope==='contracts'&&onlyOwned243(clientId);
+ const columns=headings.map((label,i)=>[label,i]).filter(([label])=>!self||!['月租金額','押金金額','出租方名稱'].includes(label));
+ const heading=columns.map(([label])=>`<th>${esc(label)}</th>`).join('');
  return Array.from({length:total},(_,index)=>{
   const page=index+1;
   const body=records.slice(index*pageSize,page*pageSize).map(({record,values})=>{
    const client=clientById(record.clientId);
-   return `<tr class="pdf-row">${[client?.code||'—',client?.name||'—',...values].map(value=>`<td>${esc(value)}</td>`).join('')}</tr>`;
-  }).join('')||`<tr><td colspan="${headings.length}">沒有符合條件的資料</td></tr>`;
+   const cells=[client?.code||'—',client?.name||'—',...values];
+   return `<tr class="pdf-row">${columns.map(([,i])=>`<td>${esc(cells[i])}</td>`).join('')}</tr>`;
+  }).join('')||`<tr><td colspan="${columns.length}">沒有符合條件的資料</td></tr>`;
   return `<div class="pdf-page">
    <div class="pdf-head pdf-head-balanced"><div class="pdf-title">${esc(title)}</div>
    <div class="pdf-head-meta"><div class="pdf-meta-item"><span class="pdf-meta-label">匯出日期</span><span class="pdf-meta-value">${esc(fmtDate(localDate()))}</span></div>
@@ -10414,7 +10560,7 @@ function vatDensityMount239(){
  select.value=value;document.body.dataset.vatDensity239=value;
  const label=document.createElement('label');label.className='field vat-density-settings239';label.textContent='工作台資訊密度';
  const settingsSelect=select.cloneNode(true);settingsSelect.id='vatDensitySettings239';settingsSelect.value=value;label.append(settingsSelect);
- document.querySelector('#view-settings .page-head')?.after(label);
+ document.querySelector('#dateDisplayMode').closest('.card-b').prepend(label);
  function apply(v){document.body.dataset.vatDensity239=v;select.value=v;settingsSelect.value=v;vatPrefs.setItem('vatDensity239',v);}
  select.onchange=()=>apply(select.value);settingsSelect.onchange=()=>apply(settingsSelect.value);
  const util=document.querySelector('.topbar .top-utilities');if(util)util.prepend(select);else document.querySelector('.topbar')?.append(select);
@@ -10757,6 +10903,183 @@ function openExpiry242(clientId=''){
  Object.assign(expiryFilter242,{clientId,days:0});
  setTemplateTab('expiry');
 }
+
+/* Settings edits stay in the form until the shared Save action succeeds. */
+const settingsUI243={dirty:new Set(),removed:new Set(),saving:false,key:''};
+function settingsKey243(){
+ const s=state.settings;
+ return JSON.stringify([s.dispatchLeadDays,s.billingCompleteMode,s.receiptStatuses,s.reminderDays,s.couriers,
+  s.priorities,s.cardFields,s.rememberTheme,s.dateMode,state.laws,new Date().getFullYear()]);
+}
+function settingStatus243(panel){
+ const ui=settingsUI243;
+ if(panel)ui.dirty.add(panel.id);
+ for(const b of $$('.vat-settings-nav217 button')){
+  b.toggleAttribute('data-edited',ui.dirty.has(b.getAttribute('aria-controls')));
+ }
+ const status=$('#settingMessage243');
+ if(status)status.textContent=ui.saving?'儲存中…':ui.dirty.size?ui.dirty.size+' 個分類尚未儲存':'所有變更已儲存';
+}
+function mountSettings243(settings,grid){
+ const cards=[...grid.children],nav=vatElement214('nav','vat-settings-nav217');
+ const layout=vatElement214('div','settings-layout243'),body=vatElement214('div','settings-body243');
+ nav.setAttribute('aria-label','設定分類');
+ grid.before(layout);layout.append(nav,body);body.append(grid);grid.classList.add('vat-settings-content217');
+ const buttons=cards.map((card,i)=>{
+  const heading=card.querySelector('.card-h'),title=heading.textContent.trim();
+  const b=vatElement214('button','btn',title);
+  b.type='button';card.id='settingPanel217-'+i;heading.id='settingHeading243-'+i;
+  card.setAttribute('role','region');card.setAttribute('aria-labelledby',heading.id);
+  b.setAttribute('aria-controls',card.id);
+  b.onclick=()=>{
+   cards.forEach((node,j)=>node.hidden=j!==i);
+   buttons.forEach((node,j)=>{node.classList.toggle('active',j===i);node.setAttribute('aria-pressed',String(j===i));});
+  };
+  b.onkeydown=e=>{
+   const next={ArrowLeft:i-1,ArrowUp:i-1,ArrowRight:i+1,ArrowDown:i+1,Home:0,End:cards.length-1}[e.key];
+   if(next===undefined||e.altKey||e.metaKey||e.ctrlKey)return;
+   e.preventDefault();const target=buttons[(next+cards.length)%cards.length];target.focus();target.click();
+  };
+  nav.append(b);return b;
+ });
+ buttons[0].click();
+ const footer=vatElement214('div','settings-save243');
+ footer.innerHTML='<span role="status" id="settingMessage243"></span><button type="button" class="btn primary" id="saveBottom243">儲存設定</button>';
+ body.append(footer);
+ for(const field of grid.querySelectorAll('.field')){
+  const label=field.querySelector(':scope>label'),input=field.querySelector(':scope>input,:scope>select');
+  if(label&&input?.id)label.htmlFor=input.id;
+ }
+ grid.addEventListener('input',event=>{
+  if(!['motionPreference211','vatDensitySettings239'].includes(event.target.id))settingStatus243(event.target.closest('.card'));
+ });
+ for(const [id,host] of [['addReceiptStatusBtn','receiptStatusSettings'],['addReminderDayBtn','reminderDaysSettings'],['addCourierBtn','courierSettings']]){
+  const list=$('#'+host),button=$('#'+id);
+  button.onclick=()=>{
+   const row=appendSetting243(list);
+   settingStatus243(list.closest('.card'));
+   const input=row.querySelector('input');input.focus({preventScroll:true});input.select();
+   row.scrollIntoView({block:'nearest'});
+  };
+  list.onclick=async event=>{
+   const remove=event.target.closest('[data-remove243]');
+   if(!remove||settingsUI243.saving)return;
+   const row=remove.closest('.setting-row243');
+   if(row.dataset.statusId&&state.settings.receiptStatuses.some(s=>s.id===row.dataset.statusId)){
+    if(!await confirm2('刪除收件狀態','儲存設定後，使用此狀態的舊紀錄也會清除此狀態。','刪除'))return;
+   }
+   if(!row.isConnected||settingsUI243.saving)return;
+   if(row.dataset.statusId)settingsUI243.removed.add(row.dataset.statusId);
+   const target=row.nextElementSibling||row.previousElementSibling;
+   row.remove();settingStatus243(list.closest('.card'));
+   (target?.querySelector('input')||button).focus();
+  };
+ }
+ $('#saveSettingsBtn').onclick=$('#saveBottom243').onclick=saveSettings;
+ settingStatus243();
+}
+function appendSetting243(list,value){
+ const row=vatElement214('div','setting-row243');
+ if(list.id==='receiptStatusSettings'){
+  const item=value??{id:uid('st'),name:'新狀態',active:true};
+  row.dataset.statusId=item.id;
+  row.innerHTML=`<input class="input rs-name" aria-label="收件狀態名稱" value="${esc(item.name)}">
+   <label><input class="rs-active" type="checkbox" ${item.active!==false?'checked':''}>啟用</label>
+   <label><input class="rs-complete" type="checkbox" ${item.complete?'checked':''}>視為完成</label>`;
+ }else if(list.id==='reminderDaysSettings'){
+  row.innerHTML=`<label>提前 <input class="input rd-val" aria-label="提前天數" type="number" min="1" value="${esc(value??1)}"> 天</label>`;
+ }else{
+  row.innerHTML=`<input class="input courier-val" aria-label="快遞方式" value="${esc(value??'新方式')}">`;
+ }
+ const remove=vatElement214('button','btn small danger','刪除');
+ remove.type='button';remove.dataset.remove243='';row.append(remove);
+ list.append(row);return row;
+}
+function renderSettings(){
+ const ui=settingsUI243,key=settingsKey243();
+ if(ui.key===key||ui.dirty.size)return;
+ const s=state.settings;
+ syncDateMode();$('#setDispatchDays').value=s.dispatchLeadDays??'';
+ $('#billingCompleteMode').value=s.billingCompleteMode||'amount';
+ $('#rememberTheme').checked=s.rememberTheme!==false;
+ for(const [id,rows] of [['receiptStatusSettings',s.receiptStatuses],['reminderDaysSettings',s.reminderDays],['courierSettings',s.couriers]]){
+  const list=$('#'+id);list.replaceChildren();
+  for(const row of rows||[])appendSetting243(list,row);
+ }
+ const law=state.laws.find(l=>Number(l.year)===new Date().getFullYear())||state.laws[0]||{};
+ $('#lawYear').value=law.year||new Date().getFullYear();
+ $('#lawInterest').value=law.interest??'';$('#lawDays').value=law.lateEveryDays??3;
+ $('#lawPct').value=law.latePct??1;$('#lawMax').value=law.lateMaxPct??10;$('#lawPeriod').value=law.latePeriodDays??30;
+ $('#prioritySettings').innerHTML=Object.entries(EVENT_LABELS).map(([k,n])=>`<label class="priority-row243"><span>${esc(n)}</span>
+  <select class="select pri-val" data-k="${esc(k)}">${[['urgent','緊急'],['today','今天要處理'],['tracking','持續追蹤']].map(([v,t])=>
+   `<option value="${v}" ${s.priorities[k]===v?'selected':''}>${t}</option>`).join('')}</select></label>`).join('');
+ const fields={code:'客戶代號',name:'客戶名稱',receipt:'收件狀態',appointment:'預約收件日',payment:'付款狀態',debt:'尚欠金額',taxPaid:'繳納狀態',closed:'結案狀態',priority:'今日優先級'};
+ $('#cardFieldSettings').innerHTML=Object.entries(fields).map(([k,n])=>`<label class="check-row"><input class="card-field-opt" data-k="${k}" type="checkbox" ${s.cardFields[k]!==false?'checked':''}>${n}</label>`).join('');
+ ui.key=key;
+}
+// A confirmed status removal and all affected period records commit together.
+function commitSettings243(settings,law,removed){
+ return new Promise((resolve,reject)=>{
+  const tx=db.transaction(['settings','laws',...(removed.size?['periodClients']:[])],'readwrite');
+  let stale=false;
+  tx.oncomplete=resolve;
+  tx.onabort=()=>reject(stale?Error('其他分頁已變更收件狀態，請重新整理後核對'):tx.error||Error('設定未能儲存'));
+  const previous=tx.objectStore('settings').get(settings.id);
+  const signature=rows=>JSON.stringify((rows||[]).map(r=>[r.id,r.name,r.active!==false,!!r.complete]));
+  previous.onsuccess=()=>{
+   if(signature(previous.result?.receiptStatuses)!==signature(state.settings.receiptStatuses)){
+    stale=true;tx.abort();
+   }
+  };
+  tx.objectStore('settings').put(settings);tx.objectStore('laws').put(law);
+  if(!removed.size)return;
+  const request=tx.objectStore('periodClients').openCursor();
+  request.onsuccess=()=>{
+   const cursor=request.result;if(!cursor)return;
+   if(removed.has(cursor.value.receiptStatusId))cursor.update({...cursor.value,receiptStatusId:'',receiptStatusText:''});
+   cursor.continue();
+  };
+ });
+}
+async function saveSettings(){
+ const ui=settingsUI243;if(ui.saving)return;
+ const previous=new Map(state.settings.receiptStatuses.map(item=>[item.id,item]));
+ const receiptStatuses=[];
+ for(const row of $$('#receiptStatusSettings .setting-row243')){
+  const id=row.dataset.statusId,name=row.querySelector('.rs-name').value.trim();
+  if(!name){
+   $('.vat-settings-nav217 button').click();row.querySelector('.rs-name').focus();toast('請填寫收件狀態名稱或刪除空白列');return;
+  }
+  receiptStatuses.push({...previous.get(id),id,name,active:row.querySelector('.rs-active').checked,complete:row.querySelector('.rs-complete').checked});
+  previous.delete(id);
+ }
+ if([...previous.keys()].some(id=>!ui.removed.has(id))){
+  toast('收件狀態已更新，請重新整理後核對');return;
+ }
+ const remember=$('#rememberTheme').checked;
+ const settings={...state.settings,receiptStatuses,rememberTheme:remember,theme:remember?document.documentElement.dataset.theme:'light',
+  dateMode:$('#dateDisplayMode').value,dispatchLeadDays:$('#setDispatchDays').value===''?null:Number($('#setDispatchDays').value),
+  billingCompleteMode:$('#billingCompleteMode').value,
+  reminderDays:[...new Set($$('.rd-val').map(x=>Number(x.value)).filter(x=>x>0))].sort((a,b)=>b-a),
+  couriers:$$('.courier-val').map(x=>x.value.trim()).filter(Boolean),
+  priorities:Object.fromEntries($$('.pri-val').map(x=>[x.dataset.k,x.value])),
+  cardFields:Object.fromEntries($$('.card-field-opt').map(x=>[x.dataset.k,x.checked])),updatedAt:nowISO()};
+ const y=Number($('#lawYear').value),old=state.laws.find(l=>Number(l.year)===y);
+ const law={id:String(y),year:y,interest:Number($('#lawInterest').value||0),lateEveryDays:Number($('#lawDays').value||3),
+  latePct:Number($('#lawPct').value||1),lateMaxPct:Number($('#lawMax').value||10),latePeriodDays:Number($('#lawPeriod').value||30),
+  createdAt:old?.createdAt||nowISO(),updatedAt:nowISO()};
+ ui.saving=true;settingStatus243();
+ const grid=$('.vat-settings-content217');grid.inert=true;
+ const buttons=[$('#saveSettingsBtn'),$('#saveBottom243')];buttons.forEach(b=>b.disabled=true);
+ let committed=false;
+ try{
+  await commitSettings243(settings,law,new Set(previous.keys()));committed=true;
+  ui.dirty.clear();ui.removed.clear();ui.key='';sessionTheme243=document.documentElement.dataset.theme;
+  vatPrefs.setItem('vatDateMode',settings.dateMode);vatPrefs.setItem('vatTheme',settings.theme);
+  await loadAll();toast('設定已儲存');
+ }catch(error){toast(committed?'設定已儲存，請重新整理工作台':error.message||'設定未能儲存');}
+ finally{ui.saving=false;grid.inert=false;buttons.forEach(b=>b.disabled=false);settingStatus243();}
+}
 /* VAT_WORKSPACE_SCRIPT_END */
 
 boot();
@@ -10765,7 +11088,7 @@ boot();
 
 
 <!-- OFFLINE_REVIEW_BEGIN -->
-<script>window.OFFLINE_REVIEW_CONFIG={"appId": "vat-workbench", "appVersion": "2.42.0"};if(document.documentElement.dataset.vatSample)window.OFFLINE_REVIEW_CONFIG.appId+='-sample';</script>
+<script>window.OFFLINE_REVIEW_CONFIG={"appId": "vat-workbench", "appVersion": "2.43.0"};if(document.documentElement.dataset.vatSample)window.OFFLINE_REVIEW_CONFIG.appId+='-sample';</script>
 <script>
 /* Offline Review 1.1.0 — dependency-free, inline this file before </body>. */
 (() => {
