@@ -65,7 +65,7 @@ async function workAndClients(p,h){
  assert.equal(await p.locator('#workClientList [data-pcid]').count(),2);
  await p.locator(`#workClientList [data-pcid="${a}"]`).click();
  await p.locator('[data-work-focus="receipt"]').click();
- assert.equal(await p.locator('#workModuleGrid [role="tab"]').count(),4);
+ assert.equal(await p.locator('#workModuleGrid [role="tab"]').count(),5);
  assert.equal(await p.locator('#bulkWork215 [data-bulk-work215]').count(),7);
  await p.locator('#wNotes').fill('SYNTHETIC preserved after date mode');
  await p.locator('#dateModeBtn').click();

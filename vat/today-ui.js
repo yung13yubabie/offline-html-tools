@@ -12,7 +12,7 @@ function openGlobalSearch(){
 function renderCustomerJump226(){
  const query=$('#globalSearch').value.trim().toLocaleLowerCase();
  if($('#jumpViews242').getAttribute('aria-selected')==='true'){
-  const views=Object.entries({...vatWorkspaceLabels241,expiry:'即將到期通知'}).filter(([key,label])=>
+  const views=Object.entries({...vatWorkspaceLabels241,office:'事務所交辦',bookkeeping:'本期工作 · 帳務處理',expiry:'即將到期通知'}).filter(([key,label])=>
    (label+' '+key+(key==='contracts'?' 租賃 房東 自有':key==='expiry'?' 合約 租約 續約':'')).includes(query));
   $('#customerJumpCount226').textContent=views.length?'符合 '+views.length+' 項 · ↑ ↓ 選擇，Enter 開啟':'查無功能，請試試「租約」或「通知」';
   $('#customerJumpResults226').innerHTML=views.map(([key,label])=>`<li><button type="button" data-jump-view="${key}">
@@ -83,7 +83,12 @@ function bindGlobalSearch226(){
   const target=event.target.closest('[data-jump-view]')?.dataset.jumpView;
   if(target){
    dialog.close();
-   if(target==='expiry')openExpiry242();
+   if(target==='office'||target==='bookkeeping'){
+    if(vatWorkspaceGo241('work',state.view)){
+     switchWorkTab(target==='office'?'office':'main');
+     if(target==='bookkeeping')document.querySelector('[data-work-focus=accounting]')?.click();
+    }
+   }else if(target==='expiry')openExpiry242();
    else vatWorkspaceGo241(target,state.view);
    return;
   }

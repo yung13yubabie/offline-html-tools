@@ -388,7 +388,7 @@ async function vatUIRevision(p){
  assert.match(await dates.nth(0).innerText(),/最晚匯款 2026\/03\/10/);
  assert.match(await dates.nth(1).innerText(),/最晚寄出 —/);
  assert.match(await dates.nth(2).innerText(),/法定繳款 2026\/03\/15/);
- assert.equal(await p.locator('#workModuleGrid [role="tab"]').count(),4);
+ assert.equal(await p.locator('#workModuleGrid [role="tab"]').count(),5);
  await vatScreenshot(p,'vat-revision-populated-work-desktop');await p.locator('#workDetail .detail-head').screenshot({path:path.join(OUT,'vat-revision-customer-header-desktop.png')});
  for(const id of ['b','a','b'])await p.locator(`[data-pcid="2026-1::synthetic-${id}"]`).click();
  assert(await save.evaluate((e,old)=>e===old,original),'Moved save control must retain its original DOM identity');assert.match(await save.getAttribute('aria-label'),/乙/);
@@ -544,7 +544,7 @@ async function vatPreviewPaperGeometry(p){
  }
  await check('vat revision populated dates + save identity + persistence + locking + mobile',()=>vatRevisionContext(vatUIRevision));
  await check('vat client filing method, notes, shipping, imports and snapshots',()=>vatRevisionContext(p=>vatClientProfile(p,vatNoticeHelpers)));
- await check('vat four work steps + ROC date drafts + shipping defaults + clean missing-document preview',()=>vatRevisionContext(p=>vatBulkWork.workAndClients(p,vatNoticeHelpers)));
+ await check('vat five work steps + ROC date drafts + shipping defaults + clean missing-document preview',()=>vatRevisionContext(p=>vatBulkWork.workAndClients(p,vatNoticeHelpers)));
  await check('vat period shared messages + revenue + dirty guards + one-pass variables',()=>vatRevisionContext(p=>vatWorkspace.periodAndRevenue(p,vatNoticeHelpers)));
  await check('vat group payments atomic shares + partial backup closure + restore safety + cancellation',()=>vatRevisionContext(p=>vatWorkspace.groupPayments(p,vatNoticeHelpers)));
  await check('vat batch export date/tax registration filters + zero/credit + TXT + collection guard',()=>vatRevisionContext(p=>vatBulkWork.exportFilters(p,vatNoticeHelpers)));
@@ -558,6 +558,7 @@ async function vatPreviewPaperGeometry(p){
  for(const [name,flow] of Object.entries(vatLeases))await check('vat lease and timeline '+name,()=>vatRevisionContext(p=>flow(p,vatNoticeHelpers)));
  for(const [name,flow] of Object.entries(vatContracts))await check('vat contracts '+name,()=>vatRevisionContext(p=>flow(p,vatNoticeHelpers)));
  for(const [name,flow] of Object.entries(require("./vat-settings.browser.js")))await check("vat settings "+name,()=>vatRevisionContext(p=>flow(p,vatNoticeHelpers)));
+ for(const [name,flow] of Object.entries(require("./vat-requests.browser.js")))await check("vat requests "+name,()=>vatRevisionContext(p=>flow(p,vatNoticeHelpers)));
  for(const [name,flow] of Object.entries(vatCases))await check('vat cases '+name,()=>vatRevisionContext(p=>flow(p,vatNoticeHelpers)));
  for(const [name,flow] of Object.entries(vatGlobalEditor))await check('vat global/editor '+name,()=>vatRevisionContext(p=>flow(p,vatNoticeHelpers)));
  for(const [name,flow] of Object.entries(vatOperations))await check('vat workspace '+name+' navigation and edit controls',()=>vatRevisionContext(p=>flow(p,vatNoticeHelpers)));

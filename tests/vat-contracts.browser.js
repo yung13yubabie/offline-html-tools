@@ -78,7 +78,7 @@ async function lifecycle(page,h){
  await nav(page,'today');
  assert.equal(await strip.locator('[data-contract-complete220]').count(),0);
  const backup=await h.backup(page);
- assert.equal(backup.backupVersion,11);
+ assert.equal(backup.backupVersion,12);
  assert.equal(backup.data.contracts[0].id,id);
  assert(backup.data.contracts[0].closed);
  assert.equal(backup.data.contractCategories[0].name,'合成場地租用');

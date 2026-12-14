@@ -13,7 +13,7 @@ const vatWorkspaceRoutes241={
  backup:['settings','clients','pdf','today'],
  settings:['backup','work','templates','today']
 };
-const vatWorkspaceLabels241={today:'今日待辦',calendar:'日曆記事',cases:'案件',contracts:'租約與合約',work:'本期工作',accounting:'帳務處理',clients:'客戶庫',templates:'通知／模板',pdf:'列印編輯',backup:'備份／匯入',settings:'設定'};
+const vatWorkspaceLabels241={today:'今日待辦',calendar:'日曆記事',cases:'案件',contracts:'租約與合約',work:'本期工作',accounting:'帳務總覽',clients:'客戶庫',templates:'通知／模板',pdf:'列印編輯',backup:'備份／匯入',settings:'設定'};
 function vatWorkspaceClient241(view){
  let id='';
  if(view==='work'&&state.workTab==='main')id=currentPC()?.clientId;
