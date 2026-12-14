@@ -106,3 +106,18 @@ for(const steps of [
 assert.throws(()=>leases.rentReminderDays('366'),/365/);
 assert.throws(()=>leases.rentReminderDays(''),/整數/);
 console.log('PASS staged rent changes, due windows, acknowledgement and rescheduling');
+
+const selfOwned=save({startDate:'',endDate:'',rental:{kind:'owned',address:'合成據點'}});
+assert.equal(selfOwned.reminderEnabled,false);
+assert.equal(engine.status(selfOwned,'2026-05-12'),'owned');
+assert.equal(engine.isDue({...selfOwned,endDate:'2026-05-15',reminderEnabled:true},'2026-05-12'),false);
+assert.equal(engine.rentReminderDue(selfOwned,{date:'2026-05-16',remindDays:7},'2026-05-12'),false);
+assert.throws(()=>save({endDate:''}),/到期日/);
+assert.throws(()=>save({rental:{kind:'owned'},startDate:'2026-05-10',endDate:'2026-05-09'}),/到期日/);
+assert.throws(()=>save({rental:{kind:'owned'},startDate:'',endDate:'',rentPaidThrough:'2026-01'}),/租期/);
+const expiryNotice={at,start:'',end:'2026-05-31',mode:'expiry',content:'合成通知'};
+const expiryRecord=save({startDate:'',leaseNotices:[expiryNotice]});
+assert.deepEqual(expiryRecord.leaseNotices,[expiryNotice]);
+assert.throws(()=>save({leaseNotices:[{...expiryNotice,mode:'missing'}]}),/日期/);
+for(const row of [expiryRecord,selfOwned])engine.validate({contracts:[row],clients,contractCategories});
+console.log('PASS self-owned dates, reminder exclusion, expiry notice backup validation');

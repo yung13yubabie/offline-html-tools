@@ -1,5 +1,5 @@
 const leaseWithholding238=createLeaseWithholding238();
-const leaseLessorOptions238=(kind='company')=>[['company','公司'],['individual','個人房東']]
+const leaseLessorOptions238=(kind='company')=>[['company','公司'],['individual','個人房東'],['owned','自有']]
  .map(([value,label])=>leaseOption224(value,label,kind)).join('');
 const leaseResidencies238=[['resident','境內居住者 · 10%'],['nonresident','非居住者 · 20%']];
 const leaseNhiRules238=[['standard','一般門檻'],['exempt','符合免扣取規定'],['special','適用其他法定門檻']];

@@ -882,3 +882,81 @@ module.exports.leaseTerms=async function leaseTerms(page,h){
  await page.locator('#leasePayAmount238').fill('36000');
  assert.match(await page.locator('#leasePayNhiDue238').innerText(),/760 元/);
 };
+
+module.exports.expiryNotices=async function expiryNotices(page,h){
+ const at='2026-01-01T00:00:00.000Z';
+ const base={id:'notice-a',version:1,revision:1,clientId:'synthetic-a',categoryId:'lease',title:'中區辦公室',startDate:'2026-01-01',endDate:'2026-11-15',
+  closed:false,reminderEnabled:true,leadMonths:1,task:'確認續約',note:'',taskCompletedAt:'',createdAt:at,updatedAt:at,
+  rental:{kind:'company',address:'合成一街 10 號',name:'',contact:''}};
+ const other={...base,id:'notice-b',title:'北區倉庫',startDate:'',endDate:'2026-11-20',rental:{...base.rental,kind:'individual',address:'合成二街 22 號'}};
+ await page.evaluate(async rows=>{
+  const db=await new Promise(resolve=>{const r=indexedDB.open('VAT_WORKBENCH_DB');r.onsuccess=()=>resolve(r.result);});
+  await new Promise((resolve,reject)=>{
+   const tx=db.transaction('contracts','readwrite');
+   for(const row of rows)tx.objectStore('contracts').put(row);
+   tx.oncomplete=resolve;tx.onabort=()=>reject(tx.error);
+  });db.close();
+ },[base,other,{...base,id:'notice-c',clientId:'synthetic-b',title:'其他客戶據點'},
+  {...base,id:'notice-d',title:'已結案',closed:true},{...base,id:'notice-e',title:'較遠到期',endDate:'2026-12-20'}]);
+ await h.reload(page);await nav(page,'contracts');
+ const f=name=>field(page,name);
+ await page.locator('#newContract220').click();
+ await f('title').fill('自有店面');await f('clientId').selectOption('synthetic-a');await f('lessorKind').selectOption('owned');
+ assert(await f('reminderEnabled').isHidden());assert(await f('monthlyRent').isHidden());
+ assert.equal(await f('endDate').getAttribute('required'),null);
+ await f('rentalAddress').fill('合成三街 8 號');
+ await h.screenshot(page,'vat-owned');
+ await page.locator('#saveContract220').click();await waitToast(page,'合約已儲存');
+ await page.locator('#contractStats220').getByText('自有').first().waitFor();
+ await page.locator('#newLeaseBatch228').click();
+ const form=page.locator('#leaseBatchForm228');
+ await form.locator('[name=clientId]').selectOption('synthetic-a');
+ await form.locator('[name=lessorKind]').selectOption('owned');
+ await form.locator('[data-batch-field=title]').fill('自有分店');
+ assert(await form.locator('[data-batch-field=rent]').isHidden());
+ await page.locator('#leaseBatchSave228').click();
+ await waitToast(page,'已建立 1 筆租約');
+ await nav(page,'templates');await page.locator('[data-template-tab=expiry]').click();
+ const root=page.locator('#expiryComposer242'),message=root.locator('textarea');
+ assert.match(await message.inputValue(),/合成聯絡人[\s\S]*合成測試地址[\s\S]*中區辦公室[\s\S]*合成一街[\s\S]*2026\/01\/01 至 2026\/11\/15[\s\S]*北區倉庫[\s\S]*2026\/11\/20/);
+ assert.doesNotMatch(await message.inputValue(),/其他客戶|自有店面|已結案|較遠/);
+ await page.locator('#expiryClient242').selectOption('synthetic-b');
+ assert.doesNotMatch(await message.inputValue(),/中區|北區/);
+ await page.locator('#expiryClient242').selectOption('synthetic-a');
+ await page.locator('#expiryRange242').selectOption('60');
+ assert.match(await message.inputValue(),/較遠到期/);
+ await page.locator('#expiryRange242').selectOption('0');
+ for(const width of [1440,1024,390,320]){
+  await page.setViewportSize({width,height:960});await h.screenshot(page,'vat-expiry-'+width);
+  assert(await root.evaluate(el=>el.scrollWidth<=el.clientWidth+1&&document.documentElement.scrollWidth<=innerWidth+1),'Expiry overflow '+width);
+ }
+ await page.setViewportSize({width:1440,height:960});
+ await root.locator('[data-item]').last().uncheck();assert.doesNotMatch(await message.inputValue(),/北區倉庫/);
+ assert(await root.locator('[data-all]').evaluate(n=>n.indeterminate));
+ await root.locator('[data-all]').check();
+ await message.fill(await message.inputValue()+'\n合成編輯');
+ await root.locator('[data-record]').click();await waitToast(page,'已存入 2 份合約');
+ assert.match(await message.inputValue(),/合成編輯/);
+ await nav(page,'contracts');
+ const folder=page.locator('#contractsList220 .client-folder222').filter({hasText:'合成測試客戶甲'}).first();
+ if(await folder.getAttribute('open')===null)await folder.locator('summary').first().click();
+ await folder.locator('[data-open-contract220="notice-a"]').first().click();
+ await page.locator('#lease-tab-notice').click();await page.locator('#leaseExpiryMode242').click();
+ const single=page.locator('#leaseExpiry242');
+ assert.doesNotMatch(await single.locator('textarea').inputValue(),/北區倉庫/);
+ await h.screenshot(page,'vat-expiry-single');
+ await single.locator('[data-record]').click();await waitToast(page,'已存入通知紀錄');
+ assert.equal(await page.locator('#leaseHistory228 details').count(),2);
+ await page.locator('#cancelContract220').click();
+ await page.keyboard.press('Control+k');await page.locator('#jumpClients242').press('ArrowRight');
+ await page.locator('#globalSearch').fill('到期');await page.locator('#globalSearch').press('Enter');
+ await message.waitFor();
+ const contracts=(await h.backup(page)).data.contracts;
+ assert.equal(contracts.filter(row=>row.rental.kind==='owned').length,2);
+ const owned=contracts.find(row=>row.rental.kind==='owned');
+ assert(!owned.startDate&&!owned.endDate&&!owned.reminderEnabled);
+ for(const row of contracts){
+  assert.equal(row.leaseNotices?.length||0,row.id===base.id?2:row.id===other.id?1:0);
+  if(row.leaseNotices)assert.match(row.leaseNotices[0].content,/合成編輯/);
+ }
+};

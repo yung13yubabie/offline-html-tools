@@ -24,7 +24,7 @@ const recordPrints232={
     contractStatus220[contractEngine220.status(record,today,successors.has(record.id))][0],
     record.startDate?fmtDate(record.startDate):'—',fmtDate(record.endDate),
     record.lease?.steps.length?leaseRentDisplay225(record,today).value:'—',
-    record.lease?.deposit!=null?leaseMoney224(record.lease.deposit):'—',record.rental?.address||'—',record.rental?.kind==='individual'?'個人房東':record.categoryId==='lease'?'公司':'—',record.rental?.name||'—'
+    record.lease?.deposit!=null?leaseMoney224(record.lease.deposit):'—',record.rental?.address||'—',isRent240(record)?lessorLabel240(record):'—',record.rental?.name||'—'
    ]}));
   }
  }
@@ -54,8 +54,8 @@ function recordDetailRows239(scope){
    add('提醒',record.reminderEnabled?[fmtDate(record.reminderDate),record.reminderTime,record.reminderCompletedAt?'已確認':'待確認'].join(' '):'未設定');
    for(const entry of caseEngine219().progressInOrder(record)){add('進度 '+fmtDate(entry.date),entry.stage+(entry.note?'\n'+entry.note:''),'progress');}
   }else{
-   add('類別',contractTypeName220(record.categoryId));add('到期日',fmtDate(record.endDate));add('到期提醒',record.reminderEnabled?'提前 '+record.leadMonths+' 個月；'+(record.task||''):'未設定');
-   add('租賃地址',record.rental?.address||'—','rental');add('出租對象',record.rental?.kind==='individual'?'個人房東':record.categoryId==='lease'?'公司':'—','rental');add('出租方名稱',record.rental?.name||'—','rental');add('出租方聯絡',record.rental?.contact||'—','identity');
+   add('類別',contractTypeName220(record.categoryId));add('到期日',fmtDate(record.endDate));add('到期提醒',contractEngine220.owned(record)?'自有免提醒':record.reminderEnabled?'提前 '+record.leadMonths+' 個月；'+(record.task||''):'未設定');
+   add('租賃地址',record.rental?.address||'—','rental');add('出租對象',isRent240(record)?lessorLabel240(record):'—','rental');add('出租方名稱',record.rental?.name||'—','rental');add('出租方聯絡',record.rental?.contact||'—','identity');
    for(const step of record.lease?.steps||[])add('月租／調租 '+fmtDate(step.from),leaseMoney224(step.cents),'money');
    add('押金本金',record.lease?.deposit==null?'—':leaseMoney224(record.lease.deposit),'money');
    if(record.rental?.kind==='individual'){

@@ -271,6 +271,12 @@ function contractLeasePanels228(contract,basic,{recoveredRent=false}={}){
    </div>
   `)}
   ${panel('notice',`
+   <div class="switch242" id="leaseNoticeSwitch242" role="group" aria-label="通知類別">
+    <button type="button" id="leaseUsualMode242" aria-pressed="true">核對通知</button>
+    <button type="button" id="leaseExpiryMode242" aria-pressed="false">即將到期</button>
+   </div>
+   <div id="leaseExpiry242" hidden></div>
+   <div id="leaseRegular242">
    <div id="leasePersonalNotice243" hidden>
     <p class="muted small">依實際給付日產生兩項核對通知；不會自動寄送或標記繳納。</p>
     <div class="lease-notice-head224">
@@ -288,6 +294,7 @@ function contractLeasePanels228(contract,basic,{recoveredRent=false}={}){
     </div>
     <label class="field">訊息預覽<textarea class="textarea" id="leaseNoticeText224" rows="6" maxlength="12000"></textarea></label>
     <div class="lease-notice-actions224"><button class="btn" type="button" id="leaseRegenerate224">重新帶入</button><button class="btn" type="button" id="leaseCopy224">複製通知</button><button class="btn" type="button" id="leaseRecordNotice228">存入紀錄</button></div>
+   </div>
    </div>
    <section class="lease-section224 lease-history228"><header><h3>已留存通知</h3></header><div id="leaseHistory228"></div></section>
   `)}
@@ -886,15 +893,45 @@ function mountContractLease228(modal,baseline,readBasic,recordNotice,terms){
  $('#leasePersonalRecord243').onclick=()=>{if(!$('#leasePersonalRecord243').disabled)recordNotice({at:nowISO(),start:personalFrom.value,end:personalTo.value,mode:'withholding',content:personalText.value.trim()});};
  function drawHistory(){
   $('#leaseHistory228').innerHTML=(baseline.leaseNotices||[]).slice().reverse().map(row=>`<details class="lease-history-entry228">
-   <summary><strong>${esc(row.mode==='withholding'?'個人租約扣繳核對':leaseNoticeModes228[row.mode])}</strong><span>${esc(leaseRange224(row))}</span><time>${esc(fmtDateTime(row.at))}</time></summary>
+   <summary><strong>${esc(row.mode==='expiry'?'即將到期':row.mode==='withholding'?'個人租約扣繳核對':leaseNoticeModes228[row.mode])}</strong><span>${esc(row.mode==='expiry'?expiryPeriod242({startDate:row.start,endDate:row.end}):leaseRange224(row))}</span><time>${esc(fmtDateTime(row.at))}</time></summary>
    <p>${esc(row.content)}</p>
   </details>`).join('')||'<p class="muted">尚無通知紀錄</p>';
+ }
+ const expiry=$('#leaseExpiry242'),regular=$('#leaseRegular242');
+ const usualButton=$('#leaseUsualMode242'),expiryButton=$('#leaseExpiryMode242');
+ function switchNotice(isExpiry){
+  expiry.hidden=!isExpiry;
+  regular.hidden=isExpiry;
+  usualButton.setAttribute('aria-pressed',String(!isExpiry));
+  expiryButton.setAttribute('aria-pressed',String(isExpiry));
+ }
+ usualButton.onclick=()=>switchNotice(false);
+ expiryButton.onclick=()=>switchNotice(true);
+ function configureExpiry(){
+  const client=clientById(term.clientId);
+  const allowed=client&&!term.closed&&!nextContract220(term.id)&&term.endDate>=localDate()&&term.startDate<=term.endDate;
+  usualButton.textContent=personal()?'扣繳核對':'發票核對';
+  usualButton.hidden=!personal()&&!validTerm();
+  expiryButton.hidden=!allowed;
+  $('#leaseNoticeSwitch242').hidden=!allowed&&usualButton.hidden;
+  if(allowed){
+   const key=JSON.stringify([expiryContact242(client),term.title,term.startDate,term.endDate,term.rental.address]);
+   if(key!==expiry.expiryKey){
+    const source=clone(client);
+    mountExpiry242(expiry,source,[term],([row],content)=>recordNotice({
+     at:nowISO(),mode:'expiry',start:row.startDate,end:row.endDate,content
+    },source));
+    expiry.expiryKey=key;
+   }
+  }
+  switchNotice(allowed&&(usualButton.hidden||!expiry.hidden));
  }
  function showPane(next){
   if(next===pane)return;
   collectCheck();
   if(pane==='review'&&personal())paymentReview.collect();
   updateTerm();
+  if(next==='notice')configureExpiry();
   personalNotice.hidden=!(personal()&&next==='notice');
   if(personal()&&(next==='review'||next==='notice')){
    $('#leaseNoticeDraft228').hidden=true;
@@ -937,6 +974,7 @@ function mountContractLease228(modal,baseline,readBasic,recordNotice,terms){
  for(const [index,button] of tabButtons.entries()){
   button.onclick=()=>attempt(()=>showPane(button.dataset.leaseTab));
   button.onkeydown=event=>{
+   if(contractEngine220.owned(readBasic()))return;
    const last=tabButtons.length-1;
    const target={ArrowLeft:index===0?last:index-1,ArrowRight:index===last?0:index+1,Home:0,End:last}[event.key];
    if(target===undefined)return;
