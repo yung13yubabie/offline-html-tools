@@ -88,3 +88,94 @@
  .notice-reminder-table229 .badge{font-size:11px;white-space:normal}
  .client-editor229 .contact-row{grid-template-columns:minmax(0,1fr)}
 }
+
+/* Customer guidance stays next to the name, even while a wide table scrolls. */
+.client-profile239{
+ display:flex;align-items:baseline;flex-wrap:wrap;gap:5px 8px;min-width:0;
+ margin-top:6px;font-size:13px;font-weight:500;line-height:1.55;white-space:normal;overflow-wrap:anywhere
+}
+.filing-method239{
+ max-width:100%;padding:2px 7px;border-radius:5px;background:var(--brand-soft);color:var(--brand);font-weight:700
+}
+.client-note239{flex-basis:100%;min-width:0;white-space:pre-wrap;color:var(--text)}
+.client-note239 b{color:var(--muted);font-size:12px;margin-inline-end:3px}
+.profile-card .client-note239{overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.profile-detail{font-size:15px;margin:9px 0;align-items:baseline;gap:6px 12px}
+.profile-detail .client-note239{flex:1 1 18em}
+.profile-detail .client-note239 b{font-size:14px}
+#mClientNote{min-height:70px;resize:vertical}
+#clientTable table{min-width:990px}
+#clientTable :is(th,td){padding:10px 8px}
+#clientTable :is(th,td:first-child,.money,.row-actions .btn){white-space:nowrap}
+#clientTable .select{min-width:90px;padding-inline:6px;font-size:13px}
+#clientTable #clientFilingFilter{max-width:100%;width:155px}
+#clientTable .client-profile-cell239{width:23%;max-width:22em;overflow-wrap:anywhere;white-space:normal}
+#clientTable .row-actions{flex-wrap:wrap}
+#workClientList .client-card{flex:none;min-width:0}
+#preShipPane .pre291-col-name{width:205px}
+#preShipPane .pre291-table{min-width:1180px}
+#preShipPane .pre291-name{white-space:normal}
+
+/* Fit the shipping controls to the actual pane, including the collapsed sidebar. */
+@media screen{
+ #preShipTable{container:shipping / inline-size}
+ #preShipPane .pre291-code{white-space:normal}
+}
+@container shipping (max-width:1179px){
+ #preShipPane .pre291-table{min-width:0}
+ #preShipPane .pre291-col-code,#preShipPane .pre291-col-sent,#preShipPane .pre291-col-type{width:98px}
+ #preShipPane .pre291-col-name{width:20%}
+ #preShipPane .pre291-col-recipient,#preShipPane .pre291-col-stock,#preShipPane .pre291-col-date{width:101px}
+ #preShipPane .pre291-col-actions{width:78px}
+ #preShipPane .pre291-table :is(th,td){padding-inline:5px}
+ #preShipPane .pre291-table td:last-child .pre291-row-actions{flex-wrap:wrap}
+ #preShipPane .pre291-sort{gap:1px}
+}
+@container shipping (max-width:959px){
+ #preShipPane .pre291-table,#preShipPane .pre291-table :is(thead,tbody){display:block;width:100%}
+ #preShipPane .pre291-table colgroup,#preShipPane .pre291-table th:last-child{display:none}
+ #preShipPane .pre291-table thead{position:sticky;top:0;z-index:3;background:var(--panel2);overflow:auto}
+ #preShipPane .pre291-table thead tr{display:flex}
+ #preShipPane .pre291-table th{position:static;flex:none}
+ #preShipPane .pre291-table tbody tr{
+  display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-items:start;gap:10px 14px;
+  padding:14px;border-bottom:1px solid var(--line)
+ }
+ #preShipPane .pre291-table td{display:block;padding:0;border:none;font-size:14px;white-space:normal}
+ #preShipPane .pre291-table td:is(.pre291-name,:last-child){grid-column:1/-1}
+ #preShipPane .pre291-table .pre291-name{font-size:16px}
+ #preShipPane .pre291-table tr[data-pre-row]>td:nth-child(7){grid-column:2;grid-row:1;justify-self:end}
+ #preShipPane .pre291-table tr[data-pre-row]>td:nth-child(8){grid-column:1/-1}
+ #preShipPane .pre291-table td[data-label]::before{content:attr(data-label);display:block;font-size:12px;color:var(--muted)}
+ #preShipPane .pre291-table td .pre291-row-actions{flex-wrap:wrap}
+ #preShipPane .pre291-row-actions .btn{font-size:13px;min-height:36px}
+}
+@container shipping (min-width:560px) and (max-width:959px){
+ #preShipPane .pre291-table tbody tr{grid-template-columns:repeat(4,minmax(0,1fr))}
+ #preShipPane .pre291-table tr[data-pre-row]>td:nth-child(7){grid-column:4}
+ #preShipPane .pre291-table tr[data-pre-row]>td:nth-child(8){grid-column:1/3}
+ #preShipPane .pre291-table tr[data-pre-row]>td:last-child{grid-column:3/-1;justify-self:end}
+}
+
+@media screen and (max-width:799px){
+ #clientTable table,#clientTable :is(thead,tbody){display:block;min-width:0;width:100%}
+ #clientTable thead tr{display:flex;flex-wrap:wrap;background:var(--panel2)}
+ #clientTable thead th{position:static;border:0;padding:4px}
+ #clientTable thead th:empty{display:none}
+ #clientTable .filter-row th{flex:auto}
+ #clientTable .filter-row .select{width:100%;font-size:14px;min-width:95px}
+ #clientTable tbody tr{
+  display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px 12px;
+  padding:14px;border-top:1px solid var(--line)
+ }
+ #clientTable tbody td{
+  display:block;min-width:0;width:auto;max-width:none;padding:0;border:0;white-space:normal;
+  text-align:start;overflow-wrap:anywhere
+ }
+ #clientTable tbody td:is(:first-child,.client-profile-cell239,:last-child){grid-column:1/-1}
+ #clientTable td[data-label]::before{content:attr(data-label);display:block;font-size:12px;color:var(--muted);font-weight:500}
+ #clientTable .client-profile239{font-size:14px}
+ #clientTable .row-actions{justify-content:flex-end}
+ #clientTable .row-actions .btn{min-height:40px}
+ #preShipPane #preShipTable{max-height:none!important}
+}

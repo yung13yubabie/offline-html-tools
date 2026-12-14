@@ -35,6 +35,23 @@ function mountCases219(){let view=$('#view-cases');if(!view){view=document.creat
  view.innerHTML='<div class="page-head"><div><h1 class="page-title">案件</h1></div><div class="actions"><button class="btn primary" id="newCase219">新增案件</button></div></div><div class="cases-stats219" id="casesStats219" role="group" aria-label="依狀態篩選案件"></div><div class="cases-filters219"><div class="field"><label for="casesSearch219">搜尋案件</label><input class="input" id="casesSearch219" type="search" placeholder="案件、客戶、聯絡人或備註"></div><div class="field"><label for="casesClient219">客戶</label><select class="select" id="casesClient219"></select></div><div class="field"><label for="casesStatus219">狀態</label><select class="select" id="casesStatus219"><option value="active">未結案</option><option value="all">全部狀態</option><option value="inProgress">進行中</option><option value="pending">待處理</option><option value="done">已完成</option><option value="cancelled">已取消</option></select></div><button class="btn" id="clearCases219">清除條件</button></div><div class="cases-result219" id="casesCount219" aria-live="polite"></div><div id="casesCards219"></div><div id="casesPager219"></div>';
  $('#newCase219').onclick=()=>openCase219();$('#casesSearch219').oninput=e=>{caseRuntime219.query=e.target.value;caseRuntime219.page=1;renderCases219()};$('#casesClient219').onchange=e=>{caseRuntime219.clientId=e.target.value;caseRuntime219.page=1;renderCases219()};$('#casesStatus219').onchange=e=>{caseRuntime219.status=e.target.value;caseRuntime219.page=1;renderCases219()};$('#clearCases219').onclick=()=>{Object.assign(caseRuntime219,{query:'',clientId:'',status:'active',page:1});renderCases219()};
 }
+function caseProgressTimeline239(progress){
+ if(!progress.length)return '<div class="case-empty239">尚無進度紀錄，可在「編輯」中新增階段。</div>';
+ const steps=progress.map((entry,index)=>{
+  const latest=index===progress.length-1;
+  return `<li${latest?' aria-current="step"':''}>
+   <span class="case-step239" aria-hidden="true">${index+1}</span>
+   <div class="case-event239">
+    <div class="case-date239"><time datetime="${esc(entry.date)}">${esc(fmtDate(entry.date))}</time>${latest?'<span>最新</span>':''}</div>
+    <strong>${esc(entry.stage)}</strong>${entry.note?`<p>${esc(entry.note)}</p>`:''}
+   </div>
+  </li>`;
+ }).join('');
+ return `<section class="case-progress-log232" aria-label="案件進度">
+  <h3>進度紀錄 <span>${progress.length} 筆</span></h3>
+  <ol class="${progress.length>=2&&progress.length<=4?'case-track239':''}">${steps}</ol>
+ </section>`;
+}
 function renderCases219(){mountCases219();if(!$('#casesCards219'))return;const runtime=caseRuntime219,engine=caseEngine219(),all=Array.isArray(state.cases)?state.cases:[],now=new Date(),today=localDate(),clock=now.toTimeString().slice(0,5),q=runtime.query.trim().toLocaleLowerCase();
  const clientFilter=$('#casesClient219');
  if(runtime.clientId&&!clientById(runtime.clientId))runtime.clientId='';
@@ -67,8 +84,7 @@ function renderCases219(){mountCases219();if(!$('#casesCards219'))return;const r
    schedule:[['開始',fmtDate(record.startDate),record.startDate],['提醒',reminder,record.reminderDate,record.reminderTime],
     ['截止',record.dueDate?when:'',record.dueDate,record.dueTime||'24:00']],
    facts:[['提醒狀態',reminderState]],
-   extra:progress.length?`<div class="case-progress-log232"><h3>進度紀錄</h3><ol>${progress.map(entry=>
-    `<li><time datetime="${esc(entry.date)}">${esc(fmtDate(entry.date))}</time><div><strong>${esc(entry.stage)}</strong>${entry.note?`<p>${esc(entry.note)}</p>`:''}</div></li>`).join('')}</ol></div>`:'',
+   extra:caseProgressTimeline239(progress),
    detailActions:`<div class="record-detail-actions220"><button class="btn record-secondary-action227" type="button" data-case-calendar219="${esc(record.id)}">查看日曆</button></div>`,
    note:record.note,
    meta:[['建立',fmtDateTime(record.createdAt)],['更新',fmtDateTime(record.updatedAt)],...(record.completedAt?[['完成',fmtDateTime(record.completedAt)]]:[])]

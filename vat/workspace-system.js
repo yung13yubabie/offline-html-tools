@@ -82,6 +82,8 @@ function vatWorkspaceMenu241(view,menu){
  }
 }
 function vatWorkspaceMount241(){
+ // The contracts header is otherwise created only after its first visit.
+ mountContracts220();
  const main=$('.main');if(!main)return;
  const measure=()=>{const n=main.clientWidth,mode=n>=1160?'wide':n>=740?'medium':'narrow';if(main.dataset.space241!==mode)main.dataset.space241=mode;};
  measure();new ResizeObserver(measure).observe(main);

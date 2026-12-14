@@ -4,7 +4,7 @@ module.exports=async function(p,h){
  const views=['today','calendar','cases','contracts','work','accounting','clients','templates','pdf','backup','settings'];
  await p.setViewportSize({width:1440,height:900});
  await p.locator('#vatDensity239').selectOption('compact');
- const nav=async view=>{await p.locator('.sidebar .nav-btn[data-view="'+view+'"]').click();assert(await p.locator('#view-'+view).isVisible());};
+ const nav=async view=>{await p.locator('.sidebar .nav-btn[data-view="'+view+'"]').click();assert(await p.locator('#view-'+view).isVisible(),'Navigation to '+view+' failed at '+p.viewportSize().width);};
  // All 11 pages are mounted, each action points at an existing destination, and the
  // directed graph is connected. No placeholders, dead routes or duplicate menus.
  const graph={};
@@ -25,6 +25,7 @@ module.exports=async function(p,h){
  const source=p.locator('#workClientList .client-card.active');await source.waitFor();
  const pcid=await source.getAttribute('data-pcid');
  const backup=await h.backup(p),client=backup.data.periodClients.find(row=>row.id===pcid).clientId;
+ await nav('work'); // The backup helper switches to the backup view.
  const go=async(from,to)=>{const m=p.locator('#view-'+from+' .ws-related241');await m.locator('summary').click();const b=m.locator('[data-ws-target241="'+to+'"]');await b.waitFor();assert.equal(await b.getAttribute('data-ws-client241'),client);await b.click();assert(await p.locator('#view-'+to).isVisible());};
  await go('work','cases');assert.equal(await p.locator('#casesClient219').inputValue(),client);
  await go('cases','contracts');assert.equal(await p.locator('#contractClientFilter220').inputValue(),client);
@@ -38,7 +39,11 @@ module.exports=async function(p,h){
  await p.locator('#view-work .ws-related241 summary').click();
  p.once('dialog',d=>d.dismiss());await p.locator('#view-work [data-ws-target241="cases"]').click();
  assert(await p.locator('#view-work').isVisible());assert.equal(await p.locator('#wNotes').inputValue(),'SYNTHETIC UNSAVED ROUTE CHECK');
+ // The underlying sidebar click closes the menu even when the user keeps the draft.
+ if(!await p.locator("#view-work .ws-related241").evaluate(menu=>menu.open))await p.locator("#view-work .ws-related241 summary").click();
  p.once('dialog',d=>d.accept());await p.locator('#view-work [data-ws-target241="cases"]').click();assert(await p.locator('#view-cases').isVisible());
+ await nav('work');
+ assert.notEqual(await p.locator('#wNotes').inputValue(),'SYNTHETIC UNSAVED ROUTE CHECK');
  // Actual widths of all eleven modules, not just the viewport at one screen size.
  for(const width of [1920,1440,1366,1280,1024,768,390,320]){
   await p.setViewportSize({width,height:width<800?844:900});

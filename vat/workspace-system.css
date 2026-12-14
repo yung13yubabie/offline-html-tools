@@ -40,11 +40,8 @@
  .app #view-work[data-layout241] .detail-head{margin-bottom:8px;padding-bottom:8px}
  .app #view-work[data-layout241] .vat-client-facts214{gap:6px 16px;margin-top:8px}
  .app #view-work[data-layout241] #workDetail .focus-section-shell+.focus-section-shell{margin-top:var(--ws-gap241)}
- .app #view-accounting[data-layout241] .accounting-layout{grid-template-columns:minmax(230px,clamp(230px,25%,340px)) minmax(0,1fr)!important;gap:12px}
- .app #view-accounting[data-layout241] .accounting-client-list{gap:0;border-block:1px solid var(--line);background:var(--panel)}
- .app #view-accounting[data-layout241] .accounting-client-card{border:0;border-bottom:1px solid var(--line);border-inline-start:3px solid transparent;border-radius:0;padding:7px 9px;min-width:0;min-height:var(--ws-row241)}
- .app #view-accounting[data-layout241] .accounting-client-card.active{border-inline-start-color:var(--brand);box-shadow:none}
- .app #view-accounting[data-layout241] .accounting-client-name{min-width:0;overflow-wrap:anywhere}
+ .app #view-accounting[data-layout241] .accounting-layout{grid-template-columns:clamp(265px,25%,340px) minmax(0,1fr)!important;gap:12px}
+ .app #view-accounting[data-layout241] .accounting-client-card{padding:var(--ws-pad241) 10px;gap:calc(var(--ws-gap241) / 2)}
  .app #view-accounting[data-layout241] .accounting-stats{gap:8px;margin-bottom:8px}
  .app #view-accounting[data-layout241] .accounting-section{min-width:0;padding:var(--ws-pad241)}
  .app #view-templates[data-layout241] :is(.template-workspace,.template-main-column){gap:10px}
@@ -71,7 +68,7 @@
  .app .main[data-space241="wide"] #view-pdf .pdf-workspace217{grid-template-columns:clamp(220px,18%,300px) minmax(0,1fr) clamp(200px,17%,285px)}
  .app .main[data-space241="medium"] #view-pdf .pdf-workspace217{grid-template-columns:minmax(200px,27%) minmax(0,1fr)}
  .app .main[data-space241="medium"] #view-pdf .pdf-inspector217{grid-column:1/-1}
- .app .main[data-space241="medium"] #view-accounting .accounting-layout{grid-template-columns:minmax(210px,32%) minmax(0,1fr)!important}
+ .app .main[data-space241="medium"] #view-accounting .accounting-layout{grid-template-columns:minmax(255px,30%) minmax(0,1fr)!important}
  .app .main[data-space241="narrow"] #view-accounting .accounting-layout,.app .main[data-space241="narrow"] #view-work .work-layout,.app .main[data-space241="narrow"] #view-pdf .pdf-workspace217{grid-template-columns:minmax(0,1fr)!important}
  .app .main[data-space241="narrow"] #view-pdf .pdf-inspector217{grid-column:auto}
  .app .main[data-space241="narrow"] #view-cases .cases-filters219,.app .main[data-space241="narrow"] #view-contracts .contract-filters220{grid-template-columns:repeat(2,minmax(0,1fr))}
@@ -119,6 +116,9 @@
 }
 
 /* A viewport fallback applies synchronously during resize, before ResizeObserver. */
+@media screen and (max-width:1040px){
+ .app .main[data-space241] #view-accounting[data-layout241] .accounting-layout{grid-template-columns:minmax(0,1fr)!important}
+}
 @media screen and (max-width:799px){
  .app .view[data-layout241]>.page-head>.actions{flex-wrap:wrap;max-width:100%;justify-content:flex-start}
  .app #view-accounting[data-layout241] .accounting-layout,.app #view-work[data-layout241] .work-layout,.app #view-pdf[data-layout241] .pdf-workspace217{grid-template-columns:minmax(0,1fr)!important}

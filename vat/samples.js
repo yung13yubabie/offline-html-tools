@@ -136,6 +136,7 @@ async function seedVatSamples(){
  for(let index=0;index<count;index++){
   const key=String(index+1).padStart(3,'0'),varied=index%6;
   const client={id:'sample-client-'+key,code:'DEMO-'+key,name:'樣本'+key+'｜'+(index%7===1?longName:dateNames[index%dateNames.length]),
+   filingMethod:['簽證','所得','書審',''][index%4],
    businessItem:['零售','設計服務','租賃','餐飲'][index%4],
    address:'樣本地址｜測試區 '+key+' 號',contacts:[{name:'樣本聯絡人',title:'帳務窗口',contact:'樣本聯繫方式'}],
    bookkeepingFee:1800+varied*500,stickerCount:varied+1,note:index%3===0?note:'',
@@ -178,6 +179,12 @@ async function seedVatSamples(){
     title:caseNames[(index+i)%caseNames.length]+(i?' '+(i+1):''),
     status,startDate:day(-(9+i)),dueDate:day((index+i)%11-2),dueTime:'16:30',
     reminderEnabled:i%3!==2,reminderDate:day((index+i)%6-2),reminderTime:'09:30',
+    progress:index===0&&i===0?[
+     {date:day(-9),stage:'收到申請',note:'確認變更項目與聯絡窗口。'},
+     {date:day(-6),stage:'核對文件',note:'已收到委託書及附件。'},
+     {date:day(-3),stage:'送件',note:'已取得收件編號。'},
+     {date:day(-1),stage:'等待核准',note:'收到核准函後通知客戶。'}
+    ]:[],
     note:index%4===1?note+'\n'+longName:i%3===0?note:''},clients:[client],at,today}));
    const isLease=(index+i)%4!==2,closed=(index+i)%7===6;
    const startDate=day([ -180,-350,-215,-40,12,-728 ][(index+i)%6]),endDate=day([ 45,18,-12,90,190,-21 ][(index+i)%6]);

@@ -11,6 +11,7 @@ const calculatorPool=require('./calculator-pool.browser.js');
 const vatCollection=require('./vat-collection.browser.js');
 const vatWorkspace=require('./vat-workspace.browser.js');
 const vatWorkspaceVisual=require('./vat-workspace-visual.browser.js');
+const vatClientProfile=require('./vat-client-profile.browser.js');
 const vatGlobalEditor=require('./vat-global-editor.browser.js');
 const vatCrossAdversarial=require('./vat-cross-period-adversarial.browser.js');
 const vatAccountingLinksUI=require('./vat-accounting-links-ui.browser.js');
@@ -542,6 +543,7 @@ async function vatPreviewPaperGeometry(p){
  await context.close();
  }
  await check('vat revision populated dates + save identity + persistence + locking + mobile',()=>vatRevisionContext(vatUIRevision));
+ await check('vat client filing method, notes, shipping, imports and snapshots',()=>vatRevisionContext(p=>vatClientProfile(p,vatNoticeHelpers)));
  await check('vat four work steps + ROC date drafts + shipping defaults + clean missing-document preview',()=>vatRevisionContext(p=>vatBulkWork.workAndClients(p,vatNoticeHelpers)));
  await check('vat period shared messages + revenue + dirty guards + one-pass variables',()=>vatRevisionContext(p=>vatWorkspace.periodAndRevenue(p,vatNoticeHelpers)));
  await check('vat group payments atomic shares + partial backup closure + restore safety + cancellation',()=>vatRevisionContext(p=>vatWorkspace.groupPayments(p,vatNoticeHelpers)));

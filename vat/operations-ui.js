@@ -4,9 +4,13 @@ function accountingStatusBadge223(pc,missing){
  return missing?statusBadge('待補文件','orange'):statusBadge('未完成','gray');
 }
 const operationsCompact223=matchMedia('(max-width: 799px)');
+const accountingCompact239=matchMedia('(max-width: 1040px)');
 function updateOperationsDisclosures223(){
- for(const id of ['accountingPicker223','noticeLibrary223'])$('#'+id).open=!operationsCompact223.matches;
+ $('#noticeLibrary223').open=!operationsCompact223.matches;
 }
+function updateAccountingPicker239(){$('#accountingPicker223').open=!accountingCompact239.matches}
+updateAccountingPicker239();
+accountingCompact239.addEventListener('change',updateAccountingPicker239);
 updateOperationsDisclosures223();
 operationsCompact223.addEventListener('change',updateOperationsDisclosures223);
 
@@ -34,7 +38,7 @@ function renderAccountingClients223(){
    state.accountingPCId=button.dataset.accountingPc;
    renderAccountingDetail();
   }
-  if(operationsCompact223.matches){
+  if(accountingCompact239.matches){
    $('#accountingPicker223').open=false;
    $('#accountingDetail .accounting-detail-head')?.focus();
   }
