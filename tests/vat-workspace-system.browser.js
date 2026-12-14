@@ -1,11 +1,11 @@
 'use strict';
 const assert=require('node:assert/strict');
 module.exports=async function(p,h){
- const views=['today','calendar','cases','contracts','work','accounting','clients','templates','pdf','backup','settings'];
+ const views=['today','calendar','cases','contracts','work','clients','templates','pdf','backup','settings'];
  await p.setViewportSize({width:1440,height:900});
  await p.locator('#vatDensity239').selectOption('compact');
  const nav=async view=>{await p.locator('.sidebar .nav-btn[data-view="'+view+'"]').click();assert(await p.locator('#view-'+view).isVisible(),'Navigation to '+view+' failed at '+p.viewportSize().width);};
- // All 11 pages are mounted, each action points at an existing destination, and the
+ // All 10 pages are mounted, each action points at an existing destination, and the
  // directed graph is connected. No placeholders, dead routes or duplicate menus.
  const graph={};
  for(const view of views){
@@ -42,8 +42,8 @@ module.exports=async function(p,h){
  await go('cases','contracts');assert.equal(await p.locator('#contractClientFilter220').inputValue(),client);
  await go('contracts','pdf');assert.equal(await p.locator('#pdfScope').inputValue(),'contractsDetail');assert.equal(await p.locator('#pdfRecordClient232').inputValue(),client);
  await go('pdf','cases');assert.equal(await p.locator('#casesClient219').inputValue(),client);await go('cases','work');assert.equal(await p.locator('#workClientList .client-card.active').getAttribute('data-pcid'),pcid);
- await go('work','accounting');assert.equal(await p.locator('[data-accounting-pc][aria-pressed="true"]').getAttribute('data-accounting-pc'),pcid);
- await go('accounting','work');await go('work','pdf');assert.equal(await p.locator('#pdfScope').inputValue(),'client');assert.equal(await p.locator('#pdfClient').inputValue(),pcid);await go('pdf','work');await go('work','templates');assert.equal(await p.locator('#noticeClient').inputValue(),pcid);await go('templates','work');
+ await p.click('[data-work-focus=accounting]');assert.equal(await p.locator('[data-pcid][aria-pressed="true"]').getAttribute('data-pcid'),pcid);
+ await p.click('[data-work-focus=receipt]');await go('work','pdf');assert.equal(await p.locator('#pdfScope').inputValue(),'client');assert.equal(await p.locator('#pdfClient').inputValue(),pcid);await go('pdf','work');await go('work','templates');assert.equal(await p.locator('#noticeClient').inputValue(),pcid);await go('templates','work');
  // Draft rejection via contextual navigation is the original guard, not a bypass.
  await p.locator('[data-work-focus="receipt"]').click();
  await p.locator('#wNotes').fill('SYNTHETIC UNSAVED ROUTE CHECK');
@@ -55,7 +55,7 @@ module.exports=async function(p,h){
  p.once('dialog',d=>d.accept());await p.locator('#view-work [data-ws-target241="cases"]').click();assert(await p.locator('#view-cases').isVisible());
  await nav('work');
  assert.notEqual(await p.locator('#wNotes').inputValue(),'SYNTHETIC UNSAVED ROUTE CHECK');
- // Actual widths of all eleven modules, not just the viewport at one screen size.
+ // Check every module at desktop, tablet and phone widths.
  for(const width of [1920,1440,1366,1280,1024,768,390,320]){
   await p.setViewportSize({width,height:width<800?844:900});
   for(const view of views){

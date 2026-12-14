@@ -9,9 +9,11 @@
  .switch242 button{flex:1;min-height:36px;border:1px solid transparent;border-radius:6px;background:transparent;color:var(--muted);font:inherit;cursor:pointer}
  .switch242 button:is([aria-selected=true],[aria-pressed=true]){border-color:var(--line);color:var(--brand);background:var(--panel);font-weight:700}
  .switch242 button:hover{color:var(--brand)}
- .owned-contract242 :is(.lease-terms241,.lease-paid-field240,.record-reminder-settings227,.contract-costs231,.lease-tabs224,.lease-review-settings231),
+ .owned-contract242 :is(.lease-paid-field240,.record-reminder-settings227,.contract-costs231,.lease-review-settings231),
+ .contract-manager228 :is(.lease-tabs224[hidden],.lease-tabs224 .btn[hidden]),
  .owned-batch242 :is(.lease-batch-columns228,.lease-batch-row-fields228)>:is(:nth-child(5),:nth-child(6)),
  .owned-batch242 label[hidden],.contract-rental238 [hidden],.switch242[hidden],.switch242 [hidden],#leaseExpiry242[hidden],#leaseRegular242[hidden]{display:none!important}
+ .contract-manager228.owned-check245 .lease-tabs224{grid-template-columns:repeat(3,minmax(0,1fr))}
  #ownedHint242{grid-column:1/-1;background:var(--panel2);padding:10px;border-radius:8px;color:var(--muted)}
  .lease-kind240.owned242{background:var(--panel2);color:var(--text)}
  .expiry-board242,.expiry-layout242{container-type:inline-size;min-width:0;overflow-wrap:anywhere}

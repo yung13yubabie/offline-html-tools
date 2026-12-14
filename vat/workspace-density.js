@@ -49,8 +49,10 @@ clientCardHtml=function(pc,p){
   const finance=document.createElement('div');finance.className='cc-finance240';
   if(debt)finance.append(debt);if(sales)finance.append(sales);card.append(finance);
  }
+ const missing=accPendingDocs(pc).length;
+ if(missing)meta.insertAdjacentHTML('afterbegin',workMissingBadge245(pc));
  if(!meta.childElementCount)meta.hidden=true;
- card.title=fullName;card.setAttribute('role','button');card.setAttribute('aria-label',fullName+(pc.snapshot?.code?' '+pc.snapshot.code:''));card.setAttribute('aria-pressed',String(pc.id===state.selectedPCId));
+ card.title=fullName;card.setAttribute('role','button');card.setAttribute('aria-label',fullName+(missing?' 待補 '+missing+' 件':'')+(pc.snapshot?.code?' '+pc.snapshot.code:''));card.setAttribute('aria-pressed',String(pc.id===state.selectedPCId));
  card.tabIndex=pc.id===state.selectedPCId?0:-1;
  return card.outerHTML;
 };
@@ -79,6 +81,6 @@ function vatClientListMount240(){
  vatFitClientList240();
 }
 const vatWorkBefore239=renderWork;
-renderWork=function(){const result=vatWorkBefore239();if(!currentPeriod()||!$('#workDetail .detail-head'))$('#workMainPane > #workModuleGrid')?.remove();vatFitClientList240();return result;};
+renderWork=function(){const result=vatWorkBefore239();if(!currentPeriod())$('#workMainPane > #workModuleGrid')?.remove();vatFitClientList240();return result;};
 const vatWireBefore239=wire;
 wire=function(){vatWireBefore239();vatDensityMount239();vatRecordPrintMount239();vatClientListMount240();};

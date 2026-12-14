@@ -1,9 +1,13 @@
-/* Period summary, customer shortcuts and date inputs for the four-step workspace. */
+/* Period summary, customer shortcuts and date inputs for the five-step workspace. */
 const workQuickOptions229=[
  ['carry','跨下期發票','carryClients'],['prior','上期稅額參考','priorTaxClients'],
- ['debt','歷史尚欠','historyDebtClients'],['tax','尚有應繳未繳','taxOpenClients']
+ ['debt','歷史尚欠','historyDebtClients'],['tax','尚有應繳未繳','taxOpenClients'],['missing','尚缺資料','missingClients']
 ];
 function workQuickMatch229(pc,key){
+ if(key==='missing')return accPendingDocs(pc).length>0;
+ if(key==='return')return accPendingReturns(pc).length>0||accPriorPending(pc).items.length>0;
+ if(key==='done')return !!pc.accountingCompletedAt;
+ if(key==='open')return !pc.accountingCompletedAt;
  if(pc.notApplicable)return false;
  if(key==='carry')return invoiceCarryProgress218(pc).pending;
  if(key==='prior')return !!priorTaxReference(pc);
@@ -11,7 +15,7 @@ function workQuickMatch229(pc,key){
  return payableOpenCount(pc)>0;
 }
 function workCandidate229(rows){
- return rows[0]?.id||(!state.workQuick229?pcForPeriod()[0]?.id:null)||null;
+ return rows[0]?.id||null;
 }
 function renderWorkPeriodSummary229(period){
  const root=$('#workCommonSettings');
@@ -33,21 +37,23 @@ function renderWorkQuickFilters229(){
  const root=$('#workQuickFilters229');
  if(!root)return;
  const stats=workPeriodStatsV24(currentPeriod());
+ stats.missingClients=pcForPeriod().filter(pc=>accPendingDocs(pc).length).length;
  const focused=root.contains(document.activeElement)?document.activeElement.dataset.workQuick229:'';
  root.innerHTML=workQuickOptions229.map(([key,label,total])=>
   `<button type="button" class="btn" data-work-quick229="${key}" aria-pressed="${state.workQuick229===key}">${label} <strong>${stats[total]}</strong></button>`).join('');
  for(const button of root.children){
   const key=button.dataset.workQuick229;
   button.onclick=()=>{
-   const previous=state.workQuick229;
+   const previous=state.workQuick229,previousDoc=state.accountDoc245;state.accountDoc245='';
    const target=state.workQuick229=previous===key?'':key;
    const rows=filteredWorkPCs();
    if(!rows.some(row=>row.id===state.selectedPCId)&&workDirty210()){
     state.workQuick229=previous;
-    if(!allowDiscard210())return;
+    if(!allowDiscard210()){state.accountDoc245=previousDoc;return;}
     state.workQuick229=target;
     renderWorkDetail();
    }
+   if(target==='missing')state.accountingFocus='missing';
    renderWork();
   };
   if(key===focused)button.focus({preventScroll:true});

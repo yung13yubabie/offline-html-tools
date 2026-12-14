@@ -113,7 +113,7 @@ module.exports=async function(p,h){
    const text=el.selectedOptions[0].textContent;
    return el.getBoundingClientRect().width-parseFloat(style.paddingLeft)-parseFloat(style.paddingRight)-20>=ctx.measureText(text).width;
   }),'Full period fits at '+width);
-  for(const view of ['today','calendar','cases','contracts','clients','work','accounting','templates','pdf','backup','settings']){
+  for(const view of ['today','calendar','cases','contracts','clients','work','templates','pdf','backup','settings']){
    await nav(p,view);
    assert(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),view+' page width at '+width);
    assert.equal(await p.locator(`#view-${view} .page-head>.actions #vatSampleLaunch`).count(),1);
@@ -122,7 +122,9 @@ module.exports=async function(p,h){
  await p.setViewportSize({width:390,height:850});
  await nav(p,'today');
  await p.locator('#topPeriod').selectOption('2026-1');
- assert(Math.abs((await bounds(print)).top-(await bounds(add)).top)<1);
+ // Measure both actions in the same layout pass after changing the period.
+ const offsets=await actions.evaluate(row=>['printWorkTasks210','newWorkTask210'].map(id=>row.querySelector('#'+id).getBoundingClientRect().top));
+ assert(Math.abs(offsets[0]-offsets[1])<1,'Mobile print and add buttons must share a row: '+offsets.join(', '));
  await h.screenshot(p,'vat226-today-mobile');
  await p.locator('#globalSearchLaunch').click();
  assert(await jump.isVisible());

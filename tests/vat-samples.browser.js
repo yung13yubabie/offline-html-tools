@@ -53,7 +53,7 @@ async function samples(p,h){
   for(const [view,element,pattern] of [
    ['today','#taskResultCount210',/\d/],['calendar','#calendarGrid',/樣本/],
    ['cases','#casesCount219',/6 位客戶.*6 件案件/],['contracts','#contractCount220',/6 位客戶.*6 筆合約/],
-   ['accounting','#accountingClientList',/樣本001/],['clients','#clientTable',/DEMO-001/],
+   ['clients','#clientTable',/DEMO-001/],
    ['templates','#templateEditorCard',/樣本通知/],['pdf','#pdfPeriod',/\d{4} 年.*月/],
    ['backup','#backupSummary',/客戶 6/],['settings','#courierSettings',/刪除/]
   ]){
@@ -97,17 +97,15 @@ async function samples(p,h){
    assert(await sample.locator('#contractPagination220 select').isVisible());
    await sample.waitForFunction(async name=>!(await indexedDB.databases()).some(db=>db.name===name),previous);
    if(tier==='medium'){
-    await nav(sample,'accounting');
+    await nav(sample,'work');await sample.click('[data-work-focus=accounting]');
     for(const density of ['compact','normal','comfortable']){
      await sample.locator('#vatDensity239').selectOption(density);
      for(const width of [1366,1024,390]){
       await sample.setViewportSize({width,height:800});
-      const picker=sample.locator('#accountingPicker223');
-      if(!await picker.evaluate(el=>el.open))await picker.locator('summary').click();
-      const cards=sample.locator('#accountingClientList [data-accounting-pc]');
+      const cards=sample.locator('#workClientList .client-card');
       assert.equal(await cards.count(),count);
       assert(await cards.evaluateAll(nodes=>nodes.every(node=>{
-       const box=node.getBoundingClientRect(),badges=node.querySelector('.meta').getBoundingClientRect();
+       const box=node.getBoundingClientRect(),badges=node.querySelector('.cc-meta').getBoundingClientRect();
        return box.height>0&&badges.bottom<=box.bottom+1&&node.scrollWidth<=node.clientWidth+1&&node.scrollHeight<=node.clientHeight+1;
       })),`Accounting rows contain all badges at ${width} in ${density}`);
      }

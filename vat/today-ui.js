@@ -106,7 +106,7 @@ function bindGlobalSearch226(){
    return;
   }
   state.selectedPCId=pc.id;
-  state.workFilters=[];state.workQuick229='';
+  state.workFilters=[];state.workQuick229='';state.accountDoc245='';
   $('#workSearch').value='';
   state.workTab='main';
   switchView('work');
