@@ -122,7 +122,9 @@ module.exports=async function(p,h){
  await p.setViewportSize({width:390,height:850});
  await nav(p,'today');
  await p.locator('#topPeriod').selectOption('2026-1');
- assert(Math.abs((await bounds(print)).top-(await bounds(add)).top)<1);
+ // Measure both actions in the same layout pass after changing the period.
+ const offsets=await actions.evaluate(row=>['printWorkTasks210','newWorkTask210'].map(id=>row.querySelector('#'+id).getBoundingClientRect().top));
+ assert(Math.abs(offsets[0]-offsets[1])<1,'Mobile print and add buttons must share a row: '+offsets.join(', '));
  await h.screenshot(p,'vat226-today-mobile');
  await p.locator('#globalSearchLaunch').click();
  assert(await jump.isVisible());

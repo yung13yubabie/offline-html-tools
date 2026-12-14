@@ -55,7 +55,7 @@ module.exports=async function(p,h){
  p.once('dialog',d=>d.accept());await p.locator('#view-work [data-ws-target241="cases"]').click();assert(await p.locator('#view-cases').isVisible());
  await nav('work');
  assert.notEqual(await p.locator('#wNotes').inputValue(),'SYNTHETIC UNSAVED ROUTE CHECK');
- // Actual widths of all eleven modules, not just the viewport at one screen size.
+ // Check every module at desktop, tablet and phone widths.
  for(const width of [1920,1440,1366,1280,1024,768,390,320]){
   await p.setViewportSize({width,height:width<800?844:900});
   for(const view of views){
