@@ -4,7 +4,7 @@
 <head>
 <meta charset="utf-8"/>
 <meta content="width=device-width, initial-scale=1" name="viewport"/>
-<title>營業稅工作台 v2.39.0</title>
+<title>營業稅工作台 v2.40.0</title>
 <style>
 :root{
   --bg:#f4f7fb;--panel:#ffffff;--panel2:#f8fbff;--text:#1f2a3a;--muted:#66758a;--line:#dbe4ee;
@@ -815,6 +815,56 @@ body:has(#modalRoot.show .cases-modal219) #toastWrap{z-index:90;pointer-events:n
  }
  .folder-actions-wrap228 .folder-counts222{grid-column:2;justify-content:flex-start}
  .folder-actions-wrap228>[data-lease-batch228]{padding-inline:6px;overflow-wrap:anywhere}
+}
+
+/* Lease progress stays readable when the customer folder is collapsed. */
+#contractCount220{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:4px 12px}
+#contractCount220>span{font-size:12px;color:var(--muted)}
+.lease-paid-field240{grid-column:1/-1;display:grid;grid-template-columns:minmax(160px,1fr) 2fr;gap:8px 16px;align-items:center;min-width:0}
+.lease-paid-field240[hidden]{display:none}
+#rentPaidHint240,.lease-more240{font-size:12px;line-height:1.6;color:var(--muted)}
+.lease-overview240{grid-column:2/-1;display:grid;min-width:0;gap:6px}
+.client-folder222[open]>summary .lease-overview240{display:none}
+.lease-line240{display:grid;align-items:center;grid-template-columns:minmax(96px,.8fr) minmax(138px,1.2fr) minmax(192px,1.65fr);gap:8px 16px;min-width:0;font-size:13px;color:var(--text);line-height:1.5;font-variant-numeric:tabular-nums}
+.lease-line240+.lease-line240,.record-row220>.lease-line240{padding-top:7px;border-top:1px solid var(--line)}
+.record-row220>.lease-line240{grid-column:1/-1;order:1}
+.lease-who240,.lease-paid240,.lease-doc240{display:grid;align-content:center;justify-items:start;min-width:0;overflow-wrap:anywhere}
+.lease-kind240{font-weight:650;font-size:12px;line-height:1.6;border-radius:4px;padding:2px 8px;color:var(--blue);background:var(--blue-soft)}
+.lease-kind240.person{color:var(--brand);background:var(--brand-soft)}
+.lease-site240{max-width:100%;font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.lease-paid240{display:flex;flex-wrap:wrap;align-items:center;gap:2px 6px;color:var(--muted)}
+.lease-paid240>b{font-size:14px;font-weight:650}
+.lease-paid240>.confirmed{color:var(--text)}
+.lease-paid240>span{font-size:11px}
+.lease-line240 em{color:var(--orange);font-size:12px;font-style:normal;font-weight:600}
+.lease-paid240>em{flex-basis:100%}
+.lease-docs240{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;align-items:start}
+.lease-doc240{gap:4px;color:var(--muted);font-size:12px}
+.lease-doc240 b{color:var(--text);font-size:13px}
+.lease-track240{display:block;width:100%;height:4px;background:var(--panel3);border-radius:4px;overflow:hidden}
+.lease-track240>span{display:block;height:100%;background:var(--brand)}
+.lease-doc240.issue .lease-track240>span{background:var(--orange)}
+@container record-list (min-width:950px){
+ #contractsList220 .client-folder222:not([open])>summary:has(.lease-overview240){grid-template-columns:10px minmax(120px,1fr) minmax(490px,3.7fr) auto}
+ .lease-overview240{grid-column:3;grid-row:1}
+}
+@container record-list (max-width:949px){
+ #contractsList220 .client-folder222:not([open])>summary:has(.lease-overview240){padding-right:12px;gap:6px 10px;grid-template-columns:10px minmax(0,1fr) auto}
+ #contractsList220 .folder-actions-wrap228 .client-folder222:not([open]):has(.lease-overview240) .folder-counts222{margin-right:150px;grid-column:3}
+ .lease-overview240{padding-block:12px 5px}
+}
+@container record-list (max-width:620px){
+ #contractsList220 .client-folder222:not([open])>summary:has(.lease-overview240){grid-template-columns:10px minmax(0,1fr)}
+ #contractsList220 .folder-actions-wrap228 .client-folder222:not([open]):has(.lease-overview240) .folder-title222{margin-right:min(135px,60%);min-height:44px;align-content:center}
+ #contractsList220 .folder-actions-wrap228 .client-folder222:not([open]):has(.lease-overview240) .folder-counts222{margin-right:0;grid-column:2;min-height:26px}
+ .lease-line240{grid-template-columns:minmax(70px,.8fr) minmax(116px,1.2fr);gap:6px 10px}
+ .lease-docs240{grid-column:1/-1}
+}
+@media(max-width:620px){.lease-paid-field240{grid-template-columns:minmax(0,1fr)}}
+@container record-list (max-width:300px){
+ .lease-line240{grid-template-columns:minmax(0,1fr)}
+ .lease-who240{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+ .lease-docs240{gap:8px}
 }
 /* Accounting and notification workspaces */
 @media screen {
@@ -2221,7 +2271,7 @@ body:has(#modalRoot.show .cases-modal219) #toastWrap{z-index:90;pointer-events:n
 <div class="brand-wrap">
 <div aria-hidden="true" class="brand-mark"></div>
 <div class="brand-block">
-<div class="brand">營業稅工作台 <small>v2.39.0</small></div>
+<div class="brand">營業稅工作台 <small>v2.40.0</small></div>
 <div class="brand-sub">離線單檔｜稅務待辦、通知、日曆與 PDF 匯出</div>
 </div>
 </div>
@@ -2492,7 +2542,7 @@ body:has(#modalRoot.show .cases-modal219) #toastWrap{z-index:90;pointer-events:n
 <div class="toast-wrap" id="toastWrap"></div>
 <script>
 (()=>{'use strict';
-const APP_VERSION='2.39.0', BACKUP_VERSION=11, DB_NAME='VAT_WORKBENCH_DB', DB_VERSION=7;
+const APP_VERSION='2.40.0', BACKUP_VERSION=11, DB_NAME='VAT_WORKBENCH_DB', DB_VERSION=7;
 const vatSampleTiers={small:{label:'少量',clients:6,depth:1},medium:{label:'中量',clients:30,depth:2},large:{label:'大量',clients:120,depth:3}};
 const vatSampleQuery=new URLSearchParams(location.hash.slice(1));
 const vatSampleTier=Object.hasOwn(vatSampleTiers,vatSampleQuery.get('vatSample'))?vatSampleQuery.get('vatSample'):'';
@@ -6033,7 +6083,7 @@ function createLeaseEngine224() {
     needsRate,rentResult,interestResult,monthlyInterest,interestRows,interestSalesTotal,hasMonthlyInterest,hasLegacyInterest,legacyInterestResult};
   });
  }
- return {amount,rate,format,frequencies,defaultLease,updateOpeningRent,updateDeposit,validateRates,normalize,periods,emptyCheck,interestAmounts,calculate,
+ return {amount,rate,format,frequencies,defaultLease,updateOpeningRent,updateDeposit,validateRates,normalize,periods,rentForMonth,emptyCheck,interestAmounts,calculate,
   defaultRentReminderDays,rentReminderDays,rentChanges,carryRentConfirmations,defaultRentTaxRate,convertRent,hasRentActual,monthlyInterestAmounts};
 }
 if(typeof module!=='undefined'&&module.exports)module.exports={createLeaseEngine224};
@@ -6129,7 +6179,7 @@ function buildRecordRows222(rows,columns,expanded,prefix) {
   const note=row.note?.trim()?`<div class="record-note222"><strong>備註</strong><p>${esc(row.note)}</p></div>`:'';
   const toggle=`<button class="btn record-detail-toggle222${row.clickToExpand?' record-row-toggle228':''}" type="button" data-record-toggle222="${esc(row.id)}" aria-controls="${detailId}" aria-expanded="${open}"${row.clickToExpand?` aria-label="${esc(row.title)}的明細"`:''}>${row.clickToExpand?'':'明細'}</button>`;
   return `<article role="listitem" class="record-item220" ${row.keyAttribute}="${esc(row.id)}">
-   <div class="record-row220">${row.clickToExpand?toggle:''}${row.cells.map((content,cell)=>
+   <div class="record-row220">${row.clickToExpand?toggle:''}${row.overview||''}${row.cells.map((content,cell)=>
     `<div class="record-cell220"><span class="record-label222">${esc(columns[cell])}</span>${content}${cell===row.cells.length-1&&!row.clickToExpand?toggle:''}</div>`).join('')}</div>
    <div id="${detailId}" class="record-detail-body222" ${open?'':'hidden'}>
     ${recordTimeline224(row.schedule)}
@@ -6179,7 +6229,7 @@ function recordCounts222(records) {
  for(const row of records)counts.set(row.clientId,(counts.get(row.clientId)||0)+1);
  return counts;
 }
-function clientFolders222({host,pager,runtime,matched,all,kind,columns,makeRow,render,bind,folderAction}) {
+function clientFolders222({host,pager,runtime,matched,all,kind,columns,makeRow,render,bind,folderAction,folderOverview}) {
  host.querySelectorAll('[data-client-folder222]').forEach(folder=>{
   if(folder.open!==(folder.dataset.initialOpen==='true'))runtime.folders.set(folder.dataset.clientFolder222,folder.open);
  });
@@ -6222,7 +6272,7 @@ function clientFolders222({host,pager,runtime,matched,all,kind,columns,makeRow,r
     const content=`<details class="client-folder222" data-client-folder222="${esc(clientId)}" data-initial-open="${open}" ${open?'open':''}>
      <summary><span class="folder-title222"><strong>${esc(customer?.name||'客戶已移除')}</strong>${customer?.code?`<small>${esc(customer.code)}</small>`:''}</span>
       <span class="folder-counts222"><span class="folder-count222" aria-label="${esc(kind)}符合 ${rows.length} 筆，共 ${total} 筆">${count} ${esc(kind)}</span>
-      ${other?`<span class="folder-cross-count222">${other} ${otherKind}</span>`:''}</span></summary>
+      ${other?`<span class="folder-cross-count222">${other} ${otherKind}</span>`:''}</span>${folderOverview?folderOverview(rows):''}</summary>
      <div class="folder-body222"></div>
     </details>`;
     return action?`<div class="folder-actions-wrap228">${content}${action}</div>`:content;
@@ -6636,13 +6686,13 @@ function createContractsEngine220() {
    return {at:row.at,start:row.start,end:row.end,mode:row.mode,content:text(row.content,'notice','通知內容',12000,true)};
   });
  }
- function normalizeRental(raw={}) {
+ function normalizeRental(raw={},keepCompany=false) {
   if(!raw||typeof raw!=='object'||Array.isArray(raw))fail('lessorKind','出租資料格式有誤');
   const {kind='company',address='',name='',contact=''}=raw;
   if(!['company','individual'].includes(kind))fail('lessorKind','請選擇出租對象');
   const rental={kind,address:text(address,'rentalAddress','租賃地址',300),name:text(name,'lessorName','出租方名稱',120),
    contact:text(contact,'lessorContact','出租方聯絡方式',120)};
-  return kind==='individual'||rental.address||rental.name||rental.contact?rental:undefined;
+  return kind==='individual'||(keepCompany&&raw.kind==='company')||rental.address||rental.name||rental.contact?rental:undefined;
  }
  function normalize(raw,{clients=[],categories=[],references=true}={}) {
   if(!raw||typeof raw!=='object'||Array.isArray(raw))fail('title','合約格式錯誤');
@@ -6654,14 +6704,67 @@ function createContractsEngine220() {
   if(startDate&&startDate>endDate)fail('endDate','到期日不可早於開始日期');
   if(typeof closed!=='boolean'||typeof reminderEnabled!=='boolean')fail('closed','合約狀態或提醒設定格式錯誤');
   const leadMonths=months(raw.leadMonths);
-  const rental=normalizeRental(raw.rental),leasePayments=withholding.normalize(raw.leasePayments);
+  const rental=normalizeRental(raw.rental,categoryId==='lease'||!!raw.lease||!!raw.rentPaidThrough),leasePayments=withholding.normalize(raw.leasePayments);
   for(const payment of leasePayments)if(payment.coverageMonths?.some(m=>!startDate||m<startDate.slice(0,7)||m>endDate.slice(0,7)))fail('startDate','已連結給付的租金月份超出租期，請先修正給付歸屬或租期，不會自動刪除紀錄');
+  const {rentPaidThrough=''}=raw;
+  if(rentPaidThrough!==''&&(typeof rentPaidThrough!=='string'||!/^\d{4}-\d{2}$/.test(rentPaidThrough)||
+    !dates.date(rentPaidThrough+'-01')||!startDate||rentPaidThrough<startDate.slice(0,7)||rentPaidThrough>endDate.slice(0,7))){
+   fail('rentPaidThrough','請填寫租約起訖範圍內的已付月份，並確認開始日期');
+  }
   return {clientId,categoryId,startDate,endDate,closed,reminderEnabled,leadMonths,
+   ...(rentPaidThrough?{rentPaidThrough}:{}),
    title:text(raw.title,'title','合約名稱',200,true),
    task:text(raw.task,'task','待辦事項',240,reminderEnabled),
    note:text(raw.note,'note','備註',12000),...(raw.lease===undefined?{}:{lease:leases.normalize(raw.lease,startDate,endDate)}),
    ...(raw.leaseNotices===undefined?{}:{leaseNotices:normalizeNotices(raw.leaseNotices)}),
    ...(rental?{rental}:{}),...(leasePayments.length?{leasePayments}:{})};
+ }
+ // A rent invoice and a checked tax document are never proof of a rent payment.
+ // Only count a contiguous run of months. A single payment covering several
+ // months must match their combined rent. Ambiguous allocations stay for review.
+ function leaseProgress(record,today){
+  const payments=record.leasePayments||[],paidThrough=record.rentPaidThrough||'';
+  const parts={tax:{required:0,matched:0,missing:0,different:0},nhi:{required:0,matched:0,missing:0,different:0}};
+  const links=new Map(),eligible=[],confirmed=new Set();
+  let unassigned=0,future=0,review=0,lastUnassigned='';
+  for(const payment of payments){
+   if(payment.date>today){future++;continue;}
+   const due=withholding.calculate(payment);
+   for(const [part,stats] of Object.entries(parts)){
+    const doc=payment[part+'Document'],actual=payment[part+'Actual'];
+    if(!due[part]&&!actual&&!doc?.amount&&doc?.status!=='missing')continue;
+    stats.required++;
+    if(doc?.status==='missing')stats.missing++;
+    else if(doc?.status==='checked'){
+     if(doc.amount===due[part])stats.matched++;
+     else stats.different++;
+    }
+   }
+   const months=payment.coverageMonths;
+   if(!months?.length){unassigned++;if(payment.date>lastUnassigned)lastUnassigned=payment.date;continue;}
+   for(const key of months)links.set(key,(links.get(key)||0)+1);
+   eligible.push(payment);
+  }
+  let through=paidThrough,gap='';
+  if(links.size&&record.lease?.steps?.length&&record.startDate){
+   const expected=new Map();
+   for(const period of leases.periods(record.startDate,record.endDate,12)){
+    for(const month of period.months)expected.set(month.begin.slice(0,7),leases.rentForMonth(month,record.lease.steps));
+   }
+   for(const {coverageMonths:months,amount} of eligible){
+    if(months.some(key=>links.get(key)!==1||!expected.has(key))||
+       months.reduce((sum,key)=>sum+expected.get(key),0)!==amount){review++;continue;}
+    for(const key of months)confirmed.add(key);
+   }
+   const last=[...links.keys()].sort().at(-1);
+   for(const month of expected.keys()){
+    if(month<=paidThrough)continue;
+    if(!confirmed.has(month)){if(month<last)gap=month;break;}
+    through=month;
+   }
+  }else review=eligible.length;
+  return {through,manual:!!paidThrough&&paidThrough===through,gap,unassigned,lastUnassigned,review,future,
+   count:payments.length-future,...parts};
  }
  function assertBaseline(current,baseline) {
   if(!current)throw Error('合約已被刪除，請重新整理');
@@ -6735,7 +6838,7 @@ function createContractsEngine220() {
   }
   validateLinks(contracts,{references});
  }
- return {builtins,categoryFor,months,reminderDate,status,isDue,normalize,assertBaseline,save,updateTask,validate,validateLinks,successors,shiftDay,termEnd,renewalLease,
+ return {builtins,leaseProgress,categoryFor,months,reminderDate,status,isDue,normalize,assertBaseline,save,updateTask,validate,validateLinks,successors,shiftDay,termEnd,renewalLease,
   rentReminderDate,rentReminderDue,confirmRentReminder,relinkMissingCustomer};
 }
 if(typeof module!=='undefined'&&module.exports)module.exports={createContractsEngine220};
@@ -6860,7 +6963,7 @@ function mountContracts220() {
    <button class="btn primary" type="button" id="newContract220">新增合約</button></div></div>
  <div class="contract-stats220" id="contractStats220" role="group" aria-label="依狀態篩選合約"></div>
  <div class="contract-filters220">
-  <div class="field"><label for="contractSearch220">搜尋合約</label><input id="contractSearch220" class="input" type="search" placeholder="合約、客戶、地址或出租方"></div>
+  <div class="field"><label for="contractSearch220">搜尋合約</label><input id="contractSearch220" class="input" type="search" placeholder="合約、客戶、地址或出租方身分"></div>
   <div class="field"><label for="contractClientFilter220">客戶</label><select id="contractClientFilter220" class="select"></select></div>
   <div class="field"><label for="contractCategoryFilter220">類別</label><select id="contractCategoryFilter220" class="select"></select></div>
   <div class="field"><label for="contractStatusFilter220">狀態</label><select id="contractStatusFilter220" class="select"><option value="all">全部狀態</option>
@@ -6890,6 +6993,45 @@ function contractTaskLabel220(row,renewed=!!nextContract220(row.id)) {
  if(row.closed||renewed)return '已停止';
  return contractDue220(row)?'待處理':'尚未到提醒日';
 }
+const isRent240=row=>row.categoryId==='lease'||!!row.lease||!!row.leasePayments?.length||!!row.rentPaidThrough||row.rental?.kind==='individual';
+const lessorLabel240=row=>row.rental?.kind==='individual'?'個人房東':row.rental?.kind==='company'?'公司':'公司（預設）';
+const rentMonth240=key=>fmtDate(key+'-01').split('/').slice(0,2).join('/');
+function documentProgress240(label,stats,count){
+ const {required,matched,missing,different}=stats;
+ const issues=[missing?'缺 '+missing:'',different?'差異 '+different:''].filter(Boolean).join(' · ');
+ const tone=issues?'issue':required===matched?'done':'pending';
+ const text=required?matched+'/'+required:count?'免扣':'—';
+ return `<span class="lease-doc240 ${tone}" aria-label="${label}相符 ${matched} 筆，應核 ${required} 筆 ${issues}">
+  <span>${label} <b>${text}</b>${issues?` <em>${issues}</em>`:''}</span>
+  ${required?`<span class="lease-track240" aria-hidden="true"><span style="width:${100*matched/required}%"></span></span>`:''}
+ </span>`;
+}
+function rentLine240(row,progress,title=''){
+ const individual=row.rental?.kind==='individual';
+ const {through,manual,gap,unassigned,review,future}=progress;
+ const warnings=[gap?rentMonth240(gap)+' 待確認':'',review?review+' 筆金額或月份待核':'',
+  unassigned?unassigned+' 筆未分月（最近 '+fmtDate(progress.lastUnassigned)+'）':'',future?future+' 筆日期未到':''].filter(Boolean);
+ const paid=through?'租金已付至 '+rentMonth240(through):progress.count?'租金待確認':'租金未登記';
+ return `<span class="lease-line240">
+  <span class="lease-who240"><span class="lease-kind240 ${individual?'person':'company'}">${lessorLabel240(row)}</span>
+   ${title?`<span class="lease-site240" title="${esc(title)}">${esc(title)}</span>`:''}</span>
+  <span class="lease-paid240"><b class="${through?'confirmed':''}">${esc(paid)}</b>${manual?'<span>手動</span>':''}
+   ${warnings.length?`<em>${esc(warnings.join(' · '))}</em>`:''}</span>
+  ${individual?`<span class="lease-docs240">${documentProgress240('扣繳單',progress.tax,progress.count)}${documentProgress240('健保單',progress.nhi,progress.count)}</span>`:''}
+ </span>`;
+}
+function rentFolder240(rows,statusById,progress){
+ const rank={active:0,upcoming:0,scheduled:1,expired:2,renewed:3,closed:4};
+ const leases=rows.filter(isRent240).sort((a,b)=>rank[statusById.get(a.id)]-rank[statusById.get(b.id)]);
+ if(!leases.length)return '';
+ const shown=leases.slice(0,3),rest=leases.slice(3);
+ const more=[...new Set(rest.map(lessorLabel240))].join('、');
+ return `<span class="lease-overview240">${shown.map(row=>{
+  const status=statusById.get(row.id);
+  const title=[leases.length>1?row.title:'',rank[status]?contractStatus220[status][0]:''].filter(Boolean).join(' · ');
+  return rentLine240(row,progress(row),title);
+ }).join('')}${rest.length?`<span class="lease-more240">展開另看 ${rest.length} 筆租約 · ${more}</span>`:''}</span>`;
+}
 function renderContracts220() {
  mountContracts220();
  const host=$('#contractsList220');
@@ -6913,15 +7055,20 @@ function renderContracts220() {
   if(runtime.categoryId&&runtime.categoryId!==row.categoryId)return false;
   if(runtime.year&&!row.endDate.startsWith(runtime.year+'-'))return false;
   const customer=clientById(row.clientId);
-  if(query&&![row.title,row.note,row.task,row.rental?.address,row.rental?.name,contractTypeName220(row.categoryId),customer?.code,customer?.name].join(' ').toLocaleLowerCase().includes(query))return false;
+  if(query&&![row.title,row.note,row.task,row.rental?.address,row.rental?.name,isRent240(row)?lessorLabel240(row):"",contractTypeName220(row.categoryId),customer?.code,customer?.name].join(' ').toLocaleLowerCase().includes(query))return false;
   counts[status]++;
   return runtime.status==='all'||runtime.status===status;
  }).sort((a,b)=>Number(['closed','renewed'].includes(a.status))-Number(['closed','renewed'].includes(b.status))||a.row.endDate.localeCompare(b.row.endDate)||a.row.id.localeCompare(b.row.id));
  renderRecordStatusFilters227($('#contractStats220'),Object.entries(contractStatus220).map(([key,[label,tone]])=>[key,label,counts[key],tone]),runtime,'all',renderContracts220);
  const statusById=new Map(all.map(({row,status})=>[row.id,status]));
+ const cache=new Map();
+ const progress=row=>{
+  if(!cache.has(row))cache.set(row,contractEngine220.leaseProgress(row,today));
+  return cache.get(row);
+ };
  const makeRow=row=>{
   const status=statusById.get(row.id),type=contractTypeName220(row.categoryId);
-  const isLease=row.categoryId==='lease'||!!row.lease;
+  const isLease=isRent240(row);
   const rent=isLease?leaseRentDisplay225(row,today):null;
   const reminder=row.reminderEnabled?fmtDate(contractReminderDate220(row)):'';
   const next=successors.get(row.id),previous=row.previousContractId&&records.find(other=>other.id===row.previousContractId);
@@ -6930,6 +7077,7 @@ function renderContracts220() {
   const action=due?`<button class="btn primary" type="button" data-contract-complete220="${esc(row.id)}">完成待辦</button>`:
    row.taskCompletedAt&&!row.closed&&!next&&row.reminderEnabled&&contractRefsReady237(row)?`<button class="btn" type="button" data-contract-reopen220="${esc(row.id)}">重開待辦</button>`:'';
   return {id:row.id,keyAttribute:'data-contract-id220',clickToExpand:true,title:row.title,
+   overview:isLease?rentLine240(row,progress(row)):'',
    cells:[
     `<h2>${esc(row.title)}</h2><small>${esc(type)}</small>${rent?`<span class="contract-rent-amount225">${esc(rent.label)} <strong>${esc(rent.value)}</strong></span>`:''}`,
     contractBadge220(status)+(!contractRefsReady237(row)?' '+statusBadge('待核對關聯','orange'):''),
@@ -6949,8 +7097,14 @@ function renderContracts220() {
  };
  const count=clientFolders222({host,pager:$('#contractPagination220'),runtime,matched:filtered.map(item=>item.row),all:records,kind:'合約',
   columns:['合約／類別','狀態','到期／提醒','操作'],makeRow,render:renderContracts220,bind:bindContractActions220,
+  folderOverview:rows=>rentFolder240(rows,statusById,progress),
   folderAction:customer=>`<button class="btn" type="button" data-lease-batch228="${esc(customer.id)}">＋ 批量新增租約</button>`});
  $('#contractCount220').textContent=`${count} 位客戶 · ${filtered.length} 筆合約`;
+ if(filtered.some(({row})=>row.rental?.kind==='individual')){
+  const legend=document.createElement('span');
+  legend.textContent='單據進度為相符筆數／應核筆數，繳納狀態請另行確認。';
+  $('#contractCount220').append(legend);
+ }
 }
 
 function openContract220(id,renewalFrom=null,initialPane='basic') {
@@ -6995,6 +7149,10 @@ function openContract220(id,renewalFrom=null,initialPane='basic') {
   ${field('lessorName','出租方名稱',input('lessorName','text',rental.name||'','maxlength="120"'))}
   ${field('rentalAddress','租賃地址',input('rentalAddress','text',rental.address||'','maxlength="300"'))}
   ${field('lessorContact','出租方聯絡方式',input('lessorContact','text',rental.contact||'','maxlength="120"'))}
+  <div class="lease-paid-field240">
+   ${field('rentPaidThrough','租金已付至（選填）',input('rentPaidThrough','month',draft.rentPaidThrough||'','aria-describedby="rentPaidHint240" placeholder="YYYY-MM"'))}
+   <span id="rentPaidHint240">填入自起租月起連續付清的最後月份。個人房東若已登錄給付，可留空由系統依歸屬月份與金額核對。此欄不會新增給付或變更單據。</span>
+  </div>
  </div>`;
  const basic=`<form id="contractForm220" class="cases-form219 record-form222" novalidate>
   ${renewalFrom?`<p class="cases-span219 contract-renew-info221">上期到期日 <strong>${esc(fmtDate(renewalFrom.endDate))}</strong>${renewalCosts?' · 已帶入月租與押金，可修改':''}</p>`:''}
@@ -7058,6 +7216,7 @@ function openContract220(id,renewalFrom=null,initialPane='basic') {
  const collect=()=>({id:draft.id,title:get('title').value,clientId:get('clientId').value,categoryId:get('categoryId').value,
   startDate:get('startDate').value,endDate:get('endDate').value,leadMonths:leadValue(),
   reminderEnabled:get('reminderEnabled').checked,task:get('task').value,closed:get('closed').checked,note:get('note').value,
+  rentPaidThrough:get('rentPaidThrough').value,
   rental:{kind:get('lessorKind').value,name:get('lessorName').value,address:get('rentalAddress').value,contact:get('lessorContact').value},
   ...(existing?.leaseNotices?{leaseNotices:existing.leaseNotices}:{})});
  const term=$('#contractRenewTerm221');
@@ -7099,9 +7258,13 @@ function openContract220(id,renewalFrom=null,initialPane='basic') {
  }
  function updatePreview(){
   const personal=get('lessorKind').value==='individual';
+  const paid=get('rentPaidThrough');
+  paid.min=get('startDate').value.slice(0,7);
+  paid.max=get('endDate').value.slice(0,7);
+  paid.closest('.lease-paid-field240').hidden=!(personal||get('categoryId').value==='lease'||draft.lease||paid.value||get('monthlyRent')?.value);
   if(rentPanel)get('rentBasis').closest('.field').hidden=personal;
   lease?.syncMode();
-  const requiresStart=!!renewalFrom||!!get('monthlyRent')?.value.trim()||!!get('deposit')?.value.trim()||!!existing?.lease;
+  const requiresStart=!!paid.value||!!renewalFrom||!!get('monthlyRent')?.value.trim()||!!get('deposit')?.value.trim()||!!existing?.lease;
   get('startDate').required=requiresStart;
   if(!renewalFrom)form.querySelector('label[for="contract-startDate220"]').textContent=requiresStart?'開始日期（必填）':'開始日期（選填）';
   $('#contractNewCategory220').hidden=get('categoryId').value!=='__new';
@@ -9939,7 +10102,7 @@ boot();
 
 
 <!-- OFFLINE_REVIEW_BEGIN -->
-<script>window.OFFLINE_REVIEW_CONFIG={"appId": "vat-workbench", "appVersion": "2.39.0"};if(document.documentElement.dataset.vatSample)window.OFFLINE_REVIEW_CONFIG.appId+='-sample';</script>
+<script>window.OFFLINE_REVIEW_CONFIG={"appId": "vat-workbench", "appVersion": "2.40.0"};if(document.documentElement.dataset.vatSample)window.OFFLINE_REVIEW_CONFIG.appId+='-sample';</script>
 <script>
 /* Offline Review 1.1.0 — dependency-free, inline this file before </body>. */
 (() => {

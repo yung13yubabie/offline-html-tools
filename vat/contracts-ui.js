@@ -118,7 +118,7 @@ function mountContracts220() {
    <button class="btn primary" type="button" id="newContract220">新增合約</button></div></div>
  <div class="contract-stats220" id="contractStats220" role="group" aria-label="依狀態篩選合約"></div>
  <div class="contract-filters220">
-  <div class="field"><label for="contractSearch220">搜尋合約</label><input id="contractSearch220" class="input" type="search" placeholder="合約、客戶、地址或出租方"></div>
+  <div class="field"><label for="contractSearch220">搜尋合約</label><input id="contractSearch220" class="input" type="search" placeholder="合約、客戶、地址或出租方身分"></div>
   <div class="field"><label for="contractClientFilter220">客戶</label><select id="contractClientFilter220" class="select"></select></div>
   <div class="field"><label for="contractCategoryFilter220">類別</label><select id="contractCategoryFilter220" class="select"></select></div>
   <div class="field"><label for="contractStatusFilter220">狀態</label><select id="contractStatusFilter220" class="select"><option value="all">全部狀態</option>
@@ -148,6 +148,45 @@ function contractTaskLabel220(row,renewed=!!nextContract220(row.id)) {
  if(row.closed||renewed)return '已停止';
  return contractDue220(row)?'待處理':'尚未到提醒日';
 }
+const isRent240=row=>row.categoryId==='lease'||!!row.lease||!!row.leasePayments?.length||!!row.rentPaidThrough||row.rental?.kind==='individual';
+const lessorLabel240=row=>row.rental?.kind==='individual'?'個人房東':row.rental?.kind==='company'?'公司':'公司（預設）';
+const rentMonth240=key=>fmtDate(key+'-01').split('/').slice(0,2).join('/');
+function documentProgress240(label,stats,count){
+ const {required,matched,missing,different}=stats;
+ const issues=[missing?'缺 '+missing:'',different?'差異 '+different:''].filter(Boolean).join(' · ');
+ const tone=issues?'issue':required===matched?'done':'pending';
+ const text=required?matched+'/'+required:count?'免扣':'—';
+ return `<span class="lease-doc240 ${tone}" aria-label="${label}相符 ${matched} 筆，應核 ${required} 筆 ${issues}">
+  <span>${label} <b>${text}</b>${issues?` <em>${issues}</em>`:''}</span>
+  ${required?`<span class="lease-track240" aria-hidden="true"><span style="width:${100*matched/required}%"></span></span>`:''}
+ </span>`;
+}
+function rentLine240(row,progress,title=''){
+ const individual=row.rental?.kind==='individual';
+ const {through,manual,gap,unassigned,review,future}=progress;
+ const warnings=[gap?rentMonth240(gap)+' 待確認':'',review?review+' 筆金額或月份待核':'',
+  unassigned?unassigned+' 筆未分月（最近 '+fmtDate(progress.lastUnassigned)+'）':'',future?future+' 筆日期未到':''].filter(Boolean);
+ const paid=through?'租金已付至 '+rentMonth240(through):progress.count?'租金待確認':'租金未登記';
+ return `<span class="lease-line240">
+  <span class="lease-who240"><span class="lease-kind240 ${individual?'person':'company'}">${lessorLabel240(row)}</span>
+   ${title?`<span class="lease-site240" title="${esc(title)}">${esc(title)}</span>`:''}</span>
+  <span class="lease-paid240"><b class="${through?'confirmed':''}">${esc(paid)}</b>${manual?'<span>手動</span>':''}
+   ${warnings.length?`<em>${esc(warnings.join(' · '))}</em>`:''}</span>
+  ${individual?`<span class="lease-docs240">${documentProgress240('扣繳單',progress.tax,progress.count)}${documentProgress240('健保單',progress.nhi,progress.count)}</span>`:''}
+ </span>`;
+}
+function rentFolder240(rows,statusById,progress){
+ const rank={active:0,upcoming:0,scheduled:1,expired:2,renewed:3,closed:4};
+ const leases=rows.filter(isRent240).sort((a,b)=>rank[statusById.get(a.id)]-rank[statusById.get(b.id)]);
+ if(!leases.length)return '';
+ const shown=leases.slice(0,3),rest=leases.slice(3);
+ const more=[...new Set(rest.map(lessorLabel240))].join('、');
+ return `<span class="lease-overview240">${shown.map(row=>{
+  const status=statusById.get(row.id);
+  const title=[leases.length>1?row.title:'',rank[status]?contractStatus220[status][0]:''].filter(Boolean).join(' · ');
+  return rentLine240(row,progress(row),title);
+ }).join('')}${rest.length?`<span class="lease-more240">展開另看 ${rest.length} 筆租約 · ${more}</span>`:''}</span>`;
+}
 function renderContracts220() {
  mountContracts220();
  const host=$('#contractsList220');
@@ -171,15 +210,20 @@ function renderContracts220() {
   if(runtime.categoryId&&runtime.categoryId!==row.categoryId)return false;
   if(runtime.year&&!row.endDate.startsWith(runtime.year+'-'))return false;
   const customer=clientById(row.clientId);
-  if(query&&![row.title,row.note,row.task,row.rental?.address,row.rental?.name,contractTypeName220(row.categoryId),customer?.code,customer?.name].join(' ').toLocaleLowerCase().includes(query))return false;
+  if(query&&![row.title,row.note,row.task,row.rental?.address,row.rental?.name,isRent240(row)?lessorLabel240(row):"",contractTypeName220(row.categoryId),customer?.code,customer?.name].join(' ').toLocaleLowerCase().includes(query))return false;
   counts[status]++;
   return runtime.status==='all'||runtime.status===status;
  }).sort((a,b)=>Number(['closed','renewed'].includes(a.status))-Number(['closed','renewed'].includes(b.status))||a.row.endDate.localeCompare(b.row.endDate)||a.row.id.localeCompare(b.row.id));
  renderRecordStatusFilters227($('#contractStats220'),Object.entries(contractStatus220).map(([key,[label,tone]])=>[key,label,counts[key],tone]),runtime,'all',renderContracts220);
  const statusById=new Map(all.map(({row,status})=>[row.id,status]));
+ const cache=new Map();
+ const progress=row=>{
+  if(!cache.has(row))cache.set(row,contractEngine220.leaseProgress(row,today));
+  return cache.get(row);
+ };
  const makeRow=row=>{
   const status=statusById.get(row.id),type=contractTypeName220(row.categoryId);
-  const isLease=row.categoryId==='lease'||!!row.lease;
+  const isLease=isRent240(row);
   const rent=isLease?leaseRentDisplay225(row,today):null;
   const reminder=row.reminderEnabled?fmtDate(contractReminderDate220(row)):'';
   const next=successors.get(row.id),previous=row.previousContractId&&records.find(other=>other.id===row.previousContractId);
@@ -188,6 +232,7 @@ function renderContracts220() {
   const action=due?`<button class="btn primary" type="button" data-contract-complete220="${esc(row.id)}">完成待辦</button>`:
    row.taskCompletedAt&&!row.closed&&!next&&row.reminderEnabled&&contractRefsReady237(row)?`<button class="btn" type="button" data-contract-reopen220="${esc(row.id)}">重開待辦</button>`:'';
   return {id:row.id,keyAttribute:'data-contract-id220',clickToExpand:true,title:row.title,
+   overview:isLease?rentLine240(row,progress(row)):'',
    cells:[
     `<h2>${esc(row.title)}</h2><small>${esc(type)}</small>${rent?`<span class="contract-rent-amount225">${esc(rent.label)} <strong>${esc(rent.value)}</strong></span>`:''}`,
     contractBadge220(status)+(!contractRefsReady237(row)?' '+statusBadge('待核對關聯','orange'):''),
@@ -207,8 +252,14 @@ function renderContracts220() {
  };
  const count=clientFolders222({host,pager:$('#contractPagination220'),runtime,matched:filtered.map(item=>item.row),all:records,kind:'合約',
   columns:['合約／類別','狀態','到期／提醒','操作'],makeRow,render:renderContracts220,bind:bindContractActions220,
+  folderOverview:rows=>rentFolder240(rows,statusById,progress),
   folderAction:customer=>`<button class="btn" type="button" data-lease-batch228="${esc(customer.id)}">＋ 批量新增租約</button>`});
  $('#contractCount220').textContent=`${count} 位客戶 · ${filtered.length} 筆合約`;
+ if(filtered.some(({row})=>row.rental?.kind==='individual')){
+  const legend=document.createElement('span');
+  legend.textContent='單據進度為相符筆數／應核筆數，繳納狀態請另行確認。';
+  $('#contractCount220').append(legend);
+ }
 }
 
 function openContract220(id,renewalFrom=null,initialPane='basic') {
@@ -253,6 +304,10 @@ function openContract220(id,renewalFrom=null,initialPane='basic') {
   ${field('lessorName','出租方名稱',input('lessorName','text',rental.name||'','maxlength="120"'))}
   ${field('rentalAddress','租賃地址',input('rentalAddress','text',rental.address||'','maxlength="300"'))}
   ${field('lessorContact','出租方聯絡方式',input('lessorContact','text',rental.contact||'','maxlength="120"'))}
+  <div class="lease-paid-field240">
+   ${field('rentPaidThrough','租金已付至（選填）',input('rentPaidThrough','month',draft.rentPaidThrough||'','aria-describedby="rentPaidHint240" placeholder="YYYY-MM"'))}
+   <span id="rentPaidHint240">填入自起租月起連續付清的最後月份。個人房東若已登錄給付，可留空由系統依歸屬月份與金額核對。此欄不會新增給付或變更單據。</span>
+  </div>
  </div>`;
  const basic=`<form id="contractForm220" class="cases-form219 record-form222" novalidate>
   ${renewalFrom?`<p class="cases-span219 contract-renew-info221">上期到期日 <strong>${esc(fmtDate(renewalFrom.endDate))}</strong>${renewalCosts?' · 已帶入月租與押金，可修改':''}</p>`:''}
@@ -316,6 +371,7 @@ function openContract220(id,renewalFrom=null,initialPane='basic') {
  const collect=()=>({id:draft.id,title:get('title').value,clientId:get('clientId').value,categoryId:get('categoryId').value,
   startDate:get('startDate').value,endDate:get('endDate').value,leadMonths:leadValue(),
   reminderEnabled:get('reminderEnabled').checked,task:get('task').value,closed:get('closed').checked,note:get('note').value,
+  rentPaidThrough:get('rentPaidThrough').value,
   rental:{kind:get('lessorKind').value,name:get('lessorName').value,address:get('rentalAddress').value,contact:get('lessorContact').value},
   ...(existing?.leaseNotices?{leaseNotices:existing.leaseNotices}:{})});
  const term=$('#contractRenewTerm221');
@@ -357,9 +413,13 @@ function openContract220(id,renewalFrom=null,initialPane='basic') {
  }
  function updatePreview(){
   const personal=get('lessorKind').value==='individual';
+  const paid=get('rentPaidThrough');
+  paid.min=get('startDate').value.slice(0,7);
+  paid.max=get('endDate').value.slice(0,7);
+  paid.closest('.lease-paid-field240').hidden=!(personal||get('categoryId').value==='lease'||draft.lease||paid.value||get('monthlyRent')?.value);
   if(rentPanel)get('rentBasis').closest('.field').hidden=personal;
   lease?.syncMode();
-  const requiresStart=!!renewalFrom||!!get('monthlyRent')?.value.trim()||!!get('deposit')?.value.trim()||!!existing?.lease;
+  const requiresStart=!!paid.value||!!renewalFrom||!!get('monthlyRent')?.value.trim()||!!get('deposit')?.value.trim()||!!existing?.lease;
   get('startDate').required=requiresStart;
   if(!renewalFrom)form.querySelector('label[for="contract-startDate220"]').textContent=requiresStart?'開始日期（必填）':'開始日期（選填）';
   $('#contractNewCategory220').hidden=get('categoryId').value!=='__new';

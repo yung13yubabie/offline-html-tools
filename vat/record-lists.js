@@ -35,7 +35,7 @@ function buildRecordRows222(rows,columns,expanded,prefix) {
   const note=row.note?.trim()?`<div class="record-note222"><strong>備註</strong><p>${esc(row.note)}</p></div>`:'';
   const toggle=`<button class="btn record-detail-toggle222${row.clickToExpand?' record-row-toggle228':''}" type="button" data-record-toggle222="${esc(row.id)}" aria-controls="${detailId}" aria-expanded="${open}"${row.clickToExpand?` aria-label="${esc(row.title)}的明細"`:''}>${row.clickToExpand?'':'明細'}</button>`;
   return `<article role="listitem" class="record-item220" ${row.keyAttribute}="${esc(row.id)}">
-   <div class="record-row220">${row.clickToExpand?toggle:''}${row.cells.map((content,cell)=>
+   <div class="record-row220">${row.clickToExpand?toggle:''}${row.overview||''}${row.cells.map((content,cell)=>
     `<div class="record-cell220"><span class="record-label222">${esc(columns[cell])}</span>${content}${cell===row.cells.length-1&&!row.clickToExpand?toggle:''}</div>`).join('')}</div>
    <div id="${detailId}" class="record-detail-body222" ${open?'':'hidden'}>
     ${recordTimeline224(row.schedule)}
@@ -85,7 +85,7 @@ function recordCounts222(records) {
  for(const row of records)counts.set(row.clientId,(counts.get(row.clientId)||0)+1);
  return counts;
 }
-function clientFolders222({host,pager,runtime,matched,all,kind,columns,makeRow,render,bind,folderAction}) {
+function clientFolders222({host,pager,runtime,matched,all,kind,columns,makeRow,render,bind,folderAction,folderOverview}) {
  host.querySelectorAll('[data-client-folder222]').forEach(folder=>{
   if(folder.open!==(folder.dataset.initialOpen==='true'))runtime.folders.set(folder.dataset.clientFolder222,folder.open);
  });
@@ -128,7 +128,7 @@ function clientFolders222({host,pager,runtime,matched,all,kind,columns,makeRow,r
     const content=`<details class="client-folder222" data-client-folder222="${esc(clientId)}" data-initial-open="${open}" ${open?'open':''}>
      <summary><span class="folder-title222"><strong>${esc(customer?.name||'客戶已移除')}</strong>${customer?.code?`<small>${esc(customer.code)}</small>`:''}</span>
       <span class="folder-counts222"><span class="folder-count222" aria-label="${esc(kind)}符合 ${rows.length} 筆，共 ${total} 筆">${count} ${esc(kind)}</span>
-      ${other?`<span class="folder-cross-count222">${other} ${otherKind}</span>`:''}</span></summary>
+      ${other?`<span class="folder-cross-count222">${other} ${otherKind}</span>`:''}</span>${folderOverview?folderOverview(rows):''}</summary>
      <div class="folder-body222"></div>
     </details>`;
     return action?`<div class="folder-actions-wrap228">${content}${action}</div>`:content;
