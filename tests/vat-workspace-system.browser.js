@@ -26,7 +26,18 @@ module.exports=async function(p,h){
  const pcid=await source.getAttribute('data-pcid');
  const backup=await h.backup(p),client=backup.data.periodClients.find(row=>row.id===pcid).clientId;
  await nav('work'); // The backup helper switches to the backup view.
- const go=async(from,to)=>{const m=p.locator('#view-'+from+' .ws-related241');await m.locator('summary').click();const b=m.locator('[data-ws-target241="'+to+'"]');await b.waitFor();assert.equal(await b.getAttribute('data-ws-client241'),client);await b.click();assert(await p.locator('#view-'+to).isVisible());};
+ const go=async(from,to)=>{
+  const m=p.locator('#view-'+from+' .ws-related241');
+  // A reopened details can expose the previous buttons before its toggle handler rebuilds them.
+  const previous=await m.locator('[data-ws-target241]').first().elementHandle();
+  await m.locator('summary').click();
+  await p.waitForFunction(button=>!button.isConnected,previous);
+  await previous.dispose();
+  const b=m.locator('[data-ws-target241="'+to+'"]');
+  await b.waitFor();
+  assert.equal(await b.getAttribute('data-ws-client241'),client,from+' -> '+to);
+  await b.click();assert(await p.locator('#view-'+to).isVisible());
+ };
  await go('work','cases');assert.equal(await p.locator('#casesClient219').inputValue(),client);
  await go('cases','contracts');assert.equal(await p.locator('#contractClientFilter220').inputValue(),client);
  await go('contracts','pdf');assert.equal(await p.locator('#pdfScope').inputValue(),'contractsDetail');assert.equal(await p.locator('#pdfRecordClient232').inputValue(),client);
