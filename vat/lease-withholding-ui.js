@@ -1,5 +1,5 @@
 const leaseWithholding238=createLeaseWithholding238();
-const leaseLessorOptions238=(kind='company')=>[['company','公司'],['individual','個人房東']]
+const leaseLessorOptions238=(kind='company')=>[['company','公司'],['individual','個人房東'],['owned','自有']]
  .map(([value,label])=>leaseOption224(value,label,kind)).join('');
 const leaseResidencies238=[['resident','境內居住者 · 10%'],['nonresident','非居住者 · 20%']];
 const leaseNhiRules238=[['standard','一般門檻'],['exempt','符合免扣取規定'],['special','適用其他法定門檻']];
@@ -34,7 +34,7 @@ function individualLeaseReview238(){
    <div class="lease-individual-main240">
     <div id="leasePaySummary238" class="lease-pay-summary238" aria-live="polite"></div>
     <details class="lease-plan240" id="leasePlanDetails242" open><summary>契約月份、預估及給付關聯（非付款）</summary>
-     <div class="lease-plan-toolbar242"><small>預估以境內居住者、一般健保、每月分別給付計算；實際扣費依真正給付為準。</small><label><input id="leasePlanAll242" type="checkbox"> 全選未連結</label><button type="button" class="btn small" id="leasePlanBatch242" disabled>批量登錄已給付月份</button></div>
+     <div class="lease-plan-toolbar242"><small id="leasePlanHint241"></small><label><input id="leasePlanAll242" type="checkbox"> 全選未連結</label><button type="button" class="btn small" id="leasePlanBatch242" disabled>批量登錄已給付月份</button></div>
      <div id="leasePayPlan239"></div><div id="leasePlanLegacy242" class="small muted"></div>
     </details>
     <section id="leasePlanEditor242" class="lease-document-editor240 lease-plan-editor242" hidden aria-label="批量實際給付">
@@ -79,6 +79,7 @@ function individualLeaseReview238(){
 }
 
 function mountIndividualLease238(baseline){
+ let installments=baseline.rentInstallments||1;
  let rows=clone(baseline.leasePayments||[]),editingId='',editorInitial='',references=[],initialRange=true,docPart='',docId='',docInitial='',coverage=[],coverageOptions=[],planSelection=new Set(),planFirst=true;
  const planEditor=$('#leasePlanEditor242'),planRows=$('#leasePlanEditorRows242'),planList=$('#leasePayPlan239');
  const planError=$('#leasePlanError242'),planBatch=$('#leasePlanBatch242'),planAll=$('#leasePlanAll242');
@@ -109,11 +110,15 @@ function mountIndividualLease238(baseline){
   planBatch.disabled=!planEditor.hidden||!editor.hidden||!docEditor.hidden||!selected;
  }
  function renderPlan(planned){
+  const split=installments>1;
+  $('#leasePlanHint241').textContent='每月 '+installments+' 次 · 以境內居住者及一般健保條件試算每月合計。'+(split?'按次數平均估算，實際付款請分別登錄。':'實際扣費按每次給付核對。');
+  planAll.closest('label').hidden=split;
+  planBatch.hidden=split;
   if(planFirst&&planned.length){planFirst=false;$('#leasePlanDetails242').open=planned.length<=3;}
   planList.innerHTML=planned.length?`<div class="lease-plan-head242" aria-hidden="true"><span></span><span>契約月份</span><span>預計租金</span><span>所得預估</span><span>健保預估</span><span>給付關聯</span></div>`+planned.map(row=>{
-   const key=monthKey242(row),linked=linked242(key),estimated=leaseWithholding238.calculate({amount:row.base,residency:'resident',nhiRule:'standard'});
+   const key=monthKey242(row),linked=linked242(key),estimated=leaseWithholding238.splitEstimate(row.base,installments);
    const old=rows.filter(r=>!r.coverageMonths?.length&&r.date.startsWith(key+'-')).length;
-   return `<div class="lease-plan-row239" data-plan-month242="${esc(key)}"><input type="checkbox" data-plan-select242="${esc(key)}" aria-label="選取契約月份 ${esc(monthLabel242(key))}" ${linked.length?'disabled':planSelection.has(key)?'checked':''}><span>${esc(monthLabel242(key))}</span><strong data-plan-label242="租金">${esc(money(row.base))}</strong><span data-plan-label242="所得預估">${esc(money(estimated.tax))}</span><span data-plan-label242="健保預估">${esc(money(estimated.nhi))}</span><button type="button" class="btn small" data-plan-open242="${esc(key)}">${linked.length?'已連結 '+linked.length+' 筆':old?'未歸屬 '+old+' 筆':'登錄給付'}</button></div>`;
+   return `<div class="lease-plan-row239" data-plan-month242="${esc(key)}"><input type="checkbox" data-plan-select242="${esc(key)}" aria-label="選取契約月份 ${esc(monthLabel242(key))}" ${split?'disabled class="lease-check-spacer241" aria-hidden="true"':linked.length?'disabled':planSelection.has(key)?'checked':''}><span>${esc(monthLabel242(key))}</span><strong data-plan-label242="租金">${esc(money(row.base))}${split?`<small class="lease-parts241">${esc(installmentAmounts241(estimated))}</small>`:''}</strong><span data-plan-label242="所得預估">${esc(money(estimated.tax))}</span><span data-plan-label242="健保預估">${esc(money(estimated.nhi))}${split?`<small class="lease-parts241">${estimated.above?'達門檻 '+estimated.above+' 次':'未達一般門檻'}</small>`:''}</span><button type="button" class="btn small" data-plan-open242="${esc(key)}">${linked.length?'已連結 '+linked.length+' 筆':old?'未歸屬 '+old+' 筆':'登錄給付'}</button></div>`;
   }).join(''):'<div class="empty">此範圍沒有契約月租</div>';
   const legacy=rows.filter(r=>!r.coverageMonths?.length).length;
   $('#leasePlanLegacy242').textContent=legacy?'另有 '+legacy+' 筆舊給付未指定租金歸屬；可從給付編輯連結，不會自動推定。':'';
@@ -123,7 +128,7 @@ function mountIndividualLease238(baseline){
  function openPlan(months){
   if(!editor.hidden||!docEditor.hidden||!planEditor.hidden){toast('請先套用或取消目前編輯');return;}
   const items=references.filter(r=>months.includes(monthKey242(r))&&!linked242(monthKey242(r)).length);
-  if(!items.length)return;
+  if(!items.length||installments>1)return;
   planRows.innerHTML=items.map(row=>`<div class="lease-plan-entry242" data-plan-entry242="${esc(monthKey242(row))}"><strong>${esc(monthLabel242(monthKey242(row)))}</strong><label class="field">實際給付日<input type="date" class="input" data-plan-date242 min="${leaseWithholding238.minDate}" required></label><label class="field">實際給付總額（元）<input class="input" inputmode="decimal" data-plan-amount242 value="${esc(format(row.base))}"></label></div>`).join('');
   $('#leaseBatchResidence242').value='resident';$('#leaseBatchNhi242').value='standard';$('#leaseBatchMin242').value='';$('#leaseBatchMinField242').hidden=true;
   planEditor.hidden=false;planError.hidden=true;updateBatch();updatePlanSelection();planEditor.scrollIntoView({block:'nearest'});planRows.querySelector('[data-plan-date242]')?.focus();
@@ -135,7 +140,7 @@ function mountIndividualLease238(baseline){
   if(linked.length>1){year.value='';period.value='';clearSelections();render();const first=[...lists.tax.querySelectorAll('[data-review-row240]')].find(n=>n.dataset.reviewRow240===linked[0].id);first?.scrollIntoView({block:'center'});first?.querySelector('[data-pay-edit238]')?.focus();return;}
   const unassigned=rows.filter(r=>!r.coverageMonths?.length&&r.date.startsWith(key+'-'));if(unassigned.length===1){edit(unassigned[0]);setCoverage(key);return;}
   if(unassigned.length>1){toast('有多筆未歸屬給付，請先從既有給付逐筆連結，避免重複登錄');return;}
-  edit();setCoverage(key);const ref=references.find(r=>monthKey242(r)===key);if(ref){fields.amount.value=format(ref.base);updatePreview();}
+  edit();setCoverage(key);const ref=references.find(r=>monthKey242(r)===key);if(ref&&installments===1){fields.amount.value=format(ref.base);updatePreview();}
  };
  planBatch.onclick=()=>openPlan([...planSelection]);
  $('#leaseBatchNhi242').onchange=e=>{$('#leaseBatchMinField242').hidden=e.target.value!=='special';};
@@ -288,7 +293,7 @@ function mountIndividualLease238(baseline){
    if(e.target.closest('[data-pay-delete238]')&&window.confirm('移除此筆給付及兩項核對紀錄？儲存合約後生效。')){rows=rows.filter(r=>r.id!==id);if(editingId===id)closeEditor();if(docId===id)closeDoc();selected.tax.delete(id);selected.nhi.delete(id);render();get('New').focus();}
   };
  }
- return {show(periods){const months=periods.flatMap(p=>p.rentRows);coverageOptions=[...new Set(months.map(monthKey242))];references=months.filter(r=>r.base!==null&&r.base>0);const value=get('Import').value;get('ImportField').hidden=!references.length;get('Import').innerHTML='<option value="">選擇租金月份</option>'+references.map(r=>leaseOption224(r.key,rentMonthLabel234(r)+' · '+money(r.base),value)).join('');render();},
+ return {show(periods,count=1){installments=count;const months=periods.flatMap(p=>p.rentRows);coverageOptions=[...new Set(months.map(monthKey242))];references=months.filter(r=>r.base!==null&&r.base>0);const value=get('Import').value;get('ImportField').hidden=!references.length||installments>1;get('Import').innerHTML='<option value="">選擇租金月份</option>'+references.map(r=>leaseOption224(r.key,rentMonthLabel234(r)+' · '+money(r.base),value)).join('');render();},
   noticeRange(){
    const ds=rows.filter(r=>inRange(r.date)).map(r=>r.date).sort();
    if(ds.length)return {start:ds[0],end:ds.at(-1)};

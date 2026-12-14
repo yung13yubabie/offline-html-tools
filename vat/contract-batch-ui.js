@@ -22,6 +22,7 @@ function openLeaseBatch228(clientId=''){
     <label class="field">出租方名稱<input class="input" name="lessorName" maxlength="120"></label>
     <label class="field">出租方聯絡方式<input class="input" name="lessorContact" maxlength="120"></label>
    </div>
+   <p class="muted" id="batchHint242" hidden>自有據點可留空開始日及到期日，不會產生到期提醒。</p>
    <div class="lease-batch-apply228"><button class="btn" type="button" id="leaseBatchApply228">套用至所有列</button>
     <output id="leaseBatchApplied228" role="status"></output></div>
   </section>
@@ -79,7 +80,7 @@ function openLeaseBatch228(clientId=''){
    throw Error('請選擇客戶庫中的客戶');
   }
   let leadMonths;
-  try{leadMonths=contractEngine220.months(common('leadMonths').value);}
+  try{leadMonths=common('lessorKind').value==='owned'?1:contractEngine220.months(common('leadMonths').value);}
   catch(failure){common('leadMonths').focus();throw failure;}
   return {clientId:selected,categoryId:common('categoryId').value,leadMonths,rental:rental(),
    lease:{...defaults,frequency:Number(common('frequency').value),rentBasis:common('rentBasis').value,regime:common('regime').value}};
@@ -103,6 +104,11 @@ function openLeaseBatch228(clientId=''){
   const data=read(row);
   const {title,startDate,endDate}=data;
   if(!title.trim())throw Object.assign(Error('請填寫合約／據點名稱'),{field:'title'});
+  if(shared.rental.kind==='owned'){
+   const {lease,...basic}=shared;
+   return {id:uid('contract'),...basic,title,startDate,endDate,closed:false,reminderEnabled:false,
+    rental:{kind:'owned',name:'',contact:'',address:data.rentalAddress},task:'',note:''};
+  }
   if(!startDate)throw Object.assign(Error('請填寫開始日'),{field:'startDate'});
   if(!endDate||endDate<startDate)throw Object.assign(Error('到期日須等於或晚於開始日'),{field:'endDate'});
   const amount=key=>{
@@ -133,7 +139,10 @@ function openLeaseBatch228(clientId=''){
   else applied.textContent='';
  };
  common('lessorKind').onchange=()=>{
-  const personal=common('lessorKind').value==='individual';
+  const owned=common('lessorKind').value==='owned',personal=common('lessorKind').value!=='company';
+  form.classList.toggle('owned-batch242',owned);
+  $('#batchHint242').hidden=!owned;
+  for(const key of ['leadMonths','lessorName','lessorContact'])common(key).closest('label').hidden=owned;
   for(const key of ['frequency','rentBasis','regime'])common(key).closest('label').hidden=personal;
  };
  $('#leaseBatchApply228').onclick=()=>{

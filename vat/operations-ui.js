@@ -174,6 +174,8 @@ renderTemplates=function(){
  const focusedFilter=active?.id==='noticeGroup212';
  renderTemplatesBefore223();
  const mode=state.templateTab,category=$('#noticeFilters212');
+ $('#templateExpiryPane').hidden=mode!=='expiry';
+ if(mode==='expiry')renderExpiry242();
  $(mode==='reminders'?'#noticeCategoryReminder223':'#noticeCategoryManage223').append(category);
  const type=notificationTypeById(state.selectedNotificationTypeId),template=selectedTemplate();
  $('#noticeLibrarySelection223').textContent=[type?.name,template?.name].filter(Boolean).join('／');

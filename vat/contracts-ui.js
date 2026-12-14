@@ -1,7 +1,7 @@
 const contractEngine220=createContractsEngine220();
 const contractRuntime220={query:'',clientId:'',categoryId:'',year:'',status:'all',page:1,size:12,expanded:new Set(),folders:new Map(),limits:new Map()};
 const contractStatus220={
- upcoming:['即將到期','orange'],expired:['已到期','red'],active:['有效','green'],scheduled:['未生效','blue'],closed:['已結案','gray'],renewed:['已續約','blue']
+ upcoming:['即將到期','orange'],expired:['已到期','red'],active:['有效','green'],scheduled:['未生效','blue'],closed:['已結案','gray'],renewed:['已續約','blue'],owned:['自有','gray']
 };
 const contracts220=()=>state.contracts||[];
 const customContractTypes220=()=>state.contractCategories||[];
@@ -9,7 +9,7 @@ const contractTypes220=()=>[...contractEngine220.builtins,...customContractTypes
 const contractTypeName220=id=>contractTypes220().find(type=>type.id===id)?.name||'類別待核對';
 const contractBadge220=status=>statusBadge(...contractStatus220[status]);
 const contractID220=id=>contracts220().find(row=>row.id===id);
-const contractReminderDate220=row=>contractEngine220.reminderDate(row.endDate,row.leadMonths);
+const contractReminderDate220=row=>contractEngine220.owned(row)?'':contractEngine220.reminderDate(row.endDate,row.leadMonths);
 const nextContract220=id=>contracts220().find(row=>row.previousContractId===id);
 function contractRefsReady237(row){
  if(!clientById(row.clientId)||!contractTypes220().some(type=>type.id===row.categoryId))return false;
@@ -19,7 +19,7 @@ function contractRefsReady237(row){
 }
 const contractDue220=(row,renewed=!!nextContract220(row.id))=>contractRefsReady237(row)&&contractEngine220.isDue(row,localDate(),renewed);
 
-function writeContract220({id,draft,drafts,baseline=null,categoryName='',action='save',renewalFrom=null,detachPrevious=false,effectiveDate=''}) {
+function writeContract220({id,draft,drafts,expiry,expiryClient,baseline=null,categoryName='',action='save',renewalFrom=null,detachPrevious=false,effectiveDate=''}) {
  return new Promise((resolve,reject)=>{
   let transaction;
   try{transaction=db.transaction(['contracts','clients','contractCategories'],'readwrite');}
@@ -32,6 +32,15 @@ function writeContract220({id,draft,drafts,baseline=null,categoryName='',action=
    written=true;
    try{
     const rows=records.result;
+    if(expiry){
+     result=saveExpiryGroup242(expiry,rows,clients.result,categories.result);
+     for(const row of result)contracts.put(row);
+     return;
+    }
+    if(expiryClient){
+     checkExpiryClient242(expiryClient,clients.result);
+     if(draft.clientId!==expiryClient.id||draft.closed||draft.endDate<localDate()||contractEngine220.successors(rows).has(id))throw Error('請重新核對到期合約');
+    }
     if(drafts){
      const ids=new Set(rows.map(row=>row.id)),at=nowISO();
      result=drafts.map((draft,index)=>{
@@ -114,6 +123,7 @@ function mountContracts220() {
  view.innerHTML=`<div class="page-head"><h1 class="page-title">租約與合約</h1>
   <div class="actions"><details class="contract-settings228"><summary class="btn ghost">設定</summary>
    <div><button class="btn ghost" type="button" id="leaseRatesBtn224">年度郵政利率</button></div></details>
+   <button class="btn" type="button" id="expiryLaunch242">到期通知</button>
    <button class="btn" type="button" id="newLeaseBatch228">批量新增租約</button>
    <button class="btn primary" type="button" id="newContract220">新增合約</button></div></div>
  <div class="contract-stats220" id="contractStats220" role="group" aria-label="依狀態篩選合約"></div>
@@ -129,6 +139,7 @@ function mountContracts220() {
  <div class="cases-result219" id="contractCount220" aria-live="polite"></div>
  <div id="contractsList220"></div><div id="contractPagination220"></div>`;
  $('#newContract220').onclick=()=>openContract220();
+ $('#expiryLaunch242').onclick=()=>openExpiry242(contractRuntime220.clientId);
  $('#newLeaseBatch228').onclick=()=>openLeaseBatch228();
  bindLeaseRates224($('#leaseRatesBtn224'));
  for(const [selector,key,event] of [['#contractSearch220','query','input'],['#contractClientFilter220','clientId','change'],
@@ -148,8 +159,8 @@ function contractTaskLabel220(row,renewed=!!nextContract220(row.id)) {
  if(row.closed||renewed)return '已停止';
  return contractDue220(row)?'待處理':'尚未到提醒日';
 }
-const isRent240=row=>row.categoryId==='lease'||!!row.lease||!!row.leasePayments?.length||!!row.rentPaidThrough||row.rental?.kind==='individual';
-const lessorLabel240=row=>row.rental?.kind==='individual'?'個人房東':row.rental?.kind==='company'?'公司':'公司（預設）';
+const isRent240=row=>contractEngine220.owned(row)||row.categoryId==='lease'||!!row.lease||!!row.leasePayments?.length||!!row.rentPaidThrough||row.rental?.kind==='individual';
+const lessorLabel240=row=>contractEngine220.owned(row)?'自有':row.rental?.kind==='individual'?'個人房東':row.rental?.kind==='company'?'公司':'公司（預設）';
 const rentMonth240=key=>fmtDate(key+'-01').split('/').slice(0,2).join('/');
 function documentProgress240(label,stats,count){
  const {required,matched,missing,different}=stats;
@@ -162,13 +173,17 @@ function documentProgress240(label,stats,count){
  </span>`;
 }
 function rentLine240(row,progress,title=''){
+ if(contractEngine220.owned(row))return `<span class="lease-line240"><span class="lease-who240"><span class="lease-kind240 owned242">自有</span><span class="lease-site240">${esc(title)}</span></span><span class="muted">免到期提醒</span><span class="lease-site240">${esc(row.rental.address)}</span></span>`;
  const individual=row.rental?.kind==='individual';
  const {through,manual,gap,unassigned,review,future}=progress;
  const warnings=[gap?rentMonth240(gap)+' 待確認':'',review?review+' 筆金額或月份待核':'',
   unassigned?unassigned+' 筆未分月（最近 '+fmtDate(progress.lastUnassigned)+'）':'',future?future+' 筆日期未到':''].filter(Boolean);
+ const method=individual?(row.rentInstallments>1?'每月 '+row.rentInstallments+' 次':''):
+  row.lease?.rentInvoices?.length?'多月一次開立 · '+row.lease.rentInvoices.length+' 張':'';
  const paid=through?'租金已付至 '+rentMonth240(through):progress.count?'租金待確認':'租金未登記';
  return `<span class="lease-line240">
   <span class="lease-who240"><span class="lease-kind240 ${individual?'person':'company'}">${lessorLabel240(row)}</span>
+   ${method?`<span class="lease-method241">${esc(method)}</span>`:''}
    ${title?`<span class="lease-site240" title="${esc(title)}">${esc(title)}</span>`:''}</span>
   <span class="lease-paid240"><b class="${through?'confirmed':''}">${esc(paid)}</b>${manual?'<span>手動</span>':''}
    ${warnings.length?`<em>${esc(warnings.join(' · '))}</em>`:''}</span>
@@ -176,7 +191,7 @@ function rentLine240(row,progress,title=''){
  </span>`;
 }
 function rentFolder240(rows,statusById,progress){
- const rank={active:0,upcoming:0,scheduled:1,expired:2,renewed:3,closed:4};
+ const rank={owned:0,active:0,upcoming:0,scheduled:1,expired:2,renewed:3,closed:4};
  const leases=rows.filter(isRent240).sort((a,b)=>rank[statusById.get(a.id)]-rank[statusById.get(b.id)]);
  if(!leases.length)return '';
  const shown=leases.slice(0,3),rest=leases.slice(3);
@@ -196,7 +211,7 @@ function renderContracts220() {
  if(runtime.categoryId&&!contractTypes220().some(type=>type.id===runtime.categoryId))runtime.categoryId='';
  const records=contracts220(),successors=contractEngine220.successors(records);
  const all=records.map(row=>({row,status:contractEngine220.status(row,today,successors.has(row.id))}));
- const years=[...new Set(records.map(row=>row.endDate.slice(0,4)))].sort().reverse();
+ const years=[...new Set(records.filter(row=>row.endDate&&!contractEngine220.owned(row)).map(row=>row.endDate.slice(0,4)))].sort().reverse();
  if(runtime.year&&!years.includes(runtime.year))runtime.year='';
  $('#contractYearFilter221').innerHTML='<option value="">全部年度</option>'+years.map(year=>
   `<option value="${esc(year)}" ${year===runtime.year?'selected':''}>${esc(fmtDate(year+'-01-01').split('/')[0])} 年</option>`).join('');
@@ -208,13 +223,13 @@ function renderContracts220() {
  const filtered=all.filter(({row,status})=>{
   if(runtime.clientId&&runtime.clientId!==row.clientId)return false;
   if(runtime.categoryId&&runtime.categoryId!==row.categoryId)return false;
-  if(runtime.year&&!row.endDate.startsWith(runtime.year+'-'))return false;
+  if(runtime.year&&(contractEngine220.owned(row)||!row.endDate.startsWith(runtime.year+'-')))return false;
   const customer=clientById(row.clientId);
   if(query&&![row.title,row.note,row.task,row.rental?.address,row.rental?.name,isRent240(row)?lessorLabel240(row):"",contractTypeName220(row.categoryId),customer?.code,customer?.name].join(' ').toLocaleLowerCase().includes(query))return false;
   counts[status]++;
   return runtime.status==='all'||runtime.status===status;
  }).sort((a,b)=>Number(['closed','renewed'].includes(a.status))-Number(['closed','renewed'].includes(b.status))||a.row.endDate.localeCompare(b.row.endDate)||a.row.id.localeCompare(b.row.id));
- renderRecordStatusFilters227($('#contractStats220'),Object.entries(contractStatus220).map(([key,[label,tone]])=>[key,label,counts[key],tone]),runtime,'all',renderContracts220);
+ renderRecordStatusFilters227($('#contractStats220'),Object.entries(contractStatus220).filter(([key])=>key!=='owned'||counts.owned||runtime.status==='owned').map(([key,[label,tone]])=>[key,label,counts[key],tone]),runtime,'all',renderContracts220);
  const statusById=new Map(all.map(({row,status})=>[row.id,status]));
  const cache=new Map();
  const progress=row=>{
@@ -223,8 +238,8 @@ function renderContracts220() {
  };
  const makeRow=row=>{
   const status=statusById.get(row.id),type=contractTypeName220(row.categoryId);
-  const isLease=isRent240(row);
-  const rent=isLease?leaseRentDisplay225(row,today):null;
+  const isLease=isRent240(row),owned=contractEngine220.owned(row);
+  const rent=isLease&&!owned?leaseRentDisplay225(row,today):null;
   const reminder=row.reminderEnabled?fmtDate(contractReminderDate220(row)):'';
   const next=successors.get(row.id),previous=row.previousContractId&&records.find(other=>other.id===row.previousContractId);
   const due=contractDue220(row,!!next);
@@ -236,18 +251,19 @@ function renderContracts220() {
    cells:[
     `<h2>${esc(row.title)}</h2><small>${esc(type)}</small>${rent?`<span class="contract-rent-amount225">${esc(rent.label)} <strong>${esc(rent.value)}</strong></span>`:''}`,
     contractBadge220(status)+(!contractRefsReady237(row)?' '+statusBadge('待核對關聯','orange'):''),
-    `<strong>${esc(fmtDate(row.endDate))}</strong><small>${esc(next?'下一期 '+fmtDate(next.startDate):due?'待辦未完成':row.taskCompletedAt?'待辦已完成':row.reminderEnabled&&!row.closed?'提醒 '+reminder:'')}</small>`,
+    `<strong>${owned?'自有據點':esc(fmtDate(row.endDate))}</strong><small>${esc(owned?'不提醒':next?'下一期 '+fmtDate(next.startDate):due?'待辦未完成':row.taskCompletedAt?'待辦已完成':row.reminderEnabled&&!row.closed?'提醒 '+reminder:'')}</small>`,
     `<button class="btn" type="button" data-open-contract220="${esc(row.id)}">管理合約</button>
-     ${!next&&contractRefsReady237(row)&&contractEngine220.shiftDay(row.endDate,1)?`<button class="btn record-secondary-action227" type="button" data-contract-renew221="${esc(row.id)}">續約</button>`:''}`
+     ${!owned&&!next&&contractRefsReady237(row)&&contractEngine220.shiftDay(row.endDate,1)?`<button class="btn record-secondary-action227" type="button" data-contract-renew221="${esc(row.id)}">續約</button>`:''}`
    ],
-   schedule:[['開始',row.startDate?fmtDate(row.startDate):'',row.startDate],['提醒',reminder,contractReminderDate220(row)],['到期',fmtDate(row.endDate),row.endDate]],
-   extra:leaseSummary224(row),
-   facts:[['出租對象',row.rental?[row.rental.kind==='individual'?'個人房東':'公司',row.rental.name].filter(Boolean).join(' · '):''],
-    ['租賃地址',row.rental?.address],['出租方聯絡方式',row.rental?.contact],
+   schedule:owned?[]:[['開始',row.startDate?fmtDate(row.startDate):'',row.startDate],['提醒',reminder,contractReminderDate220(row)],['到期',fmtDate(row.endDate),row.endDate]],
+   extra:owned?'':leaseSummary224(row),
+   facts:[...(isLease&&!owned?[['給付方式',row.rental?.kind==='individual'?'每月 '+(row.rentInstallments||1)+' 次':row.lease?.rentInvoices?.length?'多月一次開立':'逐月開立']]:[]),
+    ['出租對象',row.rental?[lessorLabel240(row),owned?'':row.rental.name].filter(Boolean).join(' · '):''],
+    ['租賃地址',row.rental?.address],['出租方聯絡方式',owned?'':row.rental?.contact],
     ['提醒狀態',row.reminderEnabled?taskStatus:''],['待辦',row.reminderEnabled?row.task:''],
     ...(previous?[['上期合約',previous.title+' · '+fmtDate(previous.endDate)]]:row.previousContractId?[['上期合約','找不到上期，請在管理合約核對']]:[]),
     ...(next?[['續約期間',fmtDate(next.startDate)+' ～ '+fmtDate(next.endDate)]]:[])],note:row.note,
-   detailActions:`<div class="record-detail-actions220"><button class="btn record-secondary-action227" type="button" data-contract-calendar220="${esc(row.id)}">查看日曆</button>${previous?`<button class="btn record-secondary-action227" type="button" data-open-contract220="${esc(previous.id)}">查看上期</button>`:''}${next?`<button class="btn record-secondary-action227" type="button" data-open-contract220="${esc(next.id)}">查看續約</button>`:''}${action}</div>`
+   detailActions:`<div class="record-detail-actions220">${owned?'':`<button class="btn record-secondary-action227" type="button" data-contract-calendar220="${esc(row.id)}">查看日曆</button>`}${status==='upcoming'&&contractRefsReady237(row)?`<button class="btn" type="button" data-contract-expiry242="${esc(row.id)}">到期通知</button>`:''}${previous?`<button class="btn record-secondary-action227" type="button" data-open-contract220="${esc(previous.id)}">查看上期</button>`:''}${next?`<button class="btn record-secondary-action227" type="button" data-open-contract220="${esc(next.id)}">查看續約</button>`:''}${action}</div>`
   };
  };
  const count=clientFolders222({host,pager:$('#contractPagination220'),runtime,matched:filtered.map(item=>item.row),all:records,kind:'合約',
@@ -267,7 +283,7 @@ function openContract220(id,renewalFrom=null,initialPane='basic') {
  if(id&&!existing){toast('合約已被刪除，請重新整理');return;}
  if(!existing&&!state.clients.length){toast('請先在客戶庫新增客戶');return;}
  const renewalStart=renewalFrom?contractEngine220.shiftDay(renewalFrom.endDate,1):'';
- if(renewalFrom&&(!renewalStart||nextContract220(renewalFrom.id))){toast('此合約無法再從這一期續約');return;}
+ if(renewalFrom&&(contractEngine220.owned(renewalFrom)||!renewalStart||nextContract220(renewalFrom.id))){toast('此合約無法再從這一期續約');return;}
  if(renewalFrom&&!clientById(renewalFrom.clientId)){toast('請先在管理合約重新選擇客戶');return;}
  if(renewalFrom&&!contractTypes220().some(type=>type.id===renewalFrom.categoryId)){toast('請先在管理合約選擇有效類別');return;}
  if(renewalFrom?.previousContractId&&!contractID220(renewalFrom.previousContractId)){toast('請先在管理合約核對上期連結');return;}
@@ -304,6 +320,8 @@ function openContract220(id,renewalFrom=null,initialPane='basic') {
   ${field('lessorName','出租方名稱',input('lessorName','text',rental.name||'','maxlength="120"'))}
   ${field('rentalAddress','租賃地址',input('rentalAddress','text',rental.address||'','maxlength="300"'))}
   ${field('lessorContact','出租方聯絡方式',input('lessorContact','text',rental.contact||'','maxlength="120"'))}
+  <div id="ownedHint242" hidden>自有據點可留空起訖日，不會產生到期提醒或續約通知。</div>
+  ${leaseTerms241(draft,field,input)}
   <div class="lease-paid-field240">
    ${field('rentPaidThrough','租金已付至（選填）',input('rentPaidThrough','month',draft.rentPaidThrough||'','aria-describedby="rentPaidHint240" placeholder="YYYY-MM"'))}
    <span id="rentPaidHint240">填入自起租月起連續付清的最後月份。個人房東若已登錄給付，可留空由系統依歸屬月份與金額核對。此欄不會新增給付或變更單據。</span>
@@ -370,7 +388,8 @@ function openContract220(id,renewalFrom=null,initialPane='basic') {
  };
  const collect=()=>({id:draft.id,title:get('title').value,clientId:get('clientId').value,categoryId:get('categoryId').value,
   startDate:get('startDate').value,endDate:get('endDate').value,leadMonths:leadValue(),
-  reminderEnabled:get('reminderEnabled').checked,task:get('task').value,closed:get('closed').checked,note:get('note').value,
+  reminderEnabled:get('lessorKind').value!=='owned'&&get('reminderEnabled').checked,task:get('task').value,closed:get('closed').checked,note:get('note').value,
+  rentInstallments:get('lessorKind').value==='individual'?Number(get('rentInstallments').value):1,
   rentPaidThrough:get('rentPaidThrough').value,
   rental:{kind:get('lessorKind').value,name:get('lessorName').value,address:get('rentalAddress').value,contact:get('lessorContact').value},
   ...(existing?.leaseNotices?{leaseNotices:existing.leaseNotices}:{})});
@@ -392,9 +411,10 @@ function openContract220(id,renewalFrom=null,initialPane='basic') {
   rentPanel.open=isLease||!!get('monthlyRent').value.trim();
   depositPanel.open=isLease||!!get('deposit').value.trim();
  });
- const lease=existing?mountContractLease228(modal,draft,collect,notice=>commit('save',notice)):null;
+ const terms=mountLeaseTerms241(draft,get);
+ const lease=existing?mountContractLease228(modal,draft,collect,(notice,client)=>commit('save',notice,client),terms):null;
  const detach=$('#contractDetachPrevious237');
- const snapshot=()=>JSON.stringify([collect(),get('categoryName').value,term?.value,get('monthlyRent')?.value,get('rentBasis')?.value,get('deposit')?.value,detach?.checked]);
+ const snapshot=()=>JSON.stringify([collect(),terms.snapshot(),get('categoryName').value,term?.value,get('monthlyRent')?.value,get('rentBasis')?.value,get('deposit')?.value,detach?.checked]);
  let initial=snapshot();
  let busy=false;
  function updateNewDepositPreview(){
@@ -412,14 +432,21 @@ function openContract220(id,renewalFrom=null,initialPane='basic') {
    leaseYear224(year)+'每月設算利息 '+leaseMoney224(gross)+' · 應列銷售額 '+leaseMoney224(interest);
  }
  function updatePreview(){
-  const personal=get('lessorKind').value==='individual';
+  const personal=get('lessorKind').value==='individual',owned=get('lessorKind').value==='owned';
+  modal.classList.toggle('owned-contract242',owned);
+  $('#ownedHint242').hidden=!owned;
+  for(const key of ['lessorName','lessorContact'])get(key).closest('.field').hidden=owned;
+  get('endDate').required=!owned;
+  form.querySelector('label[for="contract-endDate220"]').textContent=owned?'到期日（選填）':'到期日';
+  form.querySelector('label[for="contract-rentalAddress220"]').textContent=owned?'據點地址':'租賃地址';
   const paid=get('rentPaidThrough');
   paid.min=get('startDate').value.slice(0,7);
   paid.max=get('endDate').value.slice(0,7);
   paid.closest('.lease-paid-field240').hidden=!(personal||get('categoryId').value==='lease'||draft.lease||paid.value||get('monthlyRent')?.value);
   if(rentPanel)get('rentBasis').closest('.field').hidden=personal;
   lease?.syncMode();
-  const requiresStart=!!paid.value||!!renewalFrom||!!get('monthlyRent')?.value.trim()||!!get('deposit')?.value.trim()||!!existing?.lease;
+  terms.refresh();
+  const requiresStart=!owned&&(get('invoiceMode').value==='grouped'||!!paid.value||!!renewalFrom||!!get('monthlyRent')?.value.trim()||!!get('deposit')?.value.trim()||!!existing?.lease);
   get('startDate').required=requiresStart;
   if(!renewalFrom)form.querySelector('label[for="contract-startDate220"]').textContent=requiresStart?'開始日期（必填）':'開始日期（選填）';
   $('#contractNewCategory220').hidden=get('categoryId').value!=='__new';
@@ -458,7 +485,7 @@ function openContract220(id,renewalFrom=null,initialPane='basic') {
  modal.querySelector('[data-close]').onclick=cancelEdit;
  root.onclick=event=>{if(event.target===root)cancelEdit();};
  modal.addEventListener('keydown',event=>{if(event.key==='Escape'){event.preventDefault();cancelEdit();}});
- async function commit(action,notice=null) {
+ async function commit(action,notice=null,expiryClient=null) {
   if(busy)return;
   busy=true;
   error.hidden=true;
@@ -473,16 +500,34 @@ function openContract220(id,renewalFrom=null,initialPane='basic') {
   const wasNew=!existing;
   let saved;
   try{
-   if(action==='save'){
+   if(action==='save'&&contractEngine220.owned(fields)){
+    if(fields.categoryId==='__new')contractEngine220.categoryFor(categoryName);
+    if(renewalFrom||existing?.previousContractId||nextContract220(draft.id)){
+     if(!contractEngine220.owned(existing||{}))throw Object.assign(Error('已有續約關聯，請另建自有據點'),{field:'lessorKind'});
+    }
+    fields.rental.name=existing?.rental?.name||'';
+    fields.rental.contact=existing?.rental?.contact||'';
+    fields.leadMonths=existing?.leadMonths??1;
+    fields.task=existing?.task||'';
+    if(existing?.lease)fields.lease=existing.lease;
+    if(existing?.leasePayments)fields.leasePayments=existing.leasePayments;
+    fields.rentPaidThrough=existing?.rentPaidThrough||'';
+    if(existing?.rentInstallments)fields.rentInstallments=existing.rentInstallments;
+   }else if(action==='save'){
     if(fields.categoryId==='__new')contractEngine220.categoryFor(categoryName);
     const costs=lease?lease.collect():leaseEngine224.updateDeposit(
      leaseEngine224.updateOpeningRent(renewalCosts?{...renewalCosts,steps:[]}:undefined,fields.startDate,get('monthlyRent').value,get('rentBasis').value),
      fields.startDate,get('deposit').value);
     if(costs)fields.lease=costs;
+    const invoices=lease?[]:terms.invoices();
+    if(invoices.length){
+     if(!fields.startDate)throw Object.assign(Error('請填寫租約開始日期'),{field:'startDate'});
+     fields.lease={...(costs||leaseEngine224.defaultLease()),rentInvoices:invoices};
+    }
     if(lease)fields.leasePayments=lease.collectPayments();
     if(notice)fields.leaseNotices=[...(fields.leaseNotices||[]),notice];
    }
-   saved=await writeContract220({id:draft.id,draft:fields,baseline:existing,categoryName,action,renewalFrom,detachPrevious:detach?.checked});
+   saved=await writeContract220({id:draft.id,draft:fields,expiryClient,baseline:existing,categoryName,action,renewalFrom,detachPrevious:detach?.checked});
   }catch(failure){
    const key=failure.field,target=key?get(key):null;
    const hint=key?form.querySelector(`[data-contract-field-error220="${key}"]`):null;
@@ -526,7 +571,7 @@ function openContract220(id,renewalFrom=null,initialPane='basic') {
   }catch{toast('變更已儲存，請重新整理工作台');}
   finally{
    busy=false;controls.forEach(node=>{if(node.isConnected)node.disabled=false;});
-   if(stay)(notice?$('#leaseRecordNotice228'):save)?.focus({preventScroll:true});
+   if(stay)(expiryClient?$('#leaseExpiry242 [data-record]'):notice?$('#leaseRecordNotice228'):save)?.focus({preventScroll:true});
   }
  }
  save.onclick=()=>commit('save');
@@ -537,7 +582,11 @@ function openContract220(id,renewalFrom=null,initialPane='basic') {
   remove.onclick=()=>{if(!busy&&window.confirm(existing.previousContractId?'確定刪除這一期？上期會恢復原有狀態與提醒。':'確定刪除合約及其到期提醒？'))commit('delete');};
   footer.prepend(remove);
  }
- if(lease&&initialPane==='setup'){
+ if(lease&&initialPane==='expiry'){
+  $('#lease-tab-notice').click();
+  $('#leaseExpiryMode242').click();
+  $('#leaseExpiry242 textarea')?.focus();
+ }else if(lease&&initialPane==='setup'&&!contractEngine220.owned(existing)){
   lease.activate('setup');
   $('#lease-tab-setup').focus();
  }else get('title')?.focus();
@@ -573,6 +622,7 @@ function rentReminderActions233(contractId,date,{compact=false,due=true}={}){
 function contractCalendarItems220() {
  const rows=[],records=contracts220(),successors=contractEngine220.successors(records);
  for(const contract of records){
+  if(contractEngine220.owned(contract)||!contract.endDate)continue;
   const renewed=successors.has(contract.id),ready=contractRefsReady237(contract);
   const base={source:'contract',contractId:contract.id,clientId:contract.clientId,contractStatus:contractEngine220.status(contract,localDate(),renewed),time:''};
   const reminderDate=contractReminderDate220(contract);
@@ -597,7 +647,7 @@ function contractCalendarItems220() {
 }
 function openContractCalendar220(id) {
  const contract=contractID220(id);
- if(!contract)return;
+ if(!contract||contractEngine220.owned(contract)||!contract.endDate)return;
  switchView('calendar');
  if(state.view!=='calendar')return;
  state.calendarFilters={q:'',clientId:contract.clientId,from:'',to:''};
@@ -625,7 +675,7 @@ async function updateContractTask220(id,action,effectiveDate='') {
 function bindContractActions220(root) {
  if(!root)return;
  for(const [attr,action] of [
-  ['leaseBatch228',id=>openLeaseBatch228(id)],['openContract220',id=>openContract220(id)],['contractRenew221',id=>{const source=contractID220(id);if(source)openContract220(null,source);}],['contractCalendar220',id=>openContractCalendar220(id)],
+  ['contractExpiry242',id=>openContract220(id,null,'expiry')],['leaseBatch228',id=>openLeaseBatch228(id)],['openContract220',id=>openContract220(id)],['contractRenew221',id=>{const source=contractID220(id);if(source)openContract220(null,source);}],['contractCalendar220',id=>openContractCalendar220(id)],
   ['contractComplete220',id=>updateContractTask220(id,'complete')],['contractReopen220',id=>updateContractTask220(id,'reopen')],
   ['openRentChange233',id=>openContract220(id,null,'setup')],['confirmRentChange233',(id,button)=>updateContractTask220(id,'rent-confirm',button.dataset.rentEffective233)]
  ]){

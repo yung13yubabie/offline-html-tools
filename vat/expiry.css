@@ -1,0 +1,56 @@
+/* Screen-only navigation and expiry workflow. */
+@media screen {
+ .app .sidebar .nav-btn[aria-current=page]{box-shadow:inset 4px 0 0 var(--brand)}
+ .app :is(.sidebar,.topbar) button:focus-visible,#customerJump226 button:focus-visible,.switch242 button:focus-visible{outline:2px solid currentColor;outline-offset:-4px}
+ #globalSearchLaunch kbd{display:none}
+ #jumpPanel242{min-width:0}
+ #globalSearch{width:100%}
+ .switch242{display:flex;gap:4px;flex-wrap:wrap;margin-bottom:10px;padding:4px;background:var(--panel2);border:1px solid var(--line);border-radius:9px}
+ .switch242 button{flex:1;min-height:36px;border:1px solid transparent;border-radius:6px;background:transparent;color:var(--muted);font:inherit;cursor:pointer}
+ .switch242 button:is([aria-selected=true],[aria-pressed=true]){border-color:var(--line);color:var(--brand);background:var(--panel);font-weight:700}
+ .switch242 button:hover{color:var(--brand)}
+ .owned-contract242 :is(.lease-terms241,.lease-paid-field240,.record-reminder-settings227,.contract-costs231,.lease-tabs224,.lease-review-settings231),
+ .owned-batch242 :is(.lease-batch-columns228,.lease-batch-row-fields228)>:is(:nth-child(5),:nth-child(6)),
+ .owned-batch242 label[hidden],.contract-rental238 [hidden],.switch242[hidden],.switch242 [hidden],#leaseExpiry242[hidden],#leaseRegular242[hidden]{display:none!important}
+ #ownedHint242{grid-column:1/-1;background:var(--panel2);padding:10px;border-radius:8px;color:var(--muted)}
+ .lease-kind240.owned242{background:var(--panel2);color:var(--text)}
+ .expiry-board242,.expiry-layout242{container-type:inline-size;min-width:0;overflow-wrap:anywhere}
+ .expiry-header242,.expiry-layout242,.expiry-details242 dl{display:grid;gap:12px}
+ .expiry-header242{grid-template-columns:minmax(0,1fr) minmax(180px,.65fr) minmax(220px,1fr);align-items:center;margin-bottom:16px}
+ .expiry-header242 :is(h2,p),.expiry-layout242 :is(h3,p,dd){margin:0}
+ .expiry-header242 h2{font-size:18px}
+ .expiry-layout242 h3{font-size:16px}
+ .expiry-header242 label,.expiry-board242 select,.expiry-layout242 select{min-width:0;max-width:100%;width:100%}
+ .expiry-layout242{grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);align-items:start}
+ .expiry-details242,.expiry-preview242,.expiry-empty242{background:var(--panel);min-width:0;padding:clamp(12px,1.2vw,20px);border:1px solid var(--line);border-radius:10px}
+ .expiry-details242 dl{grid-template-columns:auto minmax(0,1fr);align-items:center;gap:10px;margin:12px 0 16px}
+ .expiry-details242 dt,.expiry-rows242 small{color:var(--muted);font-size:13px}
+ .expiry-selection242,.expiry-buttons242{display:flex;flex-wrap:wrap;align-items:center;gap:10px}
+ .expiry-selection242 output,.expiry-selection242 button{margin-left:auto}
+ .expiry-selection242 output{color:var(--brand);font-size:13px;font-weight:600}
+ .expiry-rows242{max-height:43vh;overflow:auto;padding:2px;margin-top:6px}
+ .expiry-rows242 label{display:flex;align-items:flex-start;gap:10px;padding:11px;border-radius:7px;line-height:1.6;background:var(--panel2);border:1px solid var(--line)}
+ .expiry-rows242 label:has(input:checked){border-color:var(--brand);background:var(--brand-soft)}
+ .expiry-rows242 label:has(input){cursor:pointer}
+ .expiry-rows242 label+label{margin-top:8px}
+ .expiry-rows242 small{display:block}
+ .expiry-layout242 input[type=checkbox]{accent-color:var(--brand);width:17px;height:17px;vertical-align:middle;flex:none}
+ .expiry-preview242 textarea{display:block;width:100%;max-width:100%;min-height:210px;line-height:1.7;margin:12px 0;resize:vertical}
+ .expiry-buttons242{justify-content:flex-end;margin-top:14px}
+ #leaseExpiry242{container-type:inline-size}
+ @container (max-width:720px){
+  .expiry-layout242,.expiry-header242{grid-template-columns:minmax(0,1fr)}
+  .expiry-header242{gap:8px}
+  .expiry-buttons242 button{flex:1 1 auto}
+ }
+}
+@media screen and (min-width:821px){
+ .owned-batch242 :is(.lease-batch-columns228,.lease-batch-row-fields228){grid-template-columns:1fr 1fr 140px 140px max-content}
+}
+@media screen and (min-width:1250px){
+ #globalSearchLaunch kbd{display:inline-block;border:1px solid var(--line);border-radius:4px;font:12px system-ui;padding:1px 4px;margin-left:5px}
+ #contractStats220:has(button:nth-child(7)){grid-template-columns:repeat(7,minmax(0,1fr))}
+}
+@media screen and (max-width:600px){
+ #view-templates .operations-tabs button{flex:1 1 calc(50% - 6px)}
+}

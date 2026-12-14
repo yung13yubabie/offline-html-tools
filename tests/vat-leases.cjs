@@ -107,3 +107,25 @@ assert.throws(()=>calc({...monthlyLease,rentMonths:[{...monthlyLease.rentMonths[
 assert.throws(()=>E.updateOpeningRent(monthlyLease,start,'20,000','net'),{field:'rentBasis'});
 
 console.log('PASS lease calendar cadence, step-rent cents, statutory interest, missing rates, partial months, reconciliation and legacy backups');
+
+{
+ const bill={from:'2025-11',to:'2026-02',basis:'gross',actual:8610000,number:'DEMO'};
+ const group={...lease,rentInvoices:[bill]};
+ const normalized=E.normalize(group,start,end);
+ const [summary]=E.invoiceTotals(normalized,start,end);
+ assert.equal(summary.expected,8610000);assert.equal(summary.result,'matched');
+ assert.deepEqual(calc(group).map(p=>p.rentResult),['matched','matched','pending']);
+ assert.equal(calc(group)[0].rentRows[0].actual,null);
+ assert.equal(calc({...lease,rentInvoices:[{...bill,actual:null}]})[0].rentResult,'pending');
+ assert.equal(calc({...lease,rentInvoices:[{...bill,actual:8610100}]})[1].rentResult,'different');
+ assert.equal(E.hasRentActual(normalized),true);
+ assert.equal(C.renewalLease({lease:group,startDate:start,endDate:end},'2026-05-01').rentInvoices,undefined);
+ const another={...bill,from:'2026-03',to:'2026-04',number:'DEMO-2'};
+ assert.equal(E.normalize({...lease,rentInvoices:[bill,another]},start,end).rentInvoices.length,2);
+ for(const rentInvoices of [null,[bill,bill],[{...bill,actual:-1}],[{...bill,to:'2026-05'}],[{...bill,from:'2026-03'}],[{...bill,from:'2025-13'}]]){
+  assert.throws(()=>E.normalize({...lease,rentInvoices},start,end),/發票|重疊/);
+ }
+ assert.throws(()=>E.normalize({...group,rentMonths:[{key:'2025-11-01/2025-11-30',status:'issued',basis:'net',actual:2000000}]},start,end),/重疊/);
+ assert.throws(()=>E.normalize({...group,checks:[{...E.emptyCheck('2025-11-01/2025-12-31'),rentStatus:'missing'}]},start,end),/重疊/);
+ console.log('PASS multi-month invoice totals across calendar years and rent changes, group conflicts and renewals');
+}
