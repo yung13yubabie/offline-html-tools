@@ -694,8 +694,8 @@ async function landlordPayments(page,h){
  await tab('notice').click();
  assert(await page.locator('#leasePersonalNotice243').isVisible());
  const message=await page.locator('#leasePersonalText243').inputValue();
- assert.match(message,/租賃所得扣繳/);assert.match(message,/二代健保補充保費/);assert.match(message,/單據差 -1/);
- await page.locator('#leasePersonalRecord243').click();await waitToast(page,'租約費用已儲存');
+ assert.match(message,/租賃所得扣繳/);assert.match(message,/二代健保補充保費/);assert.match(message,/單據差 [−-]1 元/);
+ await page.locator('#leasePersonalRecord243').click();await waitToast(page,'已存入通知紀錄');
  assert.match(await page.locator('#leaseHistory228').innerText(),/個人租約扣繳核對/);
  await tab('review').click();
  await h.screenshot(page,'vat240-independent-review-desktop');
@@ -729,6 +729,9 @@ async function landlordPayments(page,h){
  const newPayments=(await h.backup(page)).data.contracts.find(row=>row.id===current.id).leasePayments;
  assert.equal(newPayments.length,4);assert.deepEqual(newPayments.slice(2).map(row=>[row.coverageMonths,row.taxActual,row.nhiActual]),[[['2027-03'],null,null],[['2027-04'],null,null]]);
 
+ await nav(page,"contracts");
+ const detail=page.locator("[data-contract-id220] [data-record-toggle222]");
+ if(await detail.getAttribute("aria-expanded")!=="true")await detail.click();
  await page.locator('[data-contract-renew221]').click();
  assert.equal(await field(page,'lessorKind').inputValue(),'individual');
  assert.equal(await field(page,'rentalAddress').inputValue(),'合成巷 20 號 3 樓');

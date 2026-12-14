@@ -282,6 +282,8 @@ async function progressAndPrint(p,h){
  assert.equal(await p.locator('.case-current-progress232').textContent(),'第二批送件');
  await p.locator('[data-record-toggle222]').click();
  assert.deepEqual(await p.locator('.case-progress-log232 li strong').allTextContents(),['備齊文件','第一批送件','第二批送件']);
+ assert.equal(await p.locator('.case-progress-log232 li[aria-current=step] strong').textContent(),'第二批送件');
+ assert.equal(await p.locator('.case-progress-log232 .case-step239').count(),3);
  assert.equal((await h.backup(p)).data.cases[0].progress.length,3);
  await nav(p,'pdf');
  await scope.selectOption('cases');

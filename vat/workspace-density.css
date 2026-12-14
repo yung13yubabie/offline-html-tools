@@ -34,12 +34,6 @@
  #caseForm219 .case-progress-row232>.field:nth-child(3){grid-column:1/-1;grid-row:2}
  #caseForm219 .case-progress-row232>[data-remove-progress]{grid-column:3;grid-row:1;align-self:end}
  #caseForm219 .case-progress-row232 textarea{min-height:72px}
- #view-cases .record-detail-body222:not([hidden]){display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:10px 20px;align-items:start}
- #view-cases .record-detail-body222>:not(.case-progress-log232):not(.record-note222){grid-column:1/-1}
- #view-cases .record-detail-body222:not(:has(.record-note222)) .case-progress-log232,#view-cases .record-detail-body222:not(:has(.case-progress-log232)) .record-note222{grid-column:1/-1}
- #view-cases .case-progress-log232{margin:0;min-width:0;background:transparent}
- #view-cases .case-progress-log232 li{position:relative;border-inline-start:1px solid var(--line);padding:3px 0 7px 12px}
- #view-cases .case-progress-log232 li::before{content:"";position:absolute;left:-4px;top:9px;width:7px;height:7px;border-radius:50%;background:var(--brand)}
  #view-cases .record-note222{min-width:0;margin:0;overflow-wrap:anywhere}
  #workMainPane>#workModuleGrid{display:flex!important;flex-wrap:wrap;gap:4px;background:var(--panel);border-bottom:1px solid var(--line);margin:0 0 12px;padding:2px}
  #workMainPane>#workModuleGrid .work-module-card{display:block;flex:1 1 0;min-width:0;min-height:40px!important;height:auto;padding:8px 6px;border:0;border-bottom:2px solid transparent;border-radius:0;background:transparent;box-shadow:none;color:var(--muted);text-align:center}
@@ -56,7 +50,6 @@
  .lease-pay-batch239{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:8px 0}
 }
 @media screen and (max-width:800px){
- #view-cases .record-detail-body222:not([hidden]){grid-template-columns:minmax(0,1fr)}
  #workMainPane>#workModuleGrid .work-module-card{flex:1 1 42%}
  #vatDensity239{max-width:90px;font-size:12px}
 }
@@ -75,9 +68,7 @@
 
 @media screen{
  .vat-density-settings239{max-width:240px;margin-block:8px 12px}
- #view-cases .record-detail-body222:not([hidden]){grid-template-columns:minmax(0,1fr)}
- #view-cases .case-detail-content239{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);align-items:start;gap:12px 20px;min-width:0}
- #view-cases .case-detail-content239:not(:has(.record-note222)),#view-cases .case-detail-content239:not(:has(.case-progress-log232)){grid-template-columns:minmax(0,1fr)}
+ #view-cases .case-detail-content239{display:grid;grid-template-columns:minmax(0,1fr);gap:12px;min-width:0}
  #view-cases .case-detail-content239:empty{display:none}
  #caseForm219 .case-progress-row232{grid-template-columns:minmax(130px,1fr) minmax(0,3fr) auto auto}
  #caseForm219 .case-progress-row232>[data-progress-toggle239]{grid-column:3;grid-row:1;align-self:end}
@@ -88,7 +79,6 @@
  #caseForm219 .case-progress-collapsed239>[data-progress-toggle239]{grid-column:2;align-self:center}
  #caseForm219 .case-progress-collapsed239>[data-remove-progress]{grid-column:3;align-self:center}
 }
-@media screen and (max-width:800px){#view-cases .case-detail-content239{grid-template-columns:minmax(0,1fr)}}
 @media screen and (max-width:520px){
  #vatDensity239{display:none}
  #caseForm219 .case-progress-row232{grid-template-columns:minmax(0,1fr) auto auto}
