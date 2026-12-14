@@ -117,7 +117,7 @@ function createLeaseEngine224() {
   return {key,rentStatus:'pending',rentActual:null,interestStatus:'pending',interestActual:null,interestMonths:null};
  }
  const monthKey=month=>month.start+'/'+month.end;
- const hasRentActual=lease=>lease.checks.some(check=>check.rentActual!==null)||(lease.rentMonths||[]).some(month=>month.actual!==null);
+ const hasRentActual=lease=>lease.rentInvoices?.some(row=>row.actual!==null)||lease.checks.some(check=>check.rentActual!==null)||(lease.rentMonths||[]).some(month=>month.actual!==null);
  function normalizeMonthChecks(raw,ranges,label,validate){
   if(raw===undefined)return [];
   if(!Array.isArray(raw)||raw.length>1200)fail('逐月'+label+'紀錄格式錯誤');
@@ -128,6 +128,27 @@ function createLeaseEngine224() {
    seen.add(row.key);
    return validate(row,month);
   }).filter(Boolean).sort((a,b)=>a.key.localeCompare(b.key));
+ }
+ function invoiceRanges(input=[],start,end,ranges,checks,rentMonths){
+  const reject=message=>inputError('invoiceMode',message);
+  if(!Array.isArray(input)||input.length>1200)reject('多月發票格式或筆數錯誤');
+  const used=new Set(rentMonths.map(row=>row.key.slice(0,7)));
+  for(const check of checks){
+   if(check.rentStatus!=='pending')for(const m of ranges.get(check.key).months)used.add(m.begin.slice(0,7));
+  }
+  const month=value=>typeof value==='string'&&/^\d{4}-\d{2}$/.test(value)&&date(value+'-01');
+  return input.map((row,i)=>{
+   const prefix='第 '+(i+1)+' 張發票';
+   if(!month(row?.from)||!month(row.to)||row.from>row.to||row.from<start.slice(0,7)||row.to>end.slice(0,7))reject(prefix+'請選擇租期內的起訖月份，起月不可晚於迄月');
+   if(!['net','gross'].includes(row.basis)||!(row.actual===null||valid(row.actual))||
+    typeof row.number!=='string'||row.number.length>60)reject(prefix+'請核對金額、含稅基準與發票號碼');
+   for(let n=monthIndex(row.from);n<=monthIndex(row.to);n++){
+    const key=monthStart(n).slice(0,7);
+    if(used.has(key))reject(key+' 已有逐月、整期或其他發票紀錄，請先核對重疊月份');
+    used.add(key);
+   }
+   return {from:row.from,to:row.to,basis:row.basis,actual:row.actual,number:row.number.trim()};
+  });
  }
  function normalize(raw,start,end){
   if(!raw||raw.version!==1||!frequencies.includes(raw.frequency)||!['net','gross'].includes(raw.rentBasis)||
@@ -171,8 +192,10 @@ function createLeaseEngine224() {
    return row.status==='pending'&&row.charged===fullMonth(month)?null:
     {key:row.key,charged:row.charged,status:row.status,actual:row.actual};
   });
+  const rentInvoices=invoiceRanges(raw.rentInvoices,start,end,ranges,checks,rentMonths);
   return {version:1,frequency:raw.frequency,rentBasis:raw.rentBasis,deposit:raw.deposit,regime:raw.regime,vatRate:raw.vatRate,steps,checks,
    ...(raw.rentVatRate!==undefined&&raw.rentVatRate!==defaultRentTaxRate?{rentVatRate:raw.rentVatRate}:{}),
+   ...(rentInvoices.length?{rentInvoices}:{}),
    ...(rentMonths.length?{rentMonths}:{}),...(interestChecks.length?{interestChecks}:{})};
  }
  const round=(numerator,denominator)=>Number((numerator+denominator/2n)/denominator);
@@ -210,9 +233,31 @@ function createLeaseEngine224() {
  }
  const monthlyInterestAmounts=values=>interestAmounts({...values,months:1});
  const checkOutcome=outcomes=>['missing','different','unknown','pending'].find(key=>outcomes.includes(key))||'matched';
+ // Compare one invoice once, after summing the contract amounts for all its months.
+ function invoiceTotals(lease,start,end){
+  if(!lease.rentInvoices?.length)return [];
+  const monthly=new Map();
+  for(const p of periods(start,end,12))for(const m of p.months){
+   monthly.set(m.begin.slice(0,7),lease.steps.length?rentForMonth(m,lease.steps):null);
+  }
+  return lease.rentInvoices.map(invoice=>{
+   const months=[];
+   let sum=0;
+   for(let n=monthIndex(invoice.from);n<=monthIndex(invoice.to);n++){
+    const key=monthStart(n).slice(0,7);
+    months.push(key);sum+=monthly.get(key)??0;
+   }
+   const expected=lease.steps.length?convertRent(sum,lease.rentBasis,invoice.basis,lease.rentVatRate):null;
+   return {...invoice,months,expected,result:compare(expected,invoice.actual===null?'pending':'issued',invoice.actual)};
+  });
+ }
  function calculate(record,rates){
   if(!record.lease)return [];
   const lease=record.lease,rateMap=new Map(rates.map(row=>[row.id,row.rate]));
+  const invoices=new Map();
+  for(const invoice of invoiceTotals(lease,record.startDate,record.endDate)){
+   for(const m of invoice.months)invoices.set(m,invoice);
+  }
   const checks=new Map(lease.checks.map(row=>[row.key,row]));
   const rentChecks=new Map((lease.rentMonths||[]).map(row=>[row.key,row]));
   const interestChecks=new Map((lease.interestChecks||[]).map(row=>[row.key,row]));
@@ -236,11 +281,13 @@ function createLeaseEngine224() {
    const interestSalesTotal=interestRows.some(row=>row.interest===null)?null:interestRows.reduce((sum,row)=>sum+row.interest,0);
    const rentRows=period.months.map((month,index)=>{
     const key=monthKey(month),entry=rentChecks.get(key),base=monthlyRent[index]??null;
+    const invoice=invoices.get(month.begin.slice(0,7));
+    if(invoice)return {...month,key,base,expected:base,basis:lease.rentBasis,actual:null,status:invoice.actual===null?'pending':'issued',result:invoice.result,invoice};
     const basis=entry?.basis??lease.rentBasis,actual=entry?.actual??null,status=entry?.status??'pending';
     const expected=convertRent(base,lease.rentBasis,basis,lease.rentVatRate);
     return {...month,key,base,expected,basis,actual,status,result:compare(expected,status,actual)};
    });
-   const hasMonthlyRent=rentRows.some(row=>row.status!=='pending');
+   const hasMonthlyRent=rentRows.some(row=>row.invoice||row.status!=='pending');
    const legacyRentResult=compare(rent,check.rentStatus,check.rentActual);
    const rentResult=hasMonthlyRent?checkOutcome(rentRows.map(row=>row.result)):legacyRentResult;
    const legacyInterestResult=compare(interest,check.interestStatus,check.interestActual);
@@ -249,7 +296,7 @@ function createLeaseEngine224() {
     needsRate,rentResult,interestResult,monthlyInterest,interestRows,interestSalesTotal,hasMonthlyInterest,hasLegacyInterest,legacyInterestResult};
   });
  }
- return {amount,rate,format,frequencies,defaultLease,updateOpeningRent,updateDeposit,validateRates,normalize,periods,rentForMonth,emptyCheck,interestAmounts,calculate,
+ return {amount,rate,format,frequencies,defaultLease,updateOpeningRent,updateDeposit,validateRates,normalize,periods,rentForMonth,invoiceTotals,emptyCheck,interestAmounts,calculate,
   defaultRentReminderDays,rentReminderDays,rentChanges,carryRentConfirmations,defaultRentTaxRate,convertRent,hasRentActual,monthlyInterestAmounts};
 }
 if(typeof module!=='undefined'&&module.exports)module.exports={createLeaseEngine224};

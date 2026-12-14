@@ -48,6 +48,19 @@ function createLeaseWithholding238(){
    Number((BigInt(Math.min(amount,nhiCap))*211n+500_000n)/1_000_000n)*100;
   return {tax,nhi};
  }
- return {normalize,calculate,minDate,specialMin};
+ // Estimate only. No dated payments or document records are created here.
+ function splitEstimate(amount,count=1){
+  if(!money(amount)||!Number.isSafeInteger(count)||count<1)fail('請輸入正整數給付次數');
+  // Keep whole-dollar amounts in dollars. Distribute remainders without losing cents.
+  const unit=amount%100===0&&amount/100>=count?100:1;
+  const units=amount/unit,low=Math.floor(units/count)*unit,remainder=units%count;
+  const high=low+(remainder?unit:0);
+  const estimate=value=>calculate({amount:value,residency:'resident',nhiRule:'standard'});
+  const a=estimate(low),b=estimate(high);
+  const total=key=>a[key]*(count-remainder)+b[key]*remainder;
+  return {count,low,high,remainder,tax:total('tax'),nhi:total('nhi'),
+   above:low>=standardMin?count:high>=standardMin?remainder:0};
+ }
+ return {normalize,calculate,minDate,specialMin,splitEstimate};
 }
 if(typeof module!=='undefined'&&module.exports)module.exports={createLeaseWithholding238};

@@ -156,7 +156,16 @@ function leaseNotice224(contract,period,mode){
  const includeMissing=mode==='issues'||mode==='missing';
  const annualRate=period.annual===null?'':`，郵政年利率 ${leaseEngine224.format(period.annual,4)}%`;
  if(period.hasMonthlyRent){
+  const reported=new Set();
   for(const row of period.rentRows){
+   if(row.invoice){
+    const invoice=row.invoice;
+    if(!reported.has(invoice.from)&&invoice.result==='different'&&(mode==='issues'||mode==='rent')){
+     reported.add(invoice.from);
+     lines.push(`${rentMonth240(invoice.from)} ～ ${rentMonth240(invoice.to)} 多月發票合計有差異，應開${rentBasisLabel234(invoice.basis)} ${leaseMoney224(invoice.expected)}，實際開立 ${leaseMoney224(invoice.actual)}。`);
+    }
+    continue;
+   }
    const month=rentMonthLabel234(row),basis=rentBasisLabel234(row.basis);
    if(includeMissing&&row.result==='missing'){
     lines.push(`${month} 租金發票尚未開立${row.expected===null?'。':`，應開${basis}金額為 ${leaseMoney224(row.expected)}。`}`);
@@ -284,7 +293,7 @@ function contractLeasePanels228(contract,basic,{recoveredRent=false}={}){
   `)}
  </div>`;
 }
-function mountContractLease228(modal,baseline,readBasic,recordNotice){
+function mountContractLease228(modal,baseline,readBasic,recordNotice,terms){
  let term={...baseline},draft=baseline.lease?leaseEngine224.normalize(baseline.lease,baseline.startDate,baseline.endDate):leaseEngine224.defaultLease();
  const error=$('#leaseError224'),field=leaseField228;
  const paymentReview=mountIndividualLease238(baseline);
@@ -451,7 +460,7 @@ function mountContractLease228(modal,baseline,readBasic,recordNotice){
    newSteps.pop();
   }
   const costs=leaseEngine224.updateDeposit(draft,term.startDate,val('leaseDeposit224'));
-  draft=leaseEngine224.normalize({...costs,frequency:Number(val('leaseFrequency224')),rentBasis,rentVatRate,
+  draft=leaseEngine224.normalize({...costs,rentInvoices:terms.invoices(),frequency:Number(val('leaseFrequency224')),rentBasis,rentVatRate,
    regime:val('leaseRegime224'),vatRate:vatRate??draft.vatRate,steps:newSteps},term.startDate,term.endDate);
   periods=leaseEngine224.calculate({...term,lease:draft},leaseRates224());
   if(!rentDisplayPicked)rentDisplay=rentBasis;
@@ -461,6 +470,7 @@ function mountContractLease228(modal,baseline,readBasic,recordNotice){
   error.hidden=true;
   try{action();}catch(failure){
    if(failure.field==='deposit')activate('deposit');
+   if(failure.field==='invoiceMode'||failure.field==='rentInstallments')activate('basic');
    error.textContent=failure.message;error.hidden=false;error.focus();
   }
  }
@@ -508,6 +518,7 @@ function mountContractLease228(modal,baseline,readBasic,recordNotice){
  function activate(next){
   pane=next;
   if(next!=='review')checkMounted=false;
+  if(next==='basic')terms.refresh();
   if(next==='deposit')drawRateChips();
   for(const [key] of contractTabs228){
    const tab=$('#lease-tab-'+key),active=key===pane;
@@ -567,9 +578,9 @@ function mountContractLease228(modal,baseline,readBasic,recordNotice){
  }
  function monthlySelect(part,row){
   const label=part==='rent'?'租金':'押息',suffix=part==='rent'?'234':'236';
-  const available=part==='rent'||row.charged;
+  const available=part==='rent'?!row.invoice:row.charged;
   return `<label class="lease-rent-select234"><input type="checkbox" data-month-key236 data-${part}-select${suffix}="${esc(row.key)}"
-    value="${esc(row.key)}" aria-label="勾選${label} ${esc(rentMonthLabel234(row))}" ${available?'':'disabled title="此月不計息"'}></label>`;
+    value="${esc(row.key)}" aria-label="勾選${label} ${esc(rentMonthLabel234(row))}" ${available?'':row.invoice?'disabled title="此月已列入多月發票"':'disabled title="此月不計息"'}></label>`;
  }
  function interestReviewTotals(period){
   const active=reviewPeriods('interest',period);
@@ -626,12 +637,22 @@ function mountContractLease228(modal,baseline,readBasic,recordNotice){
      ${monthlyScopeField('rent','leaseRentScope234')}
     </div>
    </header>
+   ${[...new Set(rows.map(row=>row.invoice).filter(Boolean))].map(invoice=>`<div class="lease-group-summary241">
+    <div><strong>多月一次開立 · ${esc(rentMonth240(invoice.from))} ～ ${esc(rentMonth240(invoice.to))}</strong>
+    ${invoice.number?`<span>${esc(invoice.number)}</span>`:''}</div>
+    <div>${rentBasisLabel234(invoice.basis)}應開 ${esc(leaseMoney224(invoice.expected))}　實開 ${esc(leaseMoney224(invoice.actual))}　${leaseOutcomeBadge224(invoice.result)}</div>
+    <small>單張合計，請在基本資料編輯。</small></div>`).join('')}
    ${monthlyBatchControls('rent')}
    <p class="lease-rent-note234">已填金額按實開核對，空白會帶入應開金額。</p>
    <div class="lease-rent-table234">
     <div class="lease-rent-row234 lease-rent-head234" aria-hidden="true"><span></span><span>月份</span><span>應開・${basis}</span><span>實開・${basis}</span><span>差額／結果</span></div>
     ${rows.map(row=>{
      const month=rentMonthLabel234(row);
+     if(row.invoice)return `<div class="lease-rent-row234" data-rent-group241="${esc(row.key)}">
+      ${monthlySelect('rent',row)}<strong>${esc(month)}</strong>
+      <span class="lease-rent-expected234">${esc(leaseMoney224(projectRent(row.base,draft.rentBasis)))}</span>
+      <span class="lease-included241">已列入多月發票</span>
+     </div>`;
      return `<div class="lease-rent-row234" data-rent-row234="${esc(row.key)}">
       ${monthlySelect('rent',row)}
       <strong class="lease-rent-month234">${esc(month)}</strong>
@@ -657,7 +678,7 @@ function mountContractLease228(modal,baseline,readBasic,recordNotice){
   selectAll.disabled=!eligible.length;
   selectAll.checked=count>0&&count===eligible.length;
   selectAll.indeterminate=count>0&&count<eligible.length;
-  root.querySelector('[data-month-selected236]').textContent=eligible.length?'已選 '+count+' 月':'無計息月份可勾選';
+  root.querySelector('[data-month-selected236]').textContent=eligible.length?'已選 '+count+' 月':part==='rent'?'此範圍已列入多月發票':'無計息月份可勾選';
   root.querySelectorAll(monthBatchSelector).forEach(button=>button.disabled=!count);
  }
  checkPanel.addEventListener('click',event=>{
@@ -883,7 +904,8 @@ function mountContractLease228(modal,baseline,readBasic,recordNotice){
    checkMounted=false;
    if(next==='review'){
     if(validTerm())collect();
-    paymentReview.show(validTerm()?periods:[]);
+    if(!Number.isSafeInteger(term.rentInstallments)||term.rentInstallments<1)throw Object.assign(Error('請輸入正整數給付次數'),{field:'rentInstallments'});
+    paymentReview.show(validTerm()?periods:[],term.rentInstallments);
    }else{
     const range=paymentReview.noticeRange();
     if(!personalFrom.value||!personalTo.value){personalFrom.value=range.start;personalTo.value=range.end;}
@@ -967,7 +989,7 @@ function mountContractLease228(modal,baseline,readBasic,recordNotice){
   collect(){
    if(!baseline.lease){
     collectCheck();
-    if(costsSnapshot()===initialCosts)return undefined;
+    if(costsSnapshot()===initialCosts&&!terms.invoices().length)return undefined;
    }
    updateTerm();
    if(!validTerm()){

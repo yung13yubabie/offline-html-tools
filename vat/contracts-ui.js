@@ -166,9 +166,12 @@ function rentLine240(row,progress,title=''){
  const {through,manual,gap,unassigned,review,future}=progress;
  const warnings=[gap?rentMonth240(gap)+' 待確認':'',review?review+' 筆金額或月份待核':'',
   unassigned?unassigned+' 筆未分月（最近 '+fmtDate(progress.lastUnassigned)+'）':'',future?future+' 筆日期未到':''].filter(Boolean);
+ const method=individual?(row.rentInstallments>1?'每月 '+row.rentInstallments+' 次':''):
+  row.lease?.rentInvoices?.length?'多月一次開立 · '+row.lease.rentInvoices.length+' 張':'';
  const paid=through?'租金已付至 '+rentMonth240(through):progress.count?'租金待確認':'租金未登記';
  return `<span class="lease-line240">
   <span class="lease-who240"><span class="lease-kind240 ${individual?'person':'company'}">${lessorLabel240(row)}</span>
+   ${method?`<span class="lease-method241">${esc(method)}</span>`:''}
    ${title?`<span class="lease-site240" title="${esc(title)}">${esc(title)}</span>`:''}</span>
   <span class="lease-paid240"><b class="${through?'confirmed':''}">${esc(paid)}</b>${manual?'<span>手動</span>':''}
    ${warnings.length?`<em>${esc(warnings.join(' · '))}</em>`:''}</span>
@@ -242,7 +245,8 @@ function renderContracts220() {
    ],
    schedule:[['開始',row.startDate?fmtDate(row.startDate):'',row.startDate],['提醒',reminder,contractReminderDate220(row)],['到期',fmtDate(row.endDate),row.endDate]],
    extra:leaseSummary224(row),
-   facts:[['出租對象',row.rental?[row.rental.kind==='individual'?'個人房東':'公司',row.rental.name].filter(Boolean).join(' · '):''],
+   facts:[...(isLease?[['給付方式',row.rental?.kind==='individual'?'每月 '+(row.rentInstallments||1)+' 次':row.lease?.rentInvoices?.length?'多月一次開立':'逐月開立']]:[]),
+    ['出租對象',row.rental?[row.rental.kind==='individual'?'個人房東':'公司',row.rental.name].filter(Boolean).join(' · '):''],
     ['租賃地址',row.rental?.address],['出租方聯絡方式',row.rental?.contact],
     ['提醒狀態',row.reminderEnabled?taskStatus:''],['待辦',row.reminderEnabled?row.task:''],
     ...(previous?[['上期合約',previous.title+' · '+fmtDate(previous.endDate)]]:row.previousContractId?[['上期合約','找不到上期，請在管理合約核對']]:[]),
@@ -304,6 +308,7 @@ function openContract220(id,renewalFrom=null,initialPane='basic') {
   ${field('lessorName','出租方名稱',input('lessorName','text',rental.name||'','maxlength="120"'))}
   ${field('rentalAddress','租賃地址',input('rentalAddress','text',rental.address||'','maxlength="300"'))}
   ${field('lessorContact','出租方聯絡方式',input('lessorContact','text',rental.contact||'','maxlength="120"'))}
+  ${leaseTerms241(draft,field,input)}
   <div class="lease-paid-field240">
    ${field('rentPaidThrough','租金已付至（選填）',input('rentPaidThrough','month',draft.rentPaidThrough||'','aria-describedby="rentPaidHint240" placeholder="YYYY-MM"'))}
    <span id="rentPaidHint240">填入自起租月起連續付清的最後月份。個人房東若已登錄給付，可留空由系統依歸屬月份與金額核對。此欄不會新增給付或變更單據。</span>
@@ -371,6 +376,7 @@ function openContract220(id,renewalFrom=null,initialPane='basic') {
  const collect=()=>({id:draft.id,title:get('title').value,clientId:get('clientId').value,categoryId:get('categoryId').value,
   startDate:get('startDate').value,endDate:get('endDate').value,leadMonths:leadValue(),
   reminderEnabled:get('reminderEnabled').checked,task:get('task').value,closed:get('closed').checked,note:get('note').value,
+  rentInstallments:get('lessorKind').value==='individual'?Number(get('rentInstallments').value):1,
   rentPaidThrough:get('rentPaidThrough').value,
   rental:{kind:get('lessorKind').value,name:get('lessorName').value,address:get('rentalAddress').value,contact:get('lessorContact').value},
   ...(existing?.leaseNotices?{leaseNotices:existing.leaseNotices}:{})});
@@ -392,9 +398,10 @@ function openContract220(id,renewalFrom=null,initialPane='basic') {
   rentPanel.open=isLease||!!get('monthlyRent').value.trim();
   depositPanel.open=isLease||!!get('deposit').value.trim();
  });
- const lease=existing?mountContractLease228(modal,draft,collect,notice=>commit('save',notice)):null;
+ const terms=mountLeaseTerms241(draft,get);
+ const lease=existing?mountContractLease228(modal,draft,collect,notice=>commit('save',notice),terms):null;
  const detach=$('#contractDetachPrevious237');
- const snapshot=()=>JSON.stringify([collect(),get('categoryName').value,term?.value,get('monthlyRent')?.value,get('rentBasis')?.value,get('deposit')?.value,detach?.checked]);
+ const snapshot=()=>JSON.stringify([collect(),terms.snapshot(),get('categoryName').value,term?.value,get('monthlyRent')?.value,get('rentBasis')?.value,get('deposit')?.value,detach?.checked]);
  let initial=snapshot();
  let busy=false;
  function updateNewDepositPreview(){
@@ -419,7 +426,8 @@ function openContract220(id,renewalFrom=null,initialPane='basic') {
   paid.closest('.lease-paid-field240').hidden=!(personal||get('categoryId').value==='lease'||draft.lease||paid.value||get('monthlyRent')?.value);
   if(rentPanel)get('rentBasis').closest('.field').hidden=personal;
   lease?.syncMode();
-  const requiresStart=!!paid.value||!!renewalFrom||!!get('monthlyRent')?.value.trim()||!!get('deposit')?.value.trim()||!!existing?.lease;
+  terms.refresh();
+  const requiresStart=get('invoiceMode').value==='grouped'||!!paid.value||!!renewalFrom||!!get('monthlyRent')?.value.trim()||!!get('deposit')?.value.trim()||!!existing?.lease;
   get('startDate').required=requiresStart;
   if(!renewalFrom)form.querySelector('label[for="contract-startDate220"]').textContent=requiresStart?'開始日期（必填）':'開始日期（選填）';
   $('#contractNewCategory220').hidden=get('categoryId').value!=='__new';
@@ -479,6 +487,11 @@ function openContract220(id,renewalFrom=null,initialPane='basic') {
      leaseEngine224.updateOpeningRent(renewalCosts?{...renewalCosts,steps:[]}:undefined,fields.startDate,get('monthlyRent').value,get('rentBasis').value),
      fields.startDate,get('deposit').value);
     if(costs)fields.lease=costs;
+    const invoices=lease?[]:terms.invoices();
+    if(invoices.length){
+     if(!fields.startDate)throw Object.assign(Error('請填寫租約開始日期'),{field:'startDate'});
+     fields.lease={...(costs||leaseEngine224.defaultLease()),rentInvoices:invoices};
+    }
     if(lease)fields.leasePayments=lease.collectPayments();
     if(notice)fields.leaseNotices=[...(fields.leaseNotices||[]),notice];
    }

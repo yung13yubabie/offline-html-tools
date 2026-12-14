@@ -126,12 +126,15 @@ function createContractsEngine220() {
   const leadMonths=months(raw.leadMonths);
   const rental=normalizeRental(raw.rental,categoryId==='lease'||!!raw.lease||!!raw.rentPaidThrough),leasePayments=withholding.normalize(raw.leasePayments);
   for(const payment of leasePayments)if(payment.coverageMonths?.some(m=>!startDate||m<startDate.slice(0,7)||m>endDate.slice(0,7)))fail('startDate','已連結給付的租金月份超出租期，請先修正給付歸屬或租期，不會自動刪除紀錄');
+  const {rentInstallments=1}=raw;
+  if(!Number.isSafeInteger(rentInstallments)||rentInstallments<1)fail('rentInstallments','請輸入正整數給付次數');
   const {rentPaidThrough=''}=raw;
   if(rentPaidThrough!==''&&(typeof rentPaidThrough!=='string'||!/^\d{4}-\d{2}$/.test(rentPaidThrough)||
     !dates.date(rentPaidThrough+'-01')||!startDate||rentPaidThrough<startDate.slice(0,7)||rentPaidThrough>endDate.slice(0,7))){
    fail('rentPaidThrough','請填寫租約起訖範圍內的已付月份，並確認開始日期');
   }
   return {clientId,categoryId,startDate,endDate,closed,reminderEnabled,leadMonths,
+   ...(rentInstallments>1?{rentInstallments}:{}),
    ...(rentPaidThrough?{rentPaidThrough}:{}),
    title:text(raw.title,'title','合約名稱',200,true),
    task:text(raw.task,'task','待辦事項',240,reminderEnabled),
@@ -171,7 +174,21 @@ function createContractsEngine220() {
    for(const period of leases.periods(record.startDate,record.endDate,12)){
     for(const month of period.months)expected.set(month.begin.slice(0,7),leases.rentForMonth(month,record.lease.steps));
    }
+   // Only independent payments with an unambiguous single month can be added.
+   const single=new Map();
+   for(const payment of eligible){
+    const [key]=payment.coverageMonths;
+    if(payment.coverageMonths.length!==1)continue;
+    if(!single.has(key))single.set(key,[]);
+    single.get(key).push(payment);
+   }
+   for(const [key,items] of single){
+    if(items.length!==links.get(key)||items.length<2)continue;
+    if(new Set(items.map(row=>row.date)).size===items.length&&
+       items.reduce((sum,row)=>sum+row.amount,0)===expected.get(key))confirmed.add(key);
+   }
    for(const {coverageMonths:months,amount} of eligible){
+    if(months.length===1&&confirmed.has(months[0]))continue;
     if(months.some(key=>links.get(key)!==1||!expected.has(key))||
        months.reduce((sum,key)=>sum+expected.get(key),0)!==amount){review++;continue;}
     for(const key of months)confirmed.add(key);

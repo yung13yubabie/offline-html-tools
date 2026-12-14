@@ -80,3 +80,24 @@ assert.equal(company.rental.kind,'company');
 assert.equal(contracts.normalize(company,{clients}).rentPaidThrough,'2026-07');
 for(const rentPaidThrough of ['2026-13','2025-12','2027-01',true,null])assert.throws(()=>contracts.validate({clients,contracts:[{...company,rentPaidThrough}]}),/已付月份/);
 console.log('PASS contiguous paid months, manual confirmation, missing links, independent document totals and backup bounds');
+
+const split=engine.splitEstimate(3600000,2);
+assert.deepEqual([split.low,split.high,split.tax,split.nhi,split.above],[1800000,1800000,0,0,0]);
+assert.equal(engine.splitEstimate(4000000,2).nhi,84400);
+assert.equal(engine.splitEstimate(3600000,1).nhi,76000);
+for(const value of [3999900,3999999,4000100,3600000,4000001]){
+ const estimate=engine.splitEstimate(value,2);
+ assert.equal(estimate.low*(2-estimate.remainder)+estimate.high*estimate.remainder,value);
+}
+for(const count of [0,-1,1.5,null,'2']){
+ assert.throws(()=>engine.splitEstimate(3600000,count),/次數/);
+ assert.throws(()=>contracts.normalize({...draft,rental,rentInstallments:count},{clients}),/次數/);
+}
+const one={...check(['2026-01'],1800000),nhiActual:null,date:'2026-01-10'},two={...one,id:'b',date:'2026-01-20'};
+assert.equal(summary([one,two]).through,'2026-01');
+assert.equal(summary([one,{...two,date:one.date}]).through,'');
+assert.equal(summary([one,{...two,amount:1700000}]).through,'');
+assert.equal(summary([one,two],{rentInstallments:2}).nhi.required,0);
+assert.equal(summary([],{rentInstallments:2}).through,'');
+assert.equal(summary([check(['2026-01'],3600000)],{rentInstallments:2}).nhi.required,1);
+console.log('PASS count-only forecasts preserve amounts and actual payments retain their separate thresholds');

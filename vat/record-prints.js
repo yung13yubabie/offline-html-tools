@@ -59,9 +59,12 @@ function recordDetailRows239(scope){
    for(const step of record.lease?.steps||[])add('月租／調租 '+fmtDate(step.from),leaseMoney224(step.cents),'money');
    add('押金本金',record.lease?.deposit==null?'—':leaseMoney224(record.lease.deposit),'money');
    if(record.rental?.kind==='individual'){
+    add('預計給付','每月 '+(record.rentInstallments||1)+' 次','review');
     for(const row of record.leasePayments||[]){const x=leaseWithholding238.calculate(row);add('實際給付 '+fmtDate(row.date),['給付 '+leaseMoney224(row.amount),'所得稅應扣 '+leaseMoney224(x.tax)+'／實扣 '+(row.taxActual==null?'待核對':leaseMoney224(row.taxActual)),'補充保費應扣 '+leaseMoney224(x.nhi)+'／實扣 '+(row.nhiActual==null?'待核對':leaseMoney224(row.nhiActual)),row.coverageMonths?.length?'租金歸屬 '+row.coverageMonths.join('、'):'租金歸屬未指定',row.note].filter(Boolean).join('；'),'review');
      for(const [label,proof] of [['所得扣繳繳款書',row.taxDocument],['健保補充保費繳款單',row.nhiDocument]])if(proof)add(label+' '+fmtDate(row.date),[{'pending':'待核對','missing':'缺單','checked':'已核對'}[proof.status],proof.amount==null?'未填金額':leaseMoney224(proof.amount),proof.date?fmtDate(proof.date):'',proof.reference].filter(Boolean).join('；'),'review');}
    }else{
+    for(const row of record.lease?.rentInvoices||[])add('多月發票 '+row.from+' ～ '+row.to,
+     [row.number,rentBasisLabel234(row.basis),row.actual==null?'待填實開總額':leaseMoney224(row.actual)].filter(Boolean).join('／'),'review');
     for(const check of record.lease?.checks||[])add('整期核對 '+check.key,'租金 '+check.rentStatus+'／'+(check.rentActual==null?'—':leaseMoney224(check.rentActual))+'；押息 '+check.interestStatus+'／'+(check.interestActual==null?'—':leaseMoney224(check.interestActual)),'review');
     for(const row of record.lease?.rentMonths||[])add('月租核對 '+row.key,(row.status==='issued'?'已開':'未開')+'／'+(row.actual==null?'—':leaseMoney224(row.actual))+'／'+rentBasisLabel234(row.basis),'review');
     for(const row of record.lease?.interestChecks||[])add('押息核對 '+row.key,(row.charged?'計息':'不計息')+'／'+row.status+'／'+(row.actual==null?'—':leaseMoney224(row.actual)),'review');
