@@ -55,3 +55,53 @@
  .folder-actions-wrap228 .folder-counts222{grid-column:2;justify-content:flex-start}
  .folder-actions-wrap228>[data-lease-batch228]{padding-inline:6px;overflow-wrap:anywhere}
 }
+
+/* Lease progress stays readable when the customer folder is collapsed. */
+#contractCount220{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:4px 12px}
+#contractCount220>span{font-size:12px;color:var(--muted)}
+.lease-paid-field240{grid-column:1/-1;display:grid;grid-template-columns:minmax(160px,1fr) 2fr;gap:8px 16px;align-items:center;min-width:0}
+.lease-paid-field240[hidden]{display:none}
+#rentPaidHint240,.lease-more240{font-size:12px;line-height:1.6;color:var(--muted)}
+.lease-overview240{grid-column:2/-1;display:grid;min-width:0;gap:6px}
+.client-folder222[open]>summary .lease-overview240{display:none}
+.lease-line240{display:grid;align-items:center;grid-template-columns:minmax(96px,.8fr) minmax(138px,1.2fr) minmax(192px,1.65fr);gap:8px 16px;min-width:0;font-size:13px;color:var(--text);line-height:1.5;font-variant-numeric:tabular-nums}
+.lease-line240+.lease-line240,.record-row220>.lease-line240{padding-top:7px;border-top:1px solid var(--line)}
+.record-row220>.lease-line240{grid-column:1/-1;order:1}
+.lease-who240,.lease-paid240,.lease-doc240{display:grid;align-content:center;justify-items:start;min-width:0;overflow-wrap:anywhere}
+.lease-kind240{font-weight:650;font-size:12px;line-height:1.6;border-radius:4px;padding:2px 8px;color:var(--blue);background:var(--blue-soft)}
+.lease-kind240.person{color:var(--brand);background:var(--brand-soft)}
+.lease-site240{max-width:100%;font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.lease-paid240{display:flex;flex-wrap:wrap;align-items:center;gap:2px 6px;color:var(--muted)}
+.lease-paid240>b{font-size:14px;font-weight:650}
+.lease-paid240>.confirmed{color:var(--text)}
+.lease-paid240>span{font-size:11px}
+.lease-line240 em{color:var(--orange);font-size:12px;font-style:normal;font-weight:600}
+.lease-paid240>em{flex-basis:100%}
+.lease-docs240{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;align-items:start}
+.lease-doc240{gap:4px;color:var(--muted);font-size:12px}
+.lease-doc240 b{color:var(--text);font-size:13px}
+.lease-track240{display:block;width:100%;height:4px;background:var(--panel3);border-radius:4px;overflow:hidden}
+.lease-track240>span{display:block;height:100%;background:var(--brand)}
+.lease-doc240.issue .lease-track240>span{background:var(--orange)}
+@container record-list (min-width:950px){
+ #contractsList220 .client-folder222:not([open])>summary:has(.lease-overview240){grid-template-columns:10px minmax(120px,1fr) minmax(490px,3.7fr) auto}
+ .lease-overview240{grid-column:3;grid-row:1}
+}
+@container record-list (max-width:949px){
+ #contractsList220 .client-folder222:not([open])>summary:has(.lease-overview240){padding-right:12px;gap:6px 10px;grid-template-columns:10px minmax(0,1fr) auto}
+ #contractsList220 .folder-actions-wrap228 .client-folder222:not([open]):has(.lease-overview240) .folder-counts222{margin-right:150px;grid-column:3}
+ .lease-overview240{padding-block:12px 5px}
+}
+@container record-list (max-width:620px){
+ #contractsList220 .client-folder222:not([open])>summary:has(.lease-overview240){grid-template-columns:10px minmax(0,1fr)}
+ #contractsList220 .folder-actions-wrap228 .client-folder222:not([open]):has(.lease-overview240) .folder-title222{margin-right:min(135px,60%);min-height:44px;align-content:center}
+ #contractsList220 .folder-actions-wrap228 .client-folder222:not([open]):has(.lease-overview240) .folder-counts222{margin-right:0;grid-column:2;min-height:26px}
+ .lease-line240{grid-template-columns:minmax(70px,.8fr) minmax(116px,1.2fr);gap:6px 10px}
+ .lease-docs240{grid-column:1/-1}
+}
+@media(max-width:620px){.lease-paid-field240{grid-template-columns:minmax(0,1fr)}}
+@container record-list (max-width:300px){
+ .lease-line240{grid-template-columns:minmax(0,1fr)}
+ .lease-who240{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+ .lease-docs240{gap:8px}
+}

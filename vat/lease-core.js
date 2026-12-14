@@ -249,7 +249,7 @@ function createLeaseEngine224() {
     needsRate,rentResult,interestResult,monthlyInterest,interestRows,interestSalesTotal,hasMonthlyInterest,hasLegacyInterest,legacyInterestResult};
   });
  }
- return {amount,rate,format,frequencies,defaultLease,updateOpeningRent,updateDeposit,validateRates,normalize,periods,emptyCheck,interestAmounts,calculate,
+ return {amount,rate,format,frequencies,defaultLease,updateOpeningRent,updateDeposit,validateRates,normalize,periods,rentForMonth,emptyCheck,interestAmounts,calculate,
   defaultRentReminderDays,rentReminderDays,rentChanges,carryRentConfirmations,defaultRentTaxRate,convertRent,hasRentActual,monthlyInterestAmounts};
 }
 if(typeof module!=='undefined'&&module.exports)module.exports={createLeaseEngine224};

@@ -106,13 +106,13 @@ function createContractsEngine220() {
    return {at:row.at,start:row.start,end:row.end,mode:row.mode,content:text(row.content,'notice','通知內容',12000,true)};
   });
  }
- function normalizeRental(raw={}) {
+ function normalizeRental(raw={},keepCompany=false) {
   if(!raw||typeof raw!=='object'||Array.isArray(raw))fail('lessorKind','出租資料格式有誤');
   const {kind='company',address='',name='',contact=''}=raw;
   if(!['company','individual'].includes(kind))fail('lessorKind','請選擇出租對象');
   const rental={kind,address:text(address,'rentalAddress','租賃地址',300),name:text(name,'lessorName','出租方名稱',120),
    contact:text(contact,'lessorContact','出租方聯絡方式',120)};
-  return kind==='individual'||rental.address||rental.name||rental.contact?rental:undefined;
+  return kind==='individual'||(keepCompany&&raw.kind==='company')||rental.address||rental.name||rental.contact?rental:undefined;
  }
  function normalize(raw,{clients=[],categories=[],references=true}={}) {
   if(!raw||typeof raw!=='object'||Array.isArray(raw))fail('title','合約格式錯誤');
@@ -124,14 +124,67 @@ function createContractsEngine220() {
   if(startDate&&startDate>endDate)fail('endDate','到期日不可早於開始日期');
   if(typeof closed!=='boolean'||typeof reminderEnabled!=='boolean')fail('closed','合約狀態或提醒設定格式錯誤');
   const leadMonths=months(raw.leadMonths);
-  const rental=normalizeRental(raw.rental),leasePayments=withholding.normalize(raw.leasePayments);
+  const rental=normalizeRental(raw.rental,categoryId==='lease'||!!raw.lease||!!raw.rentPaidThrough),leasePayments=withholding.normalize(raw.leasePayments);
   for(const payment of leasePayments)if(payment.coverageMonths?.some(m=>!startDate||m<startDate.slice(0,7)||m>endDate.slice(0,7)))fail('startDate','已連結給付的租金月份超出租期，請先修正給付歸屬或租期，不會自動刪除紀錄');
+  const {rentPaidThrough=''}=raw;
+  if(rentPaidThrough!==''&&(typeof rentPaidThrough!=='string'||!/^\d{4}-\d{2}$/.test(rentPaidThrough)||
+    !dates.date(rentPaidThrough+'-01')||!startDate||rentPaidThrough<startDate.slice(0,7)||rentPaidThrough>endDate.slice(0,7))){
+   fail('rentPaidThrough','請填寫租約起訖範圍內的已付月份，並確認開始日期');
+  }
   return {clientId,categoryId,startDate,endDate,closed,reminderEnabled,leadMonths,
+   ...(rentPaidThrough?{rentPaidThrough}:{}),
    title:text(raw.title,'title','合約名稱',200,true),
    task:text(raw.task,'task','待辦事項',240,reminderEnabled),
    note:text(raw.note,'note','備註',12000),...(raw.lease===undefined?{}:{lease:leases.normalize(raw.lease,startDate,endDate)}),
    ...(raw.leaseNotices===undefined?{}:{leaseNotices:normalizeNotices(raw.leaseNotices)}),
    ...(rental?{rental}:{}),...(leasePayments.length?{leasePayments}:{})};
+ }
+ // A rent invoice and a checked tax document are never proof of a rent payment.
+ // Only count a contiguous run of months. A single payment covering several
+ // months must match their combined rent. Ambiguous allocations stay for review.
+ function leaseProgress(record,today){
+  const payments=record.leasePayments||[],paidThrough=record.rentPaidThrough||'';
+  const parts={tax:{required:0,matched:0,missing:0,different:0},nhi:{required:0,matched:0,missing:0,different:0}};
+  const links=new Map(),eligible=[],confirmed=new Set();
+  let unassigned=0,future=0,review=0,lastUnassigned='';
+  for(const payment of payments){
+   if(payment.date>today){future++;continue;}
+   const due=withholding.calculate(payment);
+   for(const [part,stats] of Object.entries(parts)){
+    const doc=payment[part+'Document'],actual=payment[part+'Actual'];
+    if(!due[part]&&!actual&&!doc?.amount&&doc?.status!=='missing')continue;
+    stats.required++;
+    if(doc?.status==='missing')stats.missing++;
+    else if(doc?.status==='checked'){
+     if(doc.amount===due[part])stats.matched++;
+     else stats.different++;
+    }
+   }
+   const months=payment.coverageMonths;
+   if(!months?.length){unassigned++;if(payment.date>lastUnassigned)lastUnassigned=payment.date;continue;}
+   for(const key of months)links.set(key,(links.get(key)||0)+1);
+   eligible.push(payment);
+  }
+  let through=paidThrough,gap='';
+  if(links.size&&record.lease?.steps?.length&&record.startDate){
+   const expected=new Map();
+   for(const period of leases.periods(record.startDate,record.endDate,12)){
+    for(const month of period.months)expected.set(month.begin.slice(0,7),leases.rentForMonth(month,record.lease.steps));
+   }
+   for(const {coverageMonths:months,amount} of eligible){
+    if(months.some(key=>links.get(key)!==1||!expected.has(key))||
+       months.reduce((sum,key)=>sum+expected.get(key),0)!==amount){review++;continue;}
+    for(const key of months)confirmed.add(key);
+   }
+   const last=[...links.keys()].sort().at(-1);
+   for(const month of expected.keys()){
+    if(month<=paidThrough)continue;
+    if(!confirmed.has(month)){if(month<last)gap=month;break;}
+    through=month;
+   }
+  }else review=eligible.length;
+  return {through,manual:!!paidThrough&&paidThrough===through,gap,unassigned,lastUnassigned,review,future,
+   count:payments.length-future,...parts};
  }
  function assertBaseline(current,baseline) {
   if(!current)throw Error('合約已被刪除，請重新整理');
@@ -205,7 +258,7 @@ function createContractsEngine220() {
   }
   validateLinks(contracts,{references});
  }
- return {builtins,categoryFor,months,reminderDate,status,isDue,normalize,assertBaseline,save,updateTask,validate,validateLinks,successors,shiftDay,termEnd,renewalLease,
+ return {builtins,leaseProgress,categoryFor,months,reminderDate,status,isDue,normalize,assertBaseline,save,updateTask,validate,validateLinks,successors,shiftDay,termEnd,renewalLease,
   rentReminderDate,rentReminderDue,confirmRentReminder,relinkMissingCustomer};
 }
 if(typeof module!=='undefined'&&module.exports)module.exports={createContractsEngine220};

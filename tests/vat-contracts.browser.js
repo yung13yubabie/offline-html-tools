@@ -744,3 +744,64 @@ async function landlordPayments(page,h){
 }
 
 module.exports={lifecycle,lists,renewal,batchLeases,rentReminders,renewalCostsAndReferences,landlordPayments};
+
+module.exports.paymentOverview=async function paymentOverview(page,h){
+ const at='2026-01-01T00:00:00.000Z';
+ const lease={...require('../vat/lease-core.js').createLeaseEngine224().defaultLease(),steps:[{from:'2026-01-01',cents:3_600_000}]};
+ const base={id:'rent-a',version:1,revision:1,clientId:'synthetic-a',categoryId:'lease',title:'北區辦公室',startDate:'2026-01-01',endDate:'2026-12-31',
+  closed:false,reminderEnabled:false,leadMonths:1,task:'',note:'',taskCompletedAt:'',createdAt:at,updatedAt:at,lease};
+ const document=(status,amount)=>({status,amount,date:'',reference:''});
+ const leasePayments=['01','02','04'].map((month,i)=>({id:'rent-pay-'+i,date:'2026-'+month+'-05',amount:3_600_000,residency:'resident',nhiRule:'standard',
+  taxActual:360_000,nhiActual:76_000,note:'',coverageMonths:['2026-'+month],taxDocument:document('checked',360_000),
+  nhiDocument:i===2?document('missing',null):document('checked',76_000)}));
+ const company={...base,id:'rent-b',title:'南區倉庫',rental:{kind:'company',name:'',address:'',contact:''},rentPaidThrough:'2026-09'};
+ const individual={...base,rental:{...company.rental,kind:'individual'},leasePayments};
+ await page.evaluate(async rows=>{
+  const db=await new Promise((resolve,reject)=>{const req=indexedDB.open('VAT_WORKBENCH_DB');req.onsuccess=()=>resolve(req.result);req.onerror=()=>reject(req.error);});
+  await new Promise((resolve,reject)=>{
+   const tx=db.transaction('contracts','readwrite');
+   for(const row of rows)tx.objectStore('contracts').put(row);
+   tx.oncomplete=resolve;tx.onabort=()=>reject(tx.error);
+  });db.close();
+ },[individual,company,{...individual,id:'rent-c',clientId:'synthetic-b',leasePayments:leasePayments.slice(0,2)}]);
+ await h.reload(page);await nav(page,'contracts');
+ const folders=page.locator('#contractsList220 .client-folder222'),summary=folders.first().locator('summary').first();
+ const lines=summary.locator('.lease-line240');
+ assert.equal(await lines.count(),2);
+ assert.match(await lines.first().innerText(),/個人房東[\s\S]*租金已付至 2026\/02[\s\S]*03 待確認/);
+ assert.match(await lines.first().innerText(),/扣繳單\s*3\/3[\s\S]*健保單\s*2\/3[\s\S]*缺 1/);
+ assert.match(await lines.last().innerText(),/公司[\s\S]*租金已付至 2026\/09/);
+ assert.equal(await lines.last().locator('.lease-docs240').count(),0);
+ for(const width of [1440,1280,1024,768,390,320]){
+  await page.setViewportSize({width,height:900});
+  await h.screenshot(page,'vat-rent-overview-'+width);
+  assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),'Document overflow '+width);
+  assert(await summary.evaluate(node=>{
+   const button=node.closest('.folder-actions-wrap228').querySelector('button').getBoundingClientRect();
+   return [...node.querySelectorAll('.lease-line240,.folder-title222,.folder-counts222,.lease-docs240')].every(el=>{
+    const rect=el.getBoundingClientRect();
+    return el.scrollWidth<=el.clientWidth+1&&(rect.right<=button.left||rect.top>=button.bottom||rect.bottom<=button.top);
+   });
+  }),'Payment overview overlaps batch control at '+width);
+ }
+ await page.setViewportSize({width:1440,height:900});
+ await page.locator('#contractSearch220').fill('個人房東');
+ assert.equal(await lines.count(),1);
+ await page.locator('#contractClearFilter220').click();
+ await summary.click();
+ const edit=page.locator('[data-contract-id220="rent-b"] [data-open-contract220]').first();
+ await edit.click();
+ const paid=field(page,'rentPaidThrough');
+ assert.equal(await paid.inputValue(),'2026-09');
+ await paid.fill('2027-01');await page.locator('#saveContract220').click();
+ await page.locator('[data-contract-field-error220="rentPaidThrough"]').waitFor();
+ await paid.fill('2026-10');await page.locator('#saveContract220').click();
+ await page.locator('#contractForm220').waitFor({state:'detached'});
+ assert.equal((await h.backup(page)).data.contracts.find(c=>c.id==='rent-b').rentPaidThrough,'2026-10');
+ await h.reload(page);await nav(page,'contracts');
+ assert.match(await lines.last().innerText(),/租金已付至 2026\/10/);
+ await summary.click();
+ await page.locator('[data-contract-renew221="rent-b"]').click();
+ assert.equal(await paid.inputValue(),'','Renewals start with no rent confirmation');
+ await page.locator('#cancelContract220').click();
+};
