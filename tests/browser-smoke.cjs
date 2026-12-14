@@ -333,7 +333,7 @@ async function ledger(p){
 
 }
 async function vat(p){
- for(const mode of ['today','calendar','clients','work','accounting','templates','pdf','backup','settings','today']){await p.locator(`.nav-btn[data-view="${mode}"]`).click();await visible(p,'#view-'+mode);}
+ for(const mode of ['today','calendar','clients','work','templates','pdf','backup','settings','today']){await p.locator(`.nav-btn[data-view="${mode}"]`).click();await visible(p,'#view-'+mode);}
  await p.locator('.nav-btn[data-view="backup"]').click();const original=parseJSON(await download(p,()=>p.locator('#fullBackupBtn').click()));assert(original.backupVersion&&original.data);assert(Array.isArray(original.data.clients));assert.equal(original.data.clients.length,0,'Published default must not include client records');
  await p.locator('#restoreFile').setInputFiles({name:'synthetic-empty.taxbackup',mimeType:'application/json',buffer:Buffer.from(JSON.stringify(original))});await p.locator('#restoreMergeBtn').click();await visible(p,'#modalRoot.show');await p.locator('#modalRoot .modal-foot').getByRole('button',{name:'合併',exact:true}).click();await p.locator('.toast').filter({hasText:'合併完成'}).waitFor({state:'visible'});
  const after=parseJSON(await download(p,()=>p.locator('#fullBackupBtn').click()));assert.equal(after.data.clients.length,0);assert.equal(after.data.templates.length,original.data.templates.length,'Merge must not duplicate default templates');
@@ -407,7 +407,7 @@ async function vatUIRevision(p){
  const header=await p.locator('#workFooter217').boundingBox(),button=await save.boundingBox();assert(button&&header&&button.x>=header.x-1&&button.x+button.width<=header.x+header.width+1);
 }
 async function vatAccountingRevision(p){
- await p.locator('.nav-btn[data-view="accounting"]').click();const cards=p.locator('#accountingStats > button[data-record-status227]');assert.equal(await cards.count(),4);
+ await p.locator('.nav-btn[data-view="work"]').click();await p.locator('[data-work-focus=accounting]').click();const cards=p.locator('#accountingStats > button[data-record-status227]');assert.equal(await cards.count(),4);
  const boxes=await cards.evaluateAll(es=>es.map(e=>{const r=e.getBoundingClientRect();return {x:r.x,y:r.y,width:r.width}}));assert(Math.max(...boxes.map(x=>x.y))-Math.min(...boxes.map(x=>x.y))<=1,'Four summary cards on one desktop row');assert(Math.max(...boxes.map(x=>x.width))-Math.min(...boxes.map(x=>x.width))<=1,'Four equal desktop widths');await vatScreenshot(p,'vat-revision-accounting-desktop');
  await p.setViewportSize({width:390,height:844});assert(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));for(let i=0;i<4;i++)assert(await cards.nth(i).evaluate(e=>{const r=e.getBoundingClientRect();return r.left>=0&&r.right<=innerWidth+1&&e.scrollWidth<=e.clientWidth+1}));await vatScreenshot(p,'vat-revision-accounting-mobile');
 }
@@ -558,13 +558,13 @@ async function vatPreviewPaperGeometry(p){
  for(const [name,flow] of Object.entries(vatLeases))await check('vat lease and timeline '+name,()=>vatRevisionContext(p=>flow(p,vatNoticeHelpers)));
  for(const [name,flow] of Object.entries(vatContracts))await check('vat contracts '+name,()=>vatRevisionContext(p=>flow(p,vatNoticeHelpers)));
  for(const [name,flow] of Object.entries(require("./vat-settings.browser.js")))await check("vat settings "+name,()=>vatRevisionContext(p=>flow(p,vatNoticeHelpers)));
- for(const [name,flow] of Object.entries(require("./vat-requests.browser.js")))await check("vat requests "+name,()=>vatRevisionContext(p=>flow(p,vatNoticeHelpers)));
+ for(const [name,flow] of Object.entries({...require("./vat-accounting-owned.browser.js"),...require("./vat-requests.browser.js")}))await check("vat requests "+name,()=>vatRevisionContext(p=>flow(p,vatNoticeHelpers)));
  for(const [name,flow] of Object.entries(vatCases))await check('vat cases '+name,()=>vatRevisionContext(p=>flow(p,vatNoticeHelpers)));
  for(const [name,flow] of Object.entries(vatGlobalEditor))await check('vat global/editor '+name,()=>vatRevisionContext(p=>flow(p,vatNoticeHelpers)));
  for(const [name,flow] of Object.entries(vatOperations))await check('vat workspace '+name+' navigation and edit controls',()=>vatRevisionContext(p=>flow(p,vatNoticeHelpers)));
  await check('vat today reminder layout + grouped contracts + customer jump + shared header',()=>vatRevisionContext(p=>vatToday(p,vatNoticeHelpers)));
  await check('vat candidate density, drawer and navigation',()=>vatRevisionContext(p=>vatWorkspaceCandidate(p,vatNoticeHelpers)));
- await check('vat shared workspace all 11 modules, connected routes, same-customer and draft guard',()=>vatRevisionContext(p=>vatWorkspaceSystem(p,vatNoticeHelpers)));
+ await check('vat shared workspace all 10 modules, connected routes, same-customer and draft guard',()=>vatRevisionContext(p=>vatWorkspaceSystem(p,vatNoticeHelpers)));
  await check('vat calendar source filters + crowded dates + compact chronological list + actions',()=>vatRevisionContext(p=>vatCalendar(p,vatNoticeHelpers)));
  await check('vat sample volumes + module navigation + draft, backup and storage isolation',()=>vatRevisionContext(p=>vatSamples(p,vatNoticeHelpers)));
  await check('vat revision accounting four-card desktop + phone geometry',()=>vatRevisionContext(vatAccountingRevision));

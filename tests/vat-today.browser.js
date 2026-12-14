@@ -113,7 +113,7 @@ module.exports=async function(p,h){
    const text=el.selectedOptions[0].textContent;
    return el.getBoundingClientRect().width-parseFloat(style.paddingLeft)-parseFloat(style.paddingRight)-20>=ctx.measureText(text).width;
   }),'Full period fits at '+width);
-  for(const view of ['today','calendar','cases','contracts','clients','work','accounting','templates','pdf','backup','settings']){
+  for(const view of ['today','calendar','cases','contracts','clients','work','templates','pdf','backup','settings']){
    await nav(p,view);
    assert(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),view+' page width at '+width);
    assert.equal(await p.locator(`#view-${view} .page-head>.actions #vatSampleLaunch`).count(),1);

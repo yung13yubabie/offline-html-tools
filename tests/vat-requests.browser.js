@@ -125,7 +125,7 @@ async function embedded(p,h){
  await p.click('[data-work-focus=accounting]');assert.match(await p.textContent('#accountHost244 .accounting-detail-name'),/合成測試客戶乙/);
  await p.selectOption('#topPeriod','2026-2');await p.click('[data-work-focus=accounting]');
  await p.click('#accountingLocked218 button');await p.waitForSelector('#unlockReason');
- await p.click('#modalRoot [data-close]');await nav(p,'accounting');assert.equal(await p.locator('#view-accounting #accountingDetail').count(),1);
+ await p.click('#modalRoot [data-close]');assert.equal(await p.locator('.nav-btn[data-view=accounting],#view-accounting').count(),0);assert.equal(await p.locator('#workMainPane #accountingDetail').count(),1);
 }
 async function draft(p,h){
  await seed(p,h);await nav(p,'work');await p.click('[data-work-focus=accounting]');await p.click('[data-account-focus=complete]');

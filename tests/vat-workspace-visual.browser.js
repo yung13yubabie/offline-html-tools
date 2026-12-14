@@ -20,7 +20,7 @@ module.exports=async function(p,{screenshot}){
   }
  }
  await p.evaluate(()=>document.documentElement.dataset.theme='light');await p.setViewportSize({width:375,height:844});
- for(const view of ['today','calendar','clients','work','accounting','templates','pdf','backup','settings']){
+ for(const view of ['today','calendar','clients','work','templates','pdf','backup','settings']){
   await p.locator(`.nav-btn[data-view="${view}"]`).click();assert(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),'No document overflow in '+view);if(view==='clients'||view==='templates')await screenshot(p,'vat214-'+view+'-375');
  }
  await p.emulateMedia({reducedMotion:'reduce'});assert(await p.evaluate(()=>matchMedia('(prefers-reduced-motion: reduce)').matches));await p.locator('.nav-btn[data-view="work"]').click();assert(await p.locator('.vat-client-facts214').isVisible());

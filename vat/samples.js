@@ -1,7 +1,7 @@
 /* Synthetic fixtures are written only to the current tab's sample database. */
 const vatSampleViews={
  today:'今日待辦',calendar:'日曆記事',cases:'案件',contracts:'租約與合約',work:'本期工作',
- accounting:'帳務處理',clients:'客戶庫',templates:'通知／模板',pdf:'列印編輯',backup:'備份／匯入',settings:'設定'
+ clients:'客戶庫',templates:'通知／模板',pdf:'列印編輯',backup:'備份／匯入',settings:'設定'
 };
 const vatSampleView=Object.hasOwn(vatSampleViews,vatSampleQuery.get('vatView'))?vatSampleQuery.get('vatView'):'';
 function vatSampleURL(tier,view){

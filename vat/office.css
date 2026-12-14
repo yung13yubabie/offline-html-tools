@@ -51,3 +51,29 @@
   .rent-row244{grid-template-columns:minmax(0,1fr)}
  }
 }
+
+@media screen{
+ #accountTools245[hidden]{display:none!important}
+ #accountTools245{min-width:0;margin-bottom:12px;container-type:inline-size}
+ #accountTools245 #accountingStats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin-bottom:8px}
+ #accountTools245 .cases-stat219{display:flex;justify-content:space-between;flex-wrap:wrap;align-items:center;padding:7px 10px;min-width:0;gap:4px;min-height:42px}
+ #accountTools245 .cases-stat219 strong{font-size:16px}
+ #accountTools245 .cases-stat219[aria-pressed=true]{background:var(--brand-soft);border-color:var(--brand)}
+ .account-actions245,.account-actions245 label{display:flex;align-items:center;gap:8px;flex-wrap:wrap;min-width:0}
+ .account-actions245 label{flex:1 1 16rem;font-size:14px}
+ .account-actions245 label select{flex:1 1 8rem;width:0;min-width:0}
+ .batch-filters245{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(190px,100%),1fr));gap:8px;margin-top:8px}
+ #accountingOverview223 .pending-list245{grid-column:1/-1;white-space:normal;overflow-wrap:anywhere;text-align:left;justify-content:start;min-width:0}
+ #acctChoices245 .missing245{flex:0 0 auto}
+ #acctChoices245 label>span:first-of-type{min-width:0;overflow-wrap:anywhere}
+ #acctChoices245 .batch-docs245{display:block;margin-top:3px}
+ .batch-filters245 .select{min-width:0}
+ #workClientList .cc-meta:has(.missing245){display:flex;flex-wrap:wrap}
+ #workModuleGrid .missing245{color:var(--brand);margin-left:auto}
+ #workMainPane #workModuleGrid [data-work-focus=accounting]{flex-wrap:wrap;flex-basis:168px}
+ #workQuickFilters229 [data-work-quick229=missing]{grid-column:1/-1}
+ @container (max-width:680px){
+  #accountTools245 #accountingStats{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .account-actions245 .btn{flex:1 1 auto}
+ }
+}

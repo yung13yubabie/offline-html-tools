@@ -173,7 +173,10 @@ function documentProgress240(label,stats,count){
  </span>`;
 }
 function rentLine240(row,progress,title=''){
- if(contractEngine220.owned(row))return `<span class="lease-line240"><span class="lease-who240"><span class="lease-kind240 owned242">自有</span><span class="lease-site240">${esc(title)}</span></span><span class="muted">免到期提醒 ${ownedSummary244(row)}</span><span class="lease-site240">${esc(row.rental.address)}</span></span>`;
+ if(contractEngine220.owned(row))return `<span class="lease-line240"><span class="lease-who240"><span class="lease-kind240 owned242">自有</span>
+  ${row.ownedRent244?.enabled?`<span class="lease-method241">每月 ${row.rentInstallments||1} 次</span>`:''}
+  <span class="lease-site240">${esc(title)}</span></span><span class="muted">免到期提醒 ${ownedSummary244(row)}</span>
+  <span class="lease-who240"><span class="lease-site240">${esc(row.rental.address)}</span>${ownedDocuments245(row)}</span></span>`;
  const individual=row.rental?.kind==='individual';
  const {through,manual,gap,unassigned,review,future}=progress;
  const warnings=[gap?rentMonth240(gap)+' 待確認':'',review?review+' 筆金額或月份待核':'',
@@ -390,7 +393,7 @@ function openContract220(id,renewalFrom=null,initialPane='basic') {
  const collect=()=>({id:draft.id,title:get('title').value,clientId:get('clientId').value,categoryId:get('categoryId').value,
   startDate:get('startDate').value,endDate:get('endDate').value,leadMonths:leadValue(),
   reminderEnabled:get('lessorKind').value!=='owned'&&get('reminderEnabled').checked,task:get('task').value,closed:get('closed').checked,note:get('note').value,
-  rentInstallments:get('lessorKind').value==='individual'?Number(get('rentInstallments').value):1,
+  rentInstallments:get('lessorKind').value==='company'?1:Number(get('rentInstallments').value),
   rentPaidThrough:get('rentPaidThrough').value,
   rental:{kind:get('lessorKind').value,name:get('lessorName').value,address:get('rentalAddress').value,contact:get('lessorContact').value},
   ...(existing?.ownedRent244?{ownedRent244:existing.ownedRent244}:{}),
@@ -417,9 +420,19 @@ function openContract220(id,renewalFrom=null,initialPane='basic') {
   depositPanel.open=isLease||!!get('deposit').value.trim();
  });
  const terms=mountLeaseTerms241(draft,get);
- const lease=existing?mountContractLease228(modal,draft,collect,(notice,client)=>commit('save',notice,client),terms):null;
- const detach=$('#contractDetachPrevious237');
- const rentCheck=mountOwnedRent244(draft);
+ const detach=$('#contractDetachPrevious237'),rentCheck=mountOwnedRent244(draft);
+ const editor=()=>mountContractLease228(modal,draft,collect,(notice,client)=>commit('save',notice,client),terms,rentCheck);
+ let lease=existing?editor():null;
+ function enableOwnedEditor(){
+  if(lease)return;
+  // Move the bound form intact so enabling review for a new contract retains unsaved fields.
+  const wrapper=document.createElement('template');
+  wrapper.innerHTML=contractLeasePanels228(draft,'<div id="basicSlot245"></div>');
+  form.before(wrapper.content);
+  $('#basicSlot245').replaceWith(form);
+  modal.classList.add('lease-modal224','contract-manager228');
+  lease=editor();
+ }
  const snapshot=()=>JSON.stringify([collect(),rentCheck.snapshot(),terms.snapshot(),get('categoryName').value,term?.value,get('monthlyRent')?.value,get('rentBasis')?.value,get('deposit')?.value,detach?.checked]);
  let initial=snapshot();
  let busy=false;
@@ -439,10 +452,13 @@ function openContract220(id,renewalFrom=null,initialPane='basic') {
  }
  function updatePreview(){
   const personal=get('lessorKind').value==='individual',owned=get('lessorKind').value==='owned';
+  const enabled=ownedChecking245();
+  if(enabled)enableOwnedEditor();
   modal.classList.toggle('owned-contract242',owned);
+  modal.classList.toggle('owned-check245',enabled);
   for(const node of modal.querySelectorAll('.lease-terms241,.record-reminder-settings227,.contract-costs231,.lease-tabs224')){
-   node.hidden=owned;
-   node.inert=owned;
+   const visible=node.matches('.lease-tabs224')?enabled||(!owned&&!!existing):node.matches('.lease-terms241')?!owned||enabled:!owned;
+   node.hidden=node.inert=!visible;
   }
   $('#ownedHint242').hidden=!owned;rentCheck.show(owned);
   for(const key of ['lessorName','lessorContact'])get(key).closest('.field').hidden=owned;
@@ -503,7 +519,7 @@ function openContract220(id,renewalFrom=null,initialPane='basic') {
   if(leaseError)leaseError.hidden=true;
   for(const node of form.querySelectorAll('[data-contract-field-error220]')){node.hidden=true;node.textContent='';}
   form.querySelectorAll('[aria-invalid]').forEach(node=>node.removeAttribute('aria-invalid'));
-  const fields=collect(),stay=action==='save'&&lease&&lease.active()!=='basic'&&!detach?.checked;
+  const fields=collect(),stay=action==='save'&&existing&&lease&&lease.active()!=='basic'&&!detach?.checked;
   const categoryName=fields.categoryId==='__new'?get('categoryName').value:'';
   const controls=[...modal.querySelectorAll('input,textarea,select,button')].filter(node=>!node.disabled);
   controls.forEach(node=>node.disabled=true);
@@ -521,16 +537,19 @@ function openContract220(id,renewalFrom=null,initialPane='basic') {
     fields.leadMonths=existing?.leadMonths??1;
     fields.task=existing?.task||'';
     if(existing?.lease)fields.lease=existing.lease;
-    if(existing?.leasePayments)fields.leasePayments=existing.leasePayments;
+    if(lease)fields.leasePayments=lease.collectPayments();
+    if(notice)fields.leaseNotices=[...(fields.leaseNotices||[]),notice];
     fields.rentPaidThrough=existing?.rentPaidThrough||'';
-    if(existing?.rentInstallments)fields.rentInstallments=existing.rentInstallments;
+    if(!ownedChecking245()&&(!Number.isSafeInteger(fields.rentInstallments)||fields.rentInstallments<1)){
+     throw Object.assign(Error('請重新啟用核對，將每月給付次數改為正整數'),{field:'lessorKind'});
+    }
    }else if(action==='save'){
     if(fields.categoryId==='__new')contractEngine220.categoryFor(categoryName);
-    const costs=lease?lease.collect():leaseEngine224.updateDeposit(
+    const costs=existing?lease.collect():leaseEngine224.updateDeposit(
      leaseEngine224.updateOpeningRent(renewalCosts?{...renewalCosts,steps:[]}:undefined,fields.startDate,get('monthlyRent').value,get('rentBasis').value),
      fields.startDate,get('deposit').value);
     if(costs)fields.lease=costs;
-    const invoices=lease?[]:terms.invoices();
+    const invoices=existing?[]:terms.invoices();
     if(invoices.length){
      if(!fields.startDate)throw Object.assign(Error('請填寫租約開始日期'),{field:'startDate'});
      fields.lease={...(costs||leaseEngine224.defaultLease()),rentInvoices:invoices};
@@ -538,6 +557,7 @@ function openContract220(id,renewalFrom=null,initialPane='basic') {
     if(lease)fields.leasePayments=lease.collectPayments();
     if(notice)fields.leaseNotices=[...(fields.leaseNotices||[]),notice];
    }
+   if(lease&&fields.ownedRent244&&fields.rental.kind!=='owned')fields.ownedRent244=rentCheck.collect();
    saved=await writeContract220({id:draft.id,draft:fields,expiryClient,baseline:existing,categoryName,action,renewalFrom,detachPrevious:detach?.checked});
   }catch(failure){
    const key=failure.field,target=key?get(key):null;

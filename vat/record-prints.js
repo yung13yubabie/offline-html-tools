@@ -65,7 +65,7 @@ function recordDetailRows239(scope){
    if(contractEngine220.owned(record)){
     add('據點地址',record.rental.address||'—','rental');
     add('出租對象','自有','rental');
-    if(record.ownedRent244?.enabled)for(const r of record.ownedRent244.rows)add(r.month+' 租金','應付 '+leaseMoney224(r.due)+'，實付 '+leaseMoney224(r.paid)+'，'+rentDifference244(r),'ownedCheck');
+    if(record.ownedRent244?.enabled)for(const r of ownedRows245(record))add(r.month+' 租金','應付 '+leaseMoney224(r.due)+'，實付 '+leaseMoney224(r.paid)+'，'+rentDifference244(r),'ownedCheck');
    }else{
     add('租賃地址',record.rental?.address||'—','rental');add('出租對象',isRent240(record)?lessorLabel240(record):'—','rental');add('出租方名稱',record.rental?.name||'—','rental');add('出租方聯絡',record.rental?.contact||'—','identity');
     for(const step of record.lease?.steps||[])add('月租／調租 '+fmtDate(step.from),leaseMoney224(step.cents),'money');

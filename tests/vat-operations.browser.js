@@ -2,11 +2,11 @@
 const assert=require('node:assert/strict');
 
 async function accounting(p,{screenshot}){
- await p.locator('.nav-btn[data-view="accounting"]').click();
- const client=id=>p.locator(`[data-accounting-pc="2026-1::synthetic-${id}"]`);
+ await p.locator('.nav-btn[data-view="work"]').click();await p.locator('[data-work-focus=accounting]').click();
+ const client=id=>p.locator(`[data-pcid="2026-1::synthetic-${id}"]`);
  const section=key=>p.locator(`[data-account-focus="${key}"]`);
  const panel=key=>p.locator(`[data-acct-panel="${key}"]`);
- const search=p.locator('#accountingSearch'),status=p.locator('#accountingStatus223');
+ const search=p.locator('#workSearch');
  assert.match(await p.locator('.accounting-detail-name').textContent(),/甲/);
  await client('a').focus();
  await client('a').press('Enter');
@@ -24,27 +24,14 @@ async function accounting(p,{screenshot}){
  assert(await panel('missing').isHidden());
  assert(await panel('return').isVisible());
  await search.fill('TEST-B');
- assert.equal(await p.locator('[data-accounting-pc]').count(),1);
- assert.match(await p.locator('.accounting-detail-name').textContent(),/甲/);
- await section('missing').click();
- assert(await row.isChecked());
- assert.equal(await panel('missing').locator('.accounting-selection223').textContent(),'已選 1 筆');
- await search.fill('');
- await status.selectOption('done');
- assert.equal(await p.locator('[data-accounting-pc]').count(),0);
- assert(await row.isChecked());
- await status.selectOption('missing');
- await client('b').click();
+ assert.equal(await p.locator('#workClientList .client-card').count(),1);
  assert.match(await p.locator('.accounting-detail-name').textContent(),/乙/);
  assert(await panel('missing').isVisible());
  assert(!(await row.isChecked()));
  assert(await batch.isDisabled());
  await screenshot(p,'vat223-accounting-desktop');
  await p.setViewportSize({width:390,height:844});
- await p.locator('#accountingPicker223:not([open])').waitFor();
- await p.locator('#accountingPicker223 summary').click();
- await client('a').click();
- await p.locator('#accountingPicker223:not([open])').waitFor();
+ await search.fill('');await client('a').click();
  assert(await panel('missing').isVisible());
  const edit=panel('missing').locator('[data-acct-edit]').first();
  assert(await edit.evaluate(button=>button.getBoundingClientRect().right<=innerWidth));
@@ -63,7 +50,7 @@ async function accounting(p,{screenshot}){
  assert.match(await panel('missing').locator('.accounting-row-status').first().innerText(),/已補/);
  const card=p.locator('#accountingStats [data-record-status227="done"]');
  await card.click();
- assert.equal(await status.inputValue(),'done');
+ assert.equal(await p.locator('#workClientList .client-card').count(),0);
  assert.equal(await card.getAttribute('aria-pressed'),'true');
 }
 

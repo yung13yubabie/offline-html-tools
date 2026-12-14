@@ -128,26 +128,10 @@ function renderOffice244(){
 }
 $('#officeTab244').onclick=()=>switchWorkTab('office');
 
-/* Share one accounting editor with the overview. Park it before rebuilding work. */
+/* Keep completion time drafts across client switches. */
 const accountingTimes244=new Map();
 window.addEventListener('beforeunload',event=>{
  if(accountingTimes244.size||$('#modalRoot .modal')?.pendingEdit244?.()){
   event.preventDefault();event.returnValue='';
  }
 });
-const accountingNode244=$('#accountingDetail'),accountingHome244=accountingNode244.parentElement;
-function alignAccounting244(){
- const host=$('#accountHost244'),active=state.view==='work'&&state.workTab==='main'&&state.workFocusSection==='accounting'&&!!host;
- const target=active?host:accountingHome244;
- const refresh=active&&(state.accountingPCId!==state.selectedPCId||accountingNode244.parentElement!==host);
- if(accountingNode244.parentElement!==target)target.append(accountingNode244);
- $('#workFooter217')?.classList.toggle('hidden',active);
- const unlock=accountingNode244.querySelector('#accountingLocked218 button');
- if(unlock)unlock.textContent=active?'解鎖本期修改':'前往本期工作解鎖';
- if(refresh){
-  if(state.accountingPCId!==state.selectedPCId)state.accountingFocus=null;
-  state.accountingPCId=state.selectedPCId;renderAccountingDetail();
- }
-}
-const viewBefore244=switchView;
-switchView=function(v){const result=viewBefore244(v);alignAccounting244();return result;};

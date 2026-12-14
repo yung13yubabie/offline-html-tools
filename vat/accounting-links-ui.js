@@ -49,11 +49,23 @@ accountingBatchAction=async function(pc,kind,action,explicitIds){if(!accountingC
 openAccountingCrossClientAdd=function(kind){
  const period=currentPeriod();if(!period||period.status==='已結束'&&!period.unlocked){toast('本期已結束，請先解鎖再新增帳務資料');return}
  const pcs=clone(pcForPeriod()),missing=kind==='missing',title=missing?'欠缺文件':'待歸資料';
- guardedWorkspaceModal(`批量新增${title}`,`<div class="field"><label for="acctBatchName">${title}</label><input id="acctBatchName" class="input"></div><div class="field" style="margin-top:12px"><label for="acctBatchNote">備註</label><textarea id="acctBatchNote" class="textarea" style="min-height:70px"></textarea></div><div class="hr"></div><div class="strong small" style="margin-bottom:8px">選擇客戶</div><div style="max-height:330px;overflow:auto;border:1px solid var(--line);border-radius:6px;padding:8px">${pcs.map(pc=>`<label class="check-row"><input class="acct-batch-client" type="checkbox" value="${esc(pc.id)}">${esc(pc.snapshot?.name||'')} <span class="muted">${esc(pc.snapshot?.code||'')}</span></label>`).join('')}</div>`,async()=>{
+ const reset=guardedWorkspaceModal(`批量新增${title}`,`<div class="field"><label for="acctBatchName">${title}</label><input id="acctBatchName" class="input"></div>
+ <label class="field">備註<textarea id="acctBatchNote" class="textarea" rows="2"></textarea></label>
+ <section class="picker244"><div class="bar244"><strong>選擇本期客戶</strong><small id="acctCount245" role="status"></small></div>
+ <input id="acctSearch245" class="input" type="search" placeholder="搜尋客戶、代號或待補文件" aria-label="搜尋批量新增客戶">
+ <div class="batch-filters245"><select class="select" id="acctFilter245" aria-label="客戶狀態">
+ <option value="">全部客戶</option><option value="work">本期畫面篩選結果</option><option value="missing">尚缺資料</option><option value="clear">無待補文件</option><option value="return">有待歸資料</option><option value="open">帳務未完成</option><option value="done">帳務完成</option><option value="selected">只看已選</option></select>
+ <select class="select" id="acctDoc245" aria-label="依待補文件篩選"></select></div>
+ <div class="bar244"><label><input type="checkbox" id="acctAll245"> 全選顯示中的客戶</label><button class="btn small" type="button" id="acctClear245">清空選取</button></div>
+ <div class="choices244" id="acctChoices245">${pcs.map(pc=>`<label><input class="acct-batch-client" type="checkbox" value="${esc(pc.id)}"><span>${esc(pc.snapshot?.name||'')} <small>${esc(pc.snapshot?.code||'')}</small></span>${workMissingBadge245(pc)}</label>`).join('')}<div class="empty" id="acctEmpty245">沒有符合條件的客戶</div></div></section>`,async()=>{
   const name=$('#acctBatchName').value.trim(),note=$('#acctBatchNote').value.trim(),ids=$$('.acct-batch-client:checked').map(n=>n.value);if(!name)throw new Error(`請輸入${title}`);if(!ids.length)throw new Error('請至少選擇一位客戶');
   const field=missing?'accountingMissingDocs':'accountingReturnItems',t=nowISO(),ops=[];for(const id of ids){const pc=pcs.find(x=>x.id===id);if(!pc)throw new Error('客戶資料已變更');const next=clone(pc),itemId=uid(missing?'miss':'ret');(next[field]||=[]).push({id:itemId,name,note,status:'pending',createdAt:t,updatedAt:t,recordedAt:t,sourcePeriodId:next.periodId,sourcePeriodLabel:taskPeriodLabel210(next.periodId),sourceItemId:itemId,lineageRootId:itemId,isCarried:false});if(missing)next.accountingCompletedAt='';next.updatedAt=t;ops.push({store:'periodClients',value:preparedPC210(next,pc)});}
-  await writeBatch210(ops);await loadAll();renderAccounting();toast(`已為 ${ids.length} 位客戶新增${title}`);
+  await writeBatch210(ops);
+  clearAccounting245();state.accountingPCId=state.selectedPCId=ids[0];state.accountingFocus=kind;
+  if(missing){state.workQuick229='missing';state.accountDoc245=name;}
+  await loadAll();toast(`已為 ${ids.length} 位客戶新增${title}`);
  });
+ wireBatchPicker245(pcs);reset();
 };
 function accountingCompletionSave218(pc,action){
  const oldButton=$('#'+({done:'markAccountingCompleteBtn',time:'saveAccountingTimeBtn',pending:'cancelAccountingCompleteBtn'}[action]));if(!oldButton)return;const button=oldButton.cloneNode(true);oldButton.replaceWith(button);let busy=false;
@@ -79,12 +91,9 @@ function openAccountingLinkReview218(scope={periodId:state.periodId}){
  render();
 }
 const accountingDetailBefore218=renderAccountingDetail;
-renderAccountingDetail=function(){const result=accountingDetailBefore218(),root=$('#accountingDetail'),pc=state.periodClients.find(x=>x.id===state.accountingPCId&&x.periodId===state.periodId);if(!root||!pc)return result;root.querySelector('#accountingLocked218')?.remove();if(accountingPeriodLocked218(pc)){const banner=vatElement214('div','notice','本期已結束：明細唯讀，後期處理仍會聯動顯示。');banner.id='accountingLocked218';const button=vatElement214('button','btn small',root.closest('#accountHost244')?'解鎖本期修改':'前往本期工作解鎖');button.type='button';button.style.marginLeft='10px';button.onclick=()=>{
- if(root.closest('#accountHost244')){openUnlock(currentPeriod());return;}
- state.selectedPCId=pc.id;state.workTab='main';state.workFocusSection='receipt';switchView('work');
+renderAccountingDetail=function(){const result=accountingDetailBefore218(),root=$('#accountingDetail'),pc=state.periodClients.find(x=>x.id===state.accountingPCId&&x.periodId===state.periodId);if(!root||!pc)return result;root.querySelector('#accountingLocked218')?.remove();if(accountingPeriodLocked218(pc)){const banner=vatElement214('div','notice','本期已結束：明細唯讀，後期處理仍會聯動顯示。');banner.id='accountingLocked218';const button=vatElement214('button','btn small','解鎖本期修改');button.type='button';button.style.marginLeft='10px';button.onclick=()=>{
+ openUnlock(currentPeriod());
 };banner.append(button);root.prepend(banner);}return result;};
-const accountingRenderBefore218=renderAccounting;
-renderAccounting=function(){const result=accountingRenderBefore218(),view=$('#view-accounting');if(!view)return result;view.querySelector('#accountingReviewBanner218')?.remove();const reviews=accountingLinkReviews218().filter(review=>review.items.some(item=>item.periodId===state.periodId));if(reviews.length){const banner=vatElement214('div','notice warn');banner.id='accountingReviewBanner218';banner.style.marginBottom='16px';banner.append(vatElement214('span','',`${reviews.length} 項跨期狀態需要核對 `));const button=vatElement214('button','btn small','核對跨期狀態');button.type='button';button.style.marginLeft='8px';button.onclick=()=>openAccountingLinkReview218({periodId:state.periodId});banner.append(button);view.querySelector('.page-head')?.after(banner);}const period=currentPeriod(),locked=!period||period.status==='已結束'&&!period.unlocked;for(const id of ['accountingBatchMissingBtn','accountingBatchReturnBtn'])if($('#'+id))$('#'+id).disabled=locked;return result;};
 for(const name of ['accountingMissingPage','accountingReturnPage']){
  const previous=name==='accountingMissingPage'?accountingMissingPage:accountingReturnPage;
  const render=function(...args){return previous(...args).replaceAll('目前只輸出待補明細。跨期延續項目已成為本期獨立紀錄。','目前只輸出待補明細。同一來源跨期聯動。').replaceAll('延續後已獨立','同一事項跨期聯動');};

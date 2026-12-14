@@ -65,6 +65,7 @@ function mountLeaseTerms241(draft,get){
   });
  }
  function previewSteps(){
+  if(ownedChecking245())return $$('.rent-row244').map(node=>({from:node.querySelector('[type=month]').value+'-01',cents:leaseEngine224.amount(node.querySelector('.due244').value)})).filter(r=>r.cents!==null);
   const first=get('startDate').value;
   if(get('monthlyRent'))return [{from:first,cents:leaseEngine224.amount(get('monthlyRent').value)}];
   return [...$('#leaseSteps224').children].map((row,i)=>({
@@ -107,7 +108,9 @@ function mountLeaseTerms241(draft,get){
  }
  function refresh(){
   if(get('lessorKind').value==='owned'){
-   $('#leaseCompanyTerms241').hidden=$('#leaseIndividualTerms241').hidden=true;
+   $('#leaseCompanyTerms241').hidden=true;
+   $('#leaseIndividualTerms241').hidden=!ownedChecking245();
+   if(ownedChecking245())previewSplit();
    return;
   }
   const individual=get('lessorKind').value==='individual';

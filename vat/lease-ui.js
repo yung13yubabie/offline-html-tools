@@ -300,18 +300,20 @@ function contractLeasePanels228(contract,basic,{recoveredRent=false}={}){
   `)}
  </div>`;
 }
-function mountContractLease228(modal,baseline,readBasic,recordNotice,terms){
+function mountContractLease228(modal,baseline,readBasic,recordNotice,terms,rentCheck){
  let term={...baseline},draft=baseline.lease?leaseEngine224.normalize(baseline.lease,baseline.startDate,baseline.endDate):leaseEngine224.defaultLease();
  const error=$('#leaseError224'),field=leaseField228;
  const paymentReview=mountIndividualLease238(baseline);
- const personal=()=>readBasic().rental.kind==='individual';
+ const personal=()=>readBasic().rental.kind==='individual'||ownedChecking245();
  function syncMode(){
   const individual=personal();
   const owned=contractEngine220.owned(readBasic());
   modal.querySelectorAll('[data-company-lease238]').forEach(node=>node.hidden=individual||owned);
-  if(owned)return;
+  for(const key of ['setup','deposit'])$('#lease-tab-'+key).hidden=owned;
+  if(owned&&!ownedChecking245())return;
   $('#leaseDepositTitle231').textContent=individual?'押金紀錄':'押金與設算利息';
   $('#leaseDepositPersonal238').hidden=!individual;
+  $('#leasePayTitle238').textContent=(owned?'自有':'個人房東')+'｜逐期核對';
   $('#lease-tab-review').textContent=individual?'逐期扣繳核對':'逐期核對';
   showRegime();
  }
@@ -911,7 +913,7 @@ function mountContractLease228(modal,baseline,readBasic,recordNotice,terms){
  expiryButton.onclick=()=>switchNotice(true);
  function configureExpiry(){
   const client=clientById(term.clientId);
-  const allowed=client&&!term.closed&&!nextContract220(term.id)&&term.endDate>=localDate()&&term.startDate<=term.endDate;
+  const allowed=!contractEngine220.owned(term)&&client&&!term.closed&&!nextContract220(term.id)&&term.endDate>=localDate()&&term.startDate<=term.endDate;
   usualButton.textContent=personal()?'扣繳核對':'發票核對';
   usualButton.hidden=!personal()&&!validTerm();
   expiryButton.hidden=!allowed;
@@ -929,9 +931,11 @@ function mountContractLease228(modal,baseline,readBasic,recordNotice,terms){
   switchNotice(allowed&&(usualButton.hidden||!expiry.hidden));
  }
  function showPane(next){
-  if(next===pane||contractEngine220.owned(readBasic()))return;
+  if(next===pane)return;
+  const owned=contractEngine220.owned(readBasic());
+  if(owned&&(!ownedChecking245()||!['basic','review','notice'].includes(next)))return;
   collectCheck();
-  if(pane==='review'&&personal())paymentReview.collect();
+  if(pane==='review'&&personal())rentCheck.reconcile(paymentReview.collect());
   updateTerm();
   if(next==='notice')configureExpiry();
   personalNotice.hidden=!(personal()&&next==='notice');
@@ -942,9 +946,9 @@ function mountContractLease228(modal,baseline,readBasic,recordNotice,terms){
    $('#leaseIndividualReview238').hidden=false;
    checkMounted=false;
    if(next==='review'){
-    if(validTerm())collect();
+    if(!owned&&validTerm())collect();
     if(!Number.isSafeInteger(term.rentInstallments)||term.rentInstallments<1)throw Object.assign(Error('請輸入正整數給付次數'),{field:'rentInstallments'});
-    paymentReview.show(validTerm()?periods:[],term.rentInstallments);
+    paymentReview.show(owned?rentCheck.periods():validTerm()?periods:[],term.rentInstallments);
    }else{
     const range=paymentReview.noticeRange();
     if(!personalFrom.value||!personalTo.value){personalFrom.value=range.start;personalTo.value=range.end;}
@@ -973,16 +977,16 @@ function mountContractLease228(modal,baseline,readBasic,recordNotice,terms){
   activate(next);
  }
  const tabButtons=[...modal.querySelectorAll('[data-lease-tab]')];
- for(const [index,button] of tabButtons.entries()){
+ for(const button of tabButtons){
   button.onclick=()=>attempt(()=>showPane(button.dataset.leaseTab));
   button.onkeydown=event=>{
-   if(contractEngine220.owned(readBasic()))return;
-   const last=tabButtons.length-1;
+   const visible=tabButtons.filter(b=>!b.hidden),index=visible.indexOf(button);
+   const last=visible.length-1;
    const target={ArrowLeft:index===0?last:index-1,ArrowRight:index===last?0:index+1,Home:0,End:last}[event.key];
    if(target===undefined)return;
    event.preventDefault();
-   tabButtons[target].click();
-   if(tabButtons[target].getAttribute('aria-selected')==='true')tabButtons[target].focus();
+   visible[target].click();
+   if(visible[target].getAttribute('aria-selected')==='true')visible[target].focus();
   };
  }
  $('#leaseNoticeRange228').onchange=event=>{selectedKey=event.target.value;drawNotice();};

@@ -139,11 +139,13 @@ function createContractsEngine220() {
   if(startDate&&endDate&&startDate>endDate)fail('endDate','到期日不可早於開始日期');
   if(typeof closed!=='boolean'||typeof reminderEnabled!=='boolean')fail('closed','合約狀態或提醒設定格式錯誤');
   const leadMonths=months(raw.leadMonths);
-  if(self&&(!startDate||!endDate)&&(raw.lease||raw.rentPaidThrough||raw.leasePayments?.some?.(p=>p?.coverageMonths?.length))){
+  if(self&&(!startDate||!endDate)&&(raw.lease||raw.rentPaidThrough)){
    fail('lessorKind','已有按月租金、發票或給付紀錄，請保留原租期以便查核，或另建自有據點');
   }
   const rental=normalizeRental(raw.rental,categoryId==='lease'||!!raw.lease||!!raw.rentPaidThrough),leasePayments=withholding.normalize(raw.leasePayments);
-  for(const payment of leasePayments)if(payment.coverageMonths?.some(m=>!startDate||m<startDate.slice(0,7)||m>endDate.slice(0,7)))fail('startDate','已連結給付的租金月份超出租期，請先修正給付歸屬或租期，不會自動刪除紀錄');
+  const ledger=raw.ownedRent244===undefined?undefined:ownedRent(raw.ownedRent244);
+  const allocated=new Set(ledger?.rows.map(item=>item.month));
+  for(const payment of leasePayments)if(payment.coverageMonths?.some(m=>!(self&&allocated.has(m))&&(!startDate||m<startDate.slice(0,7)||m>endDate.slice(0,7))))fail('startDate','已連結給付的租金月份超出租期，請保留核對月份或先修正給付歸屬');
   const {rentInstallments=1}=raw;
   if(!Number.isSafeInteger(rentInstallments)||rentInstallments<1)fail('rentInstallments','請輸入正整數給付次數');
   const {rentPaidThrough=''}=raw;
@@ -152,7 +154,7 @@ function createContractsEngine220() {
    fail('rentPaidThrough','請填寫租約起訖範圍內的已付月份，並確認開始日期');
   }
   return {clientId,categoryId,startDate,endDate,closed,reminderEnabled,leadMonths,
-   ...(raw.ownedRent244===undefined?{}:{ownedRent244:ownedRent(raw.ownedRent244)}),
+   ...(raw.ownedRent244===undefined?{}:{ownedRent244:ledger}),
    ...(rentInstallments>1?{rentInstallments}:{}),
    ...(rentPaidThrough?{rentPaidThrough}:{}),
    title:text(raw.title,'title','合約名稱',200,true),

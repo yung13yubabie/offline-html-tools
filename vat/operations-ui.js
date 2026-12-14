@@ -4,46 +4,12 @@ function accountingStatusBadge223(pc,missing){
  return missing?statusBadge('待補文件','orange'):statusBadge('未完成','gray');
 }
 const operationsCompact223=matchMedia('(max-width: 799px)');
-const accountingCompact239=matchMedia('(max-width: 1040px)');
 function updateOperationsDisclosures223(){
  $('#noticeLibrary223').open=!operationsCompact223.matches;
 }
-function updateAccountingPicker239(){$('#accountingPicker223').open=!accountingCompact239.matches}
-updateAccountingPicker239();
-accountingCompact239.addEventListener('change',updateAccountingPicker239);
 updateOperationsDisclosures223();
 operationsCompact223.addEventListener('change',updateOperationsDisclosures223);
 
-function renderAccountingClients223(){
- const pcs=pcForPeriod(),list=$('#accountingClientList'),query=String(state.accountingSearch||'').trim().toLowerCase();
- const status=$('#accountingStatus223').value;
- function matches(pc){
-  if(query&&!`${pc.snapshot?.name||''} ${pc.snapshot?.code||''}`.toLowerCase().includes(query))return false;
-  if(status==='open')return !pc.accountingCompletedAt;
-  if(status==='done')return !!pc.accountingCompletedAt;
-  if(status==='missing')return !!accPendingDocs(pc).length;
-  if(status==='return')return !!(accPendingReturns(pc).length||accPriorPending(pc).items.length);
-  return true;
- }
- const visible=pcs.filter(matches);
- $('#accountingClientCount223').textContent=`${visible.length} / ${pcs.length} 家`;
- list.innerHTML=visible.length?visible.map(accountingClientCard).join(''):`<div class="empty">${pcs.length?'沒有符合的客戶':'本期沒有客戶'}</div>`;
- list.querySelectorAll('[data-accounting-pc]').forEach(button=>button.onclick=()=>{
-  const previous=list.querySelector('[aria-pressed="true"]');
-  previous?.classList.remove('active');
-  previous?.setAttribute('aria-pressed','false');
-  button.classList.add('active');
-  button.setAttribute('aria-pressed','true');
-  if(state.accountingPCId!==button.dataset.accountingPc){
-   state.accountingPCId=button.dataset.accountingPc;
-   renderAccountingDetail();
-  }
-  if(accountingCompact239.matches){
-   $('#accountingPicker223').open=false;
-   $('#accountingDetail .accounting-detail-head')?.focus();
-  }
- });
-}
 function setAccountingPanel223(panel){
  state.accountingFocus=panel;
  const root=$('#accountingDetail');
@@ -60,6 +26,13 @@ function setAccountingPanel223(panel){
 const bindAccountingBefore223=bindAccountingDetail;
 bindAccountingDetail=function(pc){
  bindAccountingBefore223(pc);
+ const pending=accPendingDocs(pc);
+ if(pending.length){
+  const list=vatElement214('button','btn pending-list245','尚缺資料 · '+pending.map(item=>item.name).join('、'));
+  list.type='button';
+  list.onclick=()=>{setAccountingPanel223('missing');$('#accountingDetail [data-account-focus=missing]').focus();};
+  $('#accountingOverview223').append(list);
+ }
  const root=$('#accountingDetail'),locked=accountingPeriodLocked218(pc);
  for(const kind of ['missing','return']){
   const panel=root.querySelector(`[data-acct-panel="${kind}"]`);
