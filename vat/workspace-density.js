@@ -7,7 +7,7 @@ function vatDensityMount239(){
  select.value=value;document.body.dataset.vatDensity239=value;
  const label=document.createElement('label');label.className='field vat-density-settings239';label.textContent='工作台資訊密度';
  const settingsSelect=select.cloneNode(true);settingsSelect.id='vatDensitySettings239';settingsSelect.value=value;label.append(settingsSelect);
- document.querySelector('#view-settings .page-head')?.after(label);
+ document.querySelector('#dateDisplayMode').closest('.card-b').prepend(label);
  function apply(v){document.body.dataset.vatDensity239=v;select.value=v;settingsSelect.value=v;vatPrefs.setItem('vatDensity239',v);}
  select.onchange=()=>apply(select.value);settingsSelect.onchange=()=>apply(settingsSelect.value);
  const util=document.querySelector('.topbar .top-utilities');if(util)util.prepend(select);else document.querySelector('.topbar')?.append(select);

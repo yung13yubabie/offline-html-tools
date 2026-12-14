@@ -44,9 +44,7 @@ function vatGlobalMount217(){
  $('#globalSearch')?.setAttribute('aria-label','搜尋全部客戶');
  // Settings becomes a category workspace; existing controls and save behavior are retained.
  const settings=$('#view-settings'),grid=settings?.querySelector(':scope>.grid');
- if(grid){const cards=[...grid.children],nav=vatElement214('nav','vat-settings-nav217');nav.setAttribute('aria-label','設定分類');grid.before(nav);grid.classList.add('vat-settings-content217');
-  cards.forEach((card,i)=>{const title=card.querySelector('.card-h')?.textContent.trim()||`設定 ${i+1}`,b=vatElement214('button','btn',title);b.type='button';b.setAttribute('aria-controls','settingPanel217-'+i);card.id='settingPanel217-'+i;b.onclick=()=>{cards.forEach((c,j)=>c.hidden=j!==i);[...nav.children].forEach((n,j)=>{n.classList.toggle('active',j===i);n.setAttribute('aria-pressed',String(j===i));});};nav.append(b);});nav.firstElementChild?.click();
- }
+ if(grid)mountSettings243(settings,grid);
  // Restore stays visually separated from export and keeps its safety text visible.
  $('#view-backup')?.querySelectorAll(':scope>.grid>.card').forEach((card,i)=>{const h=card.querySelector('.card-h');if(h)h.dataset.step217=String(i+1);});
  vatWorkCompose217();vatHelp217();

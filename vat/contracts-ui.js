@@ -233,6 +233,7 @@ function renderContracts220() {
  const statusById=new Map(all.map(({row,status})=>[row.id,status]));
  const cache=new Map();
  const progress=row=>{
+  if(contractEngine220.owned(row))return null;
   if(!cache.has(row))cache.set(row,contractEngine220.leaseProgress(row,today));
   return cache.get(row);
  };
@@ -259,7 +260,7 @@ function renderContracts220() {
    extra:owned?'':leaseSummary224(row),
    facts:[...(isLease&&!owned?[['給付方式',row.rental?.kind==='individual'?'每月 '+(row.rentInstallments||1)+' 次':row.lease?.rentInvoices?.length?'多月一次開立':'逐月開立']]:[]),
     ['出租對象',row.rental?[lessorLabel240(row),owned?'':row.rental.name].filter(Boolean).join(' · '):''],
-    ['租賃地址',row.rental?.address],['出租方聯絡方式',owned?'':row.rental?.contact],
+    [owned?'據點地址':'租賃地址',row.rental?.address],['出租方聯絡方式',owned?'':row.rental?.contact],
     ['提醒狀態',row.reminderEnabled?taskStatus:''],['待辦',row.reminderEnabled?row.task:''],
     ...(previous?[['上期合約',previous.title+' · '+fmtDate(previous.endDate)]]:row.previousContractId?[['上期合約','找不到上期，請在管理合約核對']]:[]),
     ...(next?[['續約期間',fmtDate(next.startDate)+' ～ '+fmtDate(next.endDate)]]:[])],note:row.note,
@@ -394,7 +395,10 @@ function openContract220(id,renewalFrom=null,initialPane='basic') {
   rental:{kind:get('lessorKind').value,name:get('lessorName').value,address:get('rentalAddress').value,contact:get('lessorContact').value},
   ...(existing?.leaseNotices?{leaseNotices:existing.leaseNotices}:{})});
  const term=$('#contractRenewTerm221');
- if(renewalFrom)get('clientId').disabled=true;
+ if(renewalFrom){
+  get('clientId').disabled=true;
+  get('lessorKind').querySelector('[value=owned]').disabled=true;
+ }
  if(term){
   if(!draft.endDate)term.value='';
   const updateTerm=()=>{
@@ -434,6 +438,10 @@ function openContract220(id,renewalFrom=null,initialPane='basic') {
  function updatePreview(){
   const personal=get('lessorKind').value==='individual',owned=get('lessorKind').value==='owned';
   modal.classList.toggle('owned-contract242',owned);
+  for(const node of modal.querySelectorAll('.lease-terms241,.record-reminder-settings227,.contract-costs231,.lease-tabs224')){
+   node.hidden=owned;
+   node.inert=owned;
+  }
   $('#ownedHint242').hidden=!owned;
   for(const key of ['lessorName','lessorContact'])get(key).closest('.field').hidden=owned;
   get('endDate').required=!owned;
@@ -442,7 +450,7 @@ function openContract220(id,renewalFrom=null,initialPane='basic') {
   const paid=get('rentPaidThrough');
   paid.min=get('startDate').value.slice(0,7);
   paid.max=get('endDate').value.slice(0,7);
-  paid.closest('.lease-paid-field240').hidden=!(personal||get('categoryId').value==='lease'||draft.lease||paid.value||get('monthlyRent')?.value);
+  paid.closest('.lease-paid-field240').hidden=owned||!(personal||get('categoryId').value==='lease'||draft.lease||paid.value||get('monthlyRent')?.value);
   if(rentPanel)get('rentBasis').closest('.field').hidden=personal;
   lease?.syncMode();
   terms.refresh();
@@ -454,7 +462,7 @@ function openContract220(id,renewalFrom=null,initialPane='basic') {
   try{date=contractEngine220.reminderDate(get('endDate').value,get('leadMonths').value);}catch{}
   $('#contractReminderFields222').hidden=!get('reminderEnabled').checked;
   $('#contractPreviewDate220').textContent=get('reminderEnabled').checked&&date?'提醒日 '+fmtDate(date):'';
-  if(depositPanel)updateNewDepositPreview();
+  if(depositPanel&&!owned)updateNewDepositPreview();
   const context=$('#contractManagerContext228');
   if(context)context.textContent=[clientById(get('clientId').value)?.name,get('title').value.trim()].filter(Boolean).join(' · ');
  }
@@ -582,7 +590,7 @@ function openContract220(id,renewalFrom=null,initialPane='basic') {
   remove.onclick=()=>{if(!busy&&window.confirm(existing.previousContractId?'確定刪除這一期？上期會恢復原有狀態與提醒。':'確定刪除合約及其到期提醒？'))commit('delete');};
   footer.prepend(remove);
  }
- if(lease&&initialPane==='expiry'){
+ if(lease&&initialPane==='expiry'&&!contractEngine220.owned(existing)){
   $('#lease-tab-notice').click();
   $('#leaseExpiryMode242').click();
   $('#leaseExpiry242 textarea')?.focus();
@@ -604,7 +612,7 @@ function contractReminderEvents220() {
 }
 function rentChangeReminderEvents233(){
  const today=localDate();
- return contracts220().filter(contractRefsReady237).flatMap(contract=>leaseEngine224.rentChanges(contract.lease)
+ return contracts220().filter(row=>!contractEngine220.owned(row)&&contractRefsReady237(row)).flatMap(contract=>leaseEngine224.rentChanges(contract.lease)
   .filter(change=>contractEngine220.rentReminderDue(contract,change,today))
   .map(change=>{
    const customer=clientById(contract.clientId);

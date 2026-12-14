@@ -106,6 +106,10 @@ function mountLeaseTerms241(draft,get){
   }catch(error){for(const node of all)node.querySelector('output').textContent=error.message;}
  }
  function refresh(){
+  if(get('lessorKind').value==='owned'){
+   $('#leaseCompanyTerms241').hidden=$('#leaseIndividualTerms241').hidden=true;
+   return;
+  }
   const individual=get('lessorKind').value==='individual';
   const grouped=mode.value==='grouped';
   mode.closest('.field').querySelector('label').textContent=individual?'既有公司發票':'公司給付方式／租金發票';

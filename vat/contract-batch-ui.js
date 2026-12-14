@@ -68,6 +68,7 @@ function openLeaseBatch228(clientId=''){
    <div class="lease-batch-row-actions228"><button type="button" class="btn ghost" data-batch-copy>複製此列</button>
     <button type="button" class="btn ghost danger" data-batch-remove>刪除</button></div></div>
    <p class="contract-field-error220" id="lease-batch-row-error-${index}" hidden></p>`;
+  syncOwnedRow(row,common('lessorKind').value==='owned');
   if(after)after.after(row);
   else list.append(row);
   drawCount();
@@ -138,9 +139,13 @@ function openLeaseBatch228(clientId=''){
   if(row)clearRow(row);
   else applied.textContent='';
  };
+ function syncOwnedRow(row,owned){
+  for(const key of ['rent','deposit'])row.querySelector('[data-batch-field="'+key+'"]').closest('label').hidden=owned;
+ }
  common('lessorKind').onchange=()=>{
   const owned=common('lessorKind').value==='owned',personal=common('lessorKind').value!=='company';
   form.classList.toggle('owned-batch242',owned);
+  for(const row of rows())syncOwnedRow(row,owned);
   $('#batchHint242').hidden=!owned;
   for(const key of ['leadMonths','lessorName','lessorContact'])common(key).closest('label').hidden=owned;
   for(const key of ['frequency','rentBasis','regime'])common(key).closest('label').hidden=personal;

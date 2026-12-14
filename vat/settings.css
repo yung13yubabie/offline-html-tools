@@ -1,0 +1,111 @@
+/* Fit controls to the space left by the sidebar, independently of viewport width. */
+@media screen {
+ #view-settings .settings-layout243{
+  display:grid;grid-template-columns:188px minmax(0,1fr);gap:clamp(12px,1.6vw,24px);
+  align-items:start;max-width:1120px;margin-inline:auto;min-width:0;
+ }
+ #view-settings .settings-body243{min-width:0;container-type:inline-size}
+ #view-settings .vat-settings-content217{display:block;min-width:0}
+ .app #view-settings[data-layout241] .vat-settings-nav217{
+  display:grid;gap:4px;padding:5px;background:var(--panel);border:1px solid var(--line);border-radius:10px;
+  align-self:start;position:sticky;top:12px;min-width:0
+ }
+ #view-settings .vat-settings-nav217 button{
+  display:flex;position:relative;align-items:center;justify-content:flex-start;min-width:0;
+  min-height:44px;border:1px solid transparent;box-shadow:none;background:transparent;
+  color:var(--muted);text-align:left;padding:8px 14px;white-space:normal;font-weight:600;
+ }
+ #view-settings .vat-settings-nav217 button:hover{background:var(--panel2);color:var(--text)}
+ #view-settings .vat-settings-nav217 button.active{
+  background:var(--brand-soft);box-shadow:inset 3px 0 var(--brand);color:var(--brand);font-weight:700
+ }
+ #view-settings button[data-edited]:after{content:"";position:absolute;right:5px;top:6px;width:6px;height:6px;border-radius:50%;background:var(--orange,#bb6713)}
+ #view-settings :is(button,select,input,summary):focus-visible{outline:2px solid var(--brand);outline-offset:2px}
+ .app #view-settings .settings-body243 .card{border-radius:10px;overflow:visible;min-width:0}
+ .app #view-settings .settings-body243 .card-h{
+  display:flex;align-items:center;justify-content:start;gap:0;font-size:17px;padding:14px 18px;border-radius:10px 10px 0 0
+ }
+ .app #view-settings .settings-body243 .card-b{padding:clamp(12px,2cqi,20px);min-width:0}
+ #view-settings .settings-body243 :is(.field,.input,.select,.form-grid){min-width:0;max-width:100%}
+ #view-settings .settings-body243 :is(.input,.select){min-height:39px;font-size:15px}
+ #view-settings .settings-body243 :is(.tiny,.motion-description211){font-size:13px;line-height:1.65}
+ #view-settings .settings-body243 :is(.check-row,.setting-row243 label){
+  display:flex;align-items:center;gap:7px;min-height:40px;cursor:pointer;line-height:1.45;margin:0;font-weight:500
+ }
+ #view-settings .settings-body243 input[type=checkbox]{flex:none;width:17px;height:17px;margin:0;accent-color:var(--brand)}
+ #view-settings .settings-body243 :is(.field>label,label.field){font-weight:600}
+ #view-settings .settings-body243 :is(.field>select,#setDispatchDays){width:min(100%,340px)}
+ #view-settings .settings-body243 .field{gap:7px}
+ #view-settings .settings-body243 .hr{margin-block:16px}
+ #view-settings .settings-body243 .field>button,#view-settings #addCourierBtn{justify-self:start;align-self:flex-start;width:auto;min-height:38px;color:var(--brand);padding-inline:12px}
+ #view-settings :is(#addCourierBtn,#addReceiptStatusBtn,#addReminderDayBtn):before{content:"＋ ";font-weight:600}
+ #view-settings :is(#courierSettings,#receiptStatusSettings,#reminderDaysSettings){display:grid;gap:8px;min-width:0}
+ #view-settings .setting-row243{
+  display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:10px;min-width:0;
+  background:var(--panel2);border:1px solid var(--line);border-radius:8px;padding:9px 12px;scroll-margin-block:14px
+ }
+ #view-settings #receiptStatusSettings .setting-row243{grid-template-columns:minmax(0,1fr) auto auto auto;gap:16px}
+ #view-settings .setting-row243 .btn{min-height:38px;padding-inline:10px;background:var(--panel)}
+ #view-settings #reminderDaysSettings .rd-val{width:clamp(74px,48%,94px);text-align:center}
+ #view-settings #reminderDaysSettings label{white-space:nowrap}
+ #view-settings #settingPanel217-3 .form-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr));gap:16px}
+ #view-settings .priority-row243{display:grid;grid-template-columns:1fr minmax(148px,36%);align-items:center;gap:6px;padding-block:8px;font-size:15px}
+ #view-settings .priority-row243:first-child{padding-top:0}
+ #view-settings .priority-row243:last-child{padding-bottom:0}
+ #view-settings .priority-row243+.priority-row243{border-top:1px solid var(--line)}
+ #view-settings #cardFieldSettings{grid-template-columns:repeat(auto-fit,minmax(min(100%,156px),1fr));gap:6px}
+ #view-settings #cardFieldSettings .check-row{padding:6px 10px;border-radius:6px;background:var(--panel2)}
+ #view-settings .settings-save243{
+  display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;
+  gap:8px;margin-top:12px;padding:0 0 56px;color:var(--muted);font-size:13px
+ }
+ #view-settings .settings-save243 button{min-height:40px}
+ #view-settings .setting-row243:focus-within{border-color:var(--brand)}
+ #view-settings .vat-density-settings239{margin:0 0 14px;max-width:340px}
+ #view-settings :is(#courierSettings,#reminderDaysSettings,#receiptStatusSettings):empty:after{
+  display:block;content:"尚未設定";color:var(--muted);padding:12px;border:1px dashed var(--line);border-radius:6px
+ }
+ .app .main[data-space241=narrow] #view-settings .settings-layout243{grid-template-columns:minmax(0,1fr);gap:10px}
+ .app .main[data-space241=narrow] #view-settings .vat-settings-nav217{
+  position:static;grid-template-columns:repeat(3,minmax(0,1fr));margin:0
+ }
+ .app .main[data-space241=narrow] #view-settings .vat-settings-nav217 button{
+  justify-content:center;padding:6px 5px;text-align:center;line-height:1.4;text-wrap:balance;font-size:14px
+ }
+ .app .main[data-space241=narrow] #view-settings .vat-settings-nav217 button.active{box-shadow:inset 0 -3px var(--brand)}
+ @container (max-width:460px){
+  #view-settings #receiptStatusSettings .setting-row243{grid-template-columns:auto 1fr auto;gap:6px 9px;padding:9px}
+  #view-settings .setting-row243 .rs-name{grid-column:1/-1}
+  #view-settings .priority-row243{grid-template-columns:minmax(0,1fr)}
+  #view-settings .settings-body243 .setting-row243 label{font-size:14px;gap:4px}
+  #view-settings .settings-body243 .setting-row243 button{min-height:40px;padding-inline:6px;font-size:14px}
+ }
+ @container (max-width:265px){
+  #view-settings #receiptStatusSettings .setting-row243{grid-template-columns:1fr auto;gap:2px 4px}
+  #view-settings .setting-row243 .rs-name{margin-bottom:6px}
+  #view-settings #receiptStatusSettings .setting-row243 button{grid-column:2;grid-row:2/4;align-self:center}
+  #view-settings .setting-row243{padding:7px;gap:4px}
+  #view-settings .settings-save243 button{width:100%}
+ }
+}
+@media screen and (max-width:760px){
+ .app .main:has(#view-settings.active){height:auto!important;margin-bottom:64px}
+ .app #view-settings .settings-save243{padding-bottom:8px}
+}
+@media screen and (max-width:490px){
+ .app .main[data-space241=narrow] #view-settings .vat-settings-nav217{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media screen and (min-height:520px){
+ #modalRoot .modal:has(#periodError214,#tplReminderRows){
+  display:flex;flex-direction:column;min-width:0;overflow:hidden;max-height:calc(100dvh - 88px)
+ }
+ #modalRoot .modal:has(#periodError214,#tplReminderRows) :is(.modal-head,.modal-foot){flex:none}
+ #modalRoot .modal:has(#periodError214,#tplReminderRows) .modal-body{min-height:0;overflow:auto;overscroll-behavior:contain}
+ #modalRoot .modal:has(#periodError214) .shared-message-row214{gap:10px;padding-block:8px}
+}
+@media screen and (max-width:980px) and (min-height:520px){
+ #modalRoot:has(#periodError214,#tplReminderRows,.contract-modal220,.lease-batch-modal228,.lease-rate-modal224){
+  padding:12px 12px 68px
+ }
+ #modalRoot :is(.contract-modal220,.lease-batch-modal228,.lease-rate-modal224){max-height:calc(100dvh - 88px)!important}
+}

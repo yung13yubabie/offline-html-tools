@@ -1,4 +1,5 @@
 /* Shared client folders and compact record details for cases and contracts. */
+const compareClient243=new Intl.Collator('zh-Hant',{numeric:true}).compare;
 function recordFacts220(facts) {
  const values=facts.filter(([,value])=>value&&String(value).trim()&&value!=='—');
  if(!values.length)return '';
@@ -100,7 +101,7 @@ function clientFolders222({host,pager,runtime,matched,all,kind,columns,makeRow,r
  const otherKind=kind==='案件'?'合約':'案件';
  const folders=[...groups].sort(([a],[b])=>{
   const label=id=>clients.get(id)?.code||clients.get(id)?.name||id;
-  return label(a).localeCompare(label(b),'zh-Hant',{numeric:true})||a.localeCompare(b);
+  return compareClient243(label(a),label(b))||a.localeCompare(b);
  });
  const revealIds=runtime.revealIds;
  if(revealIds?.size){
@@ -190,6 +191,6 @@ function recordPage220(host,runtime,total,render,name) {
  });
 }
 function recordClientOptions220(selected) {
- return state.clients.slice().sort((a,b)=>String(a.code||a.name||'').localeCompare(String(b.code||b.name||''),'zh-Hant',{numeric:true}))
+ return state.clients.slice().sort((a,b)=>compareClient243(a.code||a.name||'',b.code||b.name||''))
   .map(client=>`<option value="${esc(client.id)}" ${client.id===selected?'selected':''}>${esc([client.code,client.name].filter(Boolean).join(' · '))}</option>`).join('');
 }

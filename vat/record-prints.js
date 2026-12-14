@@ -23,8 +23,8 @@ const recordPrints232={
     record.title,contractTypeName220(record.categoryId),
     contractStatus220[contractEngine220.status(record,today,successors.has(record.id))][0],
     record.startDate?fmtDate(record.startDate):'—',fmtDate(record.endDate),
-    record.lease?.steps.length?leaseRentDisplay225(record,today).value:'—',
-    record.lease?.deposit!=null?leaseMoney224(record.lease.deposit):'—',record.rental?.address||'—',isRent240(record)?lessorLabel240(record):'—',record.rental?.name||'—'
+    !contractEngine220.owned(record)&&record.lease?.steps.length?leaseRentDisplay225(record,today).value:'—',
+    !contractEngine220.owned(record)&&record.lease?.deposit!=null?leaseMoney224(record.lease.deposit):'—',record.rental?.address||'—',isRent240(record)?lessorLabel240(record):'—',contractEngine220.owned(record)?'—':record.rental?.name||'—'
    ]}));
   }
  }
@@ -33,12 +33,18 @@ const recordPrints232={
 const recordDetailGroups239=[['identity','客戶聯絡及地址、出租方聯絡'],['basic','基本資料與提醒'],['progress','案件進度'],['rental','出租方與租賃地址'],['money','租金、調租與押金'],['review','實際給付與核對'],['note','備註及更新']];
 const recordDetailChoices239={casesDetail:new Set(['basic','progress','note']),contractsDetail:new Set(['basic','rental','money','review','note'])};
 const recordDetailScopeGroups239=scope=>scope==='casesDetail'?['identity','basic','progress','note']:['identity','basic','rental','money','review','note'];
+function onlyOwned243(clientId){
+ const records=contracts220().filter(row=>!clientId||row.clientId===clientId);
+ return records.length>0&&records.every(contractEngine220.owned);
+}
 function vatRecordPrintMount239(){
  const root=document.createElement('fieldset');root.id='pdfDetailFields239';root.hidden=true;$('#pdfRecordClientField232').after(root);
  function sync(){const scope=$('#pdfScope').value,selected=recordDetailChoices239[scope];root.hidden=!selected;if(!selected)return;
-  root.innerHTML='<legend>完整明細項目（可選）</legend>'+recordDetailGroups239.filter(([key])=>recordDetailScopeGroups239(scope).includes(key)).map(([key,label])=>'<label><input type="checkbox" data-detail-group239="'+key+'" value="'+(selected.has(key)?'1':'0')+'" '+(selected.has(key)?'checked':'')+'>'+esc(label)+'</label>').join('');
+  const self=scope==='contractsDetail'&&onlyOwned243($('#pdfRecordClient232').value);
+  root.innerHTML='<legend>完整明細項目（可選）</legend>'+recordDetailGroups239.filter(([key])=>recordDetailScopeGroups239(scope).includes(key)&&!(self&&['money','review'].includes(key))).map(([key,label])=>'<label><input type="checkbox" data-detail-group239="'+key+'" value="'+(selected.has(key)?'1':'0')+'" '+(selected.has(key)?'checked':'')+'>'+esc(label)+'</label>').join('');
  }
  root.addEventListener('change',event=>{const box=event.target.closest('[data-detail-group239]'),scope=$('#pdfScope').value,chosen=recordDetailChoices239[scope];if(!box||!chosen)return;if(box.checked)chosen.add(box.dataset.detailGroup239);else chosen.delete(box.dataset.detailGroup239);box.value=box.checked?'1':'0';pdfLayoutRender212();});
+ $('#pdfRecordClient232').addEventListener('change',sync);
  const before=togglePdfFields;togglePdfFields=function(){before();sync();};sync();
 }
 
@@ -55,19 +61,24 @@ function recordDetailRows239(scope){
    for(const entry of caseEngine219().progressInOrder(record)){add('進度 '+fmtDate(entry.date),entry.stage+(entry.note?'\n'+entry.note:''),'progress');}
   }else{
    add('類別',contractTypeName220(record.categoryId));add('到期日',fmtDate(record.endDate));add('到期提醒',contractEngine220.owned(record)?'自有免提醒':record.reminderEnabled?'提前 '+record.leadMonths+' 個月；'+(record.task||''):'未設定');
-   add('租賃地址',record.rental?.address||'—','rental');add('出租對象',isRent240(record)?lessorLabel240(record):'—','rental');add('出租方名稱',record.rental?.name||'—','rental');add('出租方聯絡',record.rental?.contact||'—','identity');
-   for(const step of record.lease?.steps||[])add('月租／調租 '+fmtDate(step.from),leaseMoney224(step.cents),'money');
-   add('押金本金',record.lease?.deposit==null?'—':leaseMoney224(record.lease.deposit),'money');
-   if(record.rental?.kind==='individual'){
-    add('預計給付','每月 '+(record.rentInstallments||1)+' 次','review');
-    for(const row of record.leasePayments||[]){const x=leaseWithholding238.calculate(row);add('實際給付 '+fmtDate(row.date),['給付 '+leaseMoney224(row.amount),'所得稅應扣 '+leaseMoney224(x.tax)+'／實扣 '+(row.taxActual==null?'待核對':leaseMoney224(row.taxActual)),'補充保費應扣 '+leaseMoney224(x.nhi)+'／實扣 '+(row.nhiActual==null?'待核對':leaseMoney224(row.nhiActual)),row.coverageMonths?.length?'租金歸屬 '+row.coverageMonths.join('、'):'租金歸屬未指定',row.note].filter(Boolean).join('；'),'review');
-     for(const [label,proof] of [['所得扣繳繳款書',row.taxDocument],['健保補充保費繳款單',row.nhiDocument]])if(proof)add(label+' '+fmtDate(row.date),[{'pending':'待核對','missing':'缺單','checked':'已核對'}[proof.status],proof.amount==null?'未填金額':leaseMoney224(proof.amount),proof.date?fmtDate(proof.date):'',proof.reference].filter(Boolean).join('；'),'review');}
+   if(contractEngine220.owned(record)){
+    add('據點地址',record.rental.address||'—','rental');
+    add('出租對象','自有','rental');
    }else{
-    for(const row of record.lease?.rentInvoices||[])add('多月發票 '+row.from+' ～ '+row.to,
-     [row.number,rentBasisLabel234(row.basis),row.actual==null?'待填實開總額':leaseMoney224(row.actual)].filter(Boolean).join('／'),'review');
-    for(const check of record.lease?.checks||[])add('整期核對 '+check.key,'租金 '+check.rentStatus+'／'+(check.rentActual==null?'—':leaseMoney224(check.rentActual))+'；押息 '+check.interestStatus+'／'+(check.interestActual==null?'—':leaseMoney224(check.interestActual)),'review');
-    for(const row of record.lease?.rentMonths||[])add('月租核對 '+row.key,(row.status==='issued'?'已開':'未開')+'／'+(row.actual==null?'—':leaseMoney224(row.actual))+'／'+rentBasisLabel234(row.basis),'review');
-    for(const row of record.lease?.interestChecks||[])add('押息核對 '+row.key,(row.charged?'計息':'不計息')+'／'+row.status+'／'+(row.actual==null?'—':leaseMoney224(row.actual)),'review');
+    add('租賃地址',record.rental?.address||'—','rental');add('出租對象',isRent240(record)?lessorLabel240(record):'—','rental');add('出租方名稱',record.rental?.name||'—','rental');add('出租方聯絡',record.rental?.contact||'—','identity');
+    for(const step of record.lease?.steps||[])add('月租／調租 '+fmtDate(step.from),leaseMoney224(step.cents),'money');
+    add('押金本金',record.lease?.deposit==null?'—':leaseMoney224(record.lease.deposit),'money');
+    if(record.rental?.kind==='individual'){
+     add('預計給付','每月 '+(record.rentInstallments||1)+' 次','review');
+     for(const row of record.leasePayments||[]){const x=leaseWithholding238.calculate(row);add('實際給付 '+fmtDate(row.date),['給付 '+leaseMoney224(row.amount),'所得稅應扣 '+leaseMoney224(x.tax)+'／實扣 '+(row.taxActual==null?'待核對':leaseMoney224(row.taxActual)),'補充保費應扣 '+leaseMoney224(x.nhi)+'／實扣 '+(row.nhiActual==null?'待核對':leaseMoney224(row.nhiActual)),row.coverageMonths?.length?'租金歸屬 '+row.coverageMonths.join('、'):'租金歸屬未指定',row.note].filter(Boolean).join('；'),'review');
+      for(const [label,proof] of [['所得扣繳繳款書',row.taxDocument],['健保補充保費繳款單',row.nhiDocument]])if(proof)add(label+' '+fmtDate(row.date),[{'pending':'待核對','missing':'缺單','checked':'已核對'}[proof.status],proof.amount==null?'未填金額':leaseMoney224(proof.amount),proof.date?fmtDate(proof.date):'',proof.reference].filter(Boolean).join('；'),'review');}
+    }else{
+     for(const row of record.lease?.rentInvoices||[])add('多月發票 '+row.from+' ～ '+row.to,
+      [row.number,rentBasisLabel234(row.basis),row.actual==null?'待填實開總額':leaseMoney224(row.actual)].filter(Boolean).join('／'),'review');
+     for(const check of record.lease?.checks||[])add('整期核對 '+check.key,'租金 '+check.rentStatus+'／'+(check.rentActual==null?'—':leaseMoney224(check.rentActual))+'；押息 '+check.interestStatus+'／'+(check.interestActual==null?'—':leaseMoney224(check.interestActual)),'review');
+     for(const row of record.lease?.rentMonths||[])add('月租核對 '+row.key,(row.status==='issued'?'已開':'未開')+'／'+(row.actual==null?'—':leaseMoney224(row.actual))+'／'+rentBasisLabel234(row.basis),'review');
+     for(const row of record.lease?.interestChecks||[])add('押息核對 '+row.key,(row.charged?'計息':'不計息')+'／'+row.status+'／'+(row.actual==null?'—':leaseMoney224(row.actual)),'review');
+    }
    }
   }
   add('備註',record.note||'—','note');add('最後更新',record.updatedAt?fmtDateTime(record.updatedAt):'—','note');
@@ -85,13 +96,16 @@ function recordPrintPages232(scope,clientId,orientation){
  const records=rows().filter(({record})=>!clientId||record.clientId===clientId)
   .sort((a,b)=>a.date.localeCompare(b.date)||a.record.title.localeCompare(b.record.title,'zh-Hant')||a.record.id.localeCompare(b.record.id));
  const pageSize=scope.endsWith('Detail')?(orientation==='landscape'?5:8):(orientation==='landscape'?12:16),total=Math.max(1,Math.ceil(records.length/pageSize));
- const heading=headings.map(label=>`<th>${esc(label)}</th>`).join('');
+ const self=scope==='contracts'&&onlyOwned243(clientId);
+ const columns=headings.map((label,i)=>[label,i]).filter(([label])=>!self||!['月租金額','押金金額','出租方名稱'].includes(label));
+ const heading=columns.map(([label])=>`<th>${esc(label)}</th>`).join('');
  return Array.from({length:total},(_,index)=>{
   const page=index+1;
   const body=records.slice(index*pageSize,page*pageSize).map(({record,values})=>{
    const client=clientById(record.clientId);
-   return `<tr class="pdf-row">${[client?.code||'—',client?.name||'—',...values].map(value=>`<td>${esc(value)}</td>`).join('')}</tr>`;
-  }).join('')||`<tr><td colspan="${headings.length}">沒有符合條件的資料</td></tr>`;
+   const cells=[client?.code||'—',client?.name||'—',...values];
+   return `<tr class="pdf-row">${columns.map(([,i])=>`<td>${esc(cells[i])}</td>`).join('')}</tr>`;
+  }).join('')||`<tr><td colspan="${columns.length}">沒有符合條件的資料</td></tr>`;
   return `<div class="pdf-page">
    <div class="pdf-head pdf-head-balanced"><div class="pdf-title">${esc(title)}</div>
    <div class="pdf-head-meta"><div class="pdf-meta-item"><span class="pdf-meta-label">匯出日期</span><span class="pdf-meta-value">${esc(fmtDate(localDate()))}</span></div>
