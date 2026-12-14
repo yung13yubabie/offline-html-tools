@@ -30,9 +30,9 @@ const recordPrints232={
  }
 };
 /* Separate long-form scopes; group choices affect only report output. */
-const recordDetailGroups239=[['identity','客戶聯絡及地址、出租方聯絡'],['basic','基本資料與提醒'],['progress','案件進度'],['rental','出租方與租賃地址'],['money','租金、調租與押金'],['review','實際給付與核對'],['note','備註及更新']];
+const recordDetailGroups239=[['identity','客戶聯絡及地址、出租方聯絡'],['basic','基本資料與提醒'],['progress','案件進度'],['rental','出租方與租賃地址'],['ownedCheck','自有租金核對'],['money','租金、調租與押金'],['review','實際給付與核對'],['note','備註及更新']];
 const recordDetailChoices239={casesDetail:new Set(['basic','progress','note']),contractsDetail:new Set(['basic','rental','money','review','note'])};
-const recordDetailScopeGroups239=scope=>scope==='casesDetail'?['identity','basic','progress','note']:['identity','basic','rental','money','review','note'];
+const recordDetailScopeGroups239=scope=>scope==='casesDetail'?['identity','basic','progress','note']:['identity','basic','rental','ownedCheck','money','review','note'];
 function onlyOwned243(clientId){
  const records=contracts220().filter(row=>!clientId||row.clientId===clientId);
  return records.length>0&&records.every(contractEngine220.owned);
@@ -40,8 +40,9 @@ function onlyOwned243(clientId){
 function vatRecordPrintMount239(){
  const root=document.createElement('fieldset');root.id='pdfDetailFields239';root.hidden=true;$('#pdfRecordClientField232').after(root);
  function sync(){const scope=$('#pdfScope').value,selected=recordDetailChoices239[scope];root.hidden=!selected;if(!selected)return;
-  const self=scope==='contractsDetail'&&onlyOwned243($('#pdfRecordClient232').value);
-  root.innerHTML='<legend>完整明細項目（可選）</legend>'+recordDetailGroups239.filter(([key])=>recordDetailScopeGroups239(scope).includes(key)&&!(self&&['money','review'].includes(key))).map(([key,label])=>'<label><input type="checkbox" data-detail-group239="'+key+'" value="'+(selected.has(key)?'1':'0')+'" '+(selected.has(key)?'checked':'')+'>'+esc(label)+'</label>').join('');
+  const client=$('#pdfRecordClient232').value,self=scope==='contractsDetail'&&onlyOwned243(client);
+  const canCheck=contracts220().some(r=>(!client||r.clientId===client)&&contractEngine220.owned(r)&&r.ownedRent244?.enabled&&r.ownedRent244.rows.length);
+  root.innerHTML='<legend>完整明細項目（可選）</legend>'+recordDetailGroups239.filter(([key])=>recordDetailScopeGroups239(scope).includes(key)&&(key!=='ownedCheck'||canCheck)&&!(self&&['money','review'].includes(key))).map(([key,label])=>'<label><input type="checkbox" data-detail-group239="'+key+'" value="'+(selected.has(key)?'1':'0')+'" '+(selected.has(key)?'checked':'')+'>'+esc(label)+'</label>').join('');
  }
  root.addEventListener('change',event=>{const box=event.target.closest('[data-detail-group239]'),scope=$('#pdfScope').value,chosen=recordDetailChoices239[scope];if(!box||!chosen)return;if(box.checked)chosen.add(box.dataset.detailGroup239);else chosen.delete(box.dataset.detailGroup239);box.value=box.checked?'1':'0';pdfLayoutRender212();});
  $('#pdfRecordClient232').addEventListener('change',sync);
@@ -64,6 +65,7 @@ function recordDetailRows239(scope){
    if(contractEngine220.owned(record)){
     add('據點地址',record.rental.address||'—','rental');
     add('出租對象','自有','rental');
+    if(record.ownedRent244?.enabled)for(const r of record.ownedRent244.rows)add(r.month+' 租金','應付 '+leaseMoney224(r.due)+'，實付 '+leaseMoney224(r.paid)+'，'+rentDifference244(r),'ownedCheck');
    }else{
     add('租賃地址',record.rental?.address||'—','rental');add('出租對象',isRent240(record)?lessorLabel240(record):'—','rental');add('出租方名稱',record.rental?.name||'—','rental');add('出租方聯絡',record.rental?.contact||'—','identity');
     for(const step of record.lease?.steps||[])add('月租／調租 '+fmtDate(step.from),leaseMoney224(step.cents),'money');

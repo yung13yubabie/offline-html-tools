@@ -193,7 +193,7 @@ async function review(p,h){
  assert.equal(backup.data.contracts[0].title,'合成修訂商用租約');
  assert.deepEqual(backup.data.contracts[0].lease.steps,[{from:'2025-11-01',cents:2100000},{from:'2026-02-15',cents:2400000}]);
  assert.equal(backup.data.contracts[0].lease.deposit,12000000);
- assert.equal(backup.backupVersion,11);
+ assert.equal(backup.backupVersion,12);
  assert.deepEqual(backup.data.leaseRates.map(rate=>rate.id),['2025','2026']);
  assert.equal(backup.data.contracts[0].lease.rentMonths[0].actual,1950000);
  assert.deepEqual(backup.data.contracts[0].lease.interestChecks.map(row=>[row.key,row.status,row.actual]),[

@@ -99,14 +99,14 @@ async function selfOwned(p,h){
  const modal=p.locator('#modalRoot .modal');
  for(const width of [1440,390,320]){
   await p.setViewportSize({width,height:900});
-  assert.doesNotMatch(await modal.innerText(),money);
+  assert.doesNotMatch((await modal.innerText()).replace('啟用租金核對（選填）',''),money);
   assert(await modal.locator('.lease-tabs224').isHidden());
   assert(await modal.evaluate(el=>el.scrollWidth<=el.clientWidth+1));
   if(width===1440)await h.screenshot(p,'vat243-owned');
  }
  await p.setViewportSize({width:1440,height:900});
  await p.locator('#contract-lessorKind220').selectOption('company');assert(await modal.locator('.lease-tabs224').isVisible());
- await p.locator('#contract-lessorKind220').selectOption('owned');assert.doesNotMatch(await modal.innerText(),money);
+ await p.locator('#contract-lessorKind220').selectOption('owned');assert.doesNotMatch((await modal.innerText()).replace('啟用租金核對（選填）',''),money);
  await p.locator('#saveContract220').click();await modal.waitFor({state:'detached'});
  await nav(p,'pdf');
  const paper=p.locator('#pdfPaper217'),scope=p.locator('#pdfScope'),client=p.locator('#pdfRecordClient232');

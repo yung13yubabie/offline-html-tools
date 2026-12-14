@@ -1,0 +1,53 @@
+@media screen {
+ #officePane244[hidden],.picker244[hidden],.choices244 [hidden],.rent244[hidden],#rentBody244[hidden],#workFooter217.hidden{display:none!important}
+ #officePane244,.picker244,.rent244,#accountHost244{min-width:0;container-type:inline-size;overflow-wrap:anywhere}
+ #officePane244 h2{font-size:19px;margin:0 0 5px}
+ :is(#officePane244,.picker244,.rent244,#steps244) :is(.input,.select,label,.btn,.field){min-width:0;max-width:100%}
+ .bar244,.filters244,.choices244 label,.step244{display:flex;align-items:center;gap:10px}
+ .bar244{justify-content:space-between;flex-wrap:wrap;margin-block:14px}
+ .bar244>*{min-width:0;max-width:100%}
+ .bar244>.grow244{flex:1 1 22rem}
+ #officePane244 .card-b>.bar244{align-items:end;margin-top:0}
+ #officeBoard244{border-top:1px solid var(--line)}
+ #officeBoard244 progress{display:block;width:100%;accent-color:var(--brand);height:10px;border:0}
+ .filters244{flex-wrap:wrap;gap:5px}
+ #officeFind244{width:17rem;max-width:100%}
+ .filters244 [aria-pressed=true],.member244 [data-status=done]{color:var(--brand);background:var(--brand-soft);border-color:var(--brand)}
+ .member244 [data-status=doing]{border-inline-start:4px solid #c78a2c}
+ .member244{display:grid;grid-template-columns:minmax(0,1fr) 9rem 8rem;align-items:center;gap:10px;border-top:1px solid var(--line);padding:10px 4px}
+ .member244:hover,.choices244 label:hover{background:var(--panel2)}
+ .member244 small,.choices244 small{font-variant-numeric:tabular-nums;color:var(--muted)}
+ .member244 small{display:inline-block;min-width:6rem}
+ .choices244{max-height:min(36vh,340px);overflow:auto;border:1px solid var(--line);border-radius:8px}
+ .choices244 label{cursor:pointer;min-height:44px;padding:8px 12px;border-bottom:1px solid var(--line)}
+ .choices244 label:has(:checked){background:var(--brand-soft)}
+ .choices244 label span,.step244 .input{flex:1}
+ :is(.picker244,.step244,.rent244) input[type=checkbox]{width:18px;height:18px;accent-color:var(--brand);vertical-align:middle;flex-shrink:0}
+ .step244,.rent-row244{margin-bottom:10px}
+ .rent244{grid-column:1/-1;padding:12px;border:1px solid var(--line);border-radius:8px}
+ .rent-row244{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;align-items:center;border-top:1px solid var(--line);margin-top:12px;padding-top:12px}
+ .rent-row244 label{font-size:13px;color:var(--muted)}
+ .rent-row244 output{grid-column:span 2;font-weight:600}
+ .owned-summary244{display:block;color:var(--brand);white-space:normal}
+ #scopeEdit244{margin-top:6px}
+ #scopeHint244{padding:8px 10px;background:var(--brand-soft);color:var(--brand);border-radius:6px;margin:8px 0 0}
+ #officeBoard244 progress{appearance:none;border-radius:8px;background:var(--panel2);overflow:hidden}
+ #officeBoard244 progress::-webkit-progress-bar{background:var(--panel2)}
+ #officeBoard244 progress::-webkit-progress-value{background:var(--brand)}
+ #officeBoard244 progress::-moz-progress-bar{background:var(--brand)}
+ #workMainPane>#workModuleGrid.work-steps229>.btn{flex:1 1 130px}
+ #accountHost244 .accounting-detail-head{display:none}
+ #accountHost244 .accounting-section-head,#accountHost244 .accounting-batch-actions{flex-wrap:wrap;gap:8px}
+ #accountHost244 .table-wrap{max-width:100%;overflow:auto}
+ @container (max-width:580px){
+  .member244{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+  .member244>div,.rent-row244 label:first-child{grid-column:1/-1}
+  .rent-row244{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .rent-row244 output{grid-column:auto}
+  #officeFind244{width:100%}
+  #accountHost244 .accounting-overview{grid-template-columns:1fr}
+ }
+ @container (max-width:335px){
+  .rent-row244{grid-template-columns:minmax(0,1fr)}
+ }
+}

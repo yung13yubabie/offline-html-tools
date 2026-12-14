@@ -4,7 +4,7 @@
 <head>
 <meta charset="utf-8"/>
 <meta content="width=device-width, initial-scale=1" name="viewport"/>
-<title>營業稅工作台 v2.43.0</title>
+<title>營業稅工作台 v2.44.0</title>
 <style>
 :root{
   --bg:#f4f7fb;--panel:#ffffff;--panel2:#f8fbff;--text:#1f2a3a;--muted:#66758a;--line:#dbe4ee;
@@ -868,30 +868,30 @@ body:has(#modalRoot.show .cases-modal219) #toastWrap{z-index:90;pointer-events:n
 }
 /* Accounting and notification workspaces */
 @media screen {
- #view-accounting [hidden],#view-templates [hidden]{display:none!important}
- :is(#view-accounting,#view-templates) :is(button,summary,select,input,textarea):focus-visible{
+ :is(#view-accounting,#workPanel217-accounting) [hidden],#view-templates [hidden]{display:none!important}
+ :is(#view-accounting,#workPanel217-accounting,#view-templates) :is(button,summary,select,input,textarea):focus-visible{
   outline:2px solid var(--brand);outline-offset:2px
  }
- :is(#view-accounting,#view-templates) .operations-tabs{
+ :is(#view-accounting,#workPanel217-accounting,#view-templates) .operations-tabs{
   display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:0;
   padding:5px;border:1px solid var(--line);border-radius:7px;background:var(--panel2)
  }
- :is(#view-accounting,#view-templates) .operations-tabs button{
+ :is(#view-accounting,#workPanel217-accounting,#view-templates) .operations-tabs button{
   display:inline-flex;justify-content:center;align-items:center;gap:6px;min-height:36px;
   min-width:0;margin:0;padding:6px 10px;border:1px solid transparent;border-radius:5px;
   background:transparent;color:var(--muted);font-weight:650;white-space:normal
  }
- :is(#view-accounting,#view-templates) .operations-tabs button:hover{color:var(--text);background:var(--panel)}
- :is(#view-accounting,#view-templates) .operations-tabs [aria-pressed="true"]{
+ :is(#view-accounting,#workPanel217-accounting,#view-templates) .operations-tabs button:hover{color:var(--text);background:var(--panel)}
+ :is(#view-accounting,#workPanel217-accounting,#view-templates) .operations-tabs [aria-pressed="true"]{
   color:var(--brand);border-color:var(--line);background:var(--panel);box-shadow:0 1px 2px rgba(0,0,0,.06)
  }
  .operations-count{padding:0 5px;border-radius:4px;background:var(--panel3);font-variant-numeric:tabular-nums}
- #view-accounting .accounting-layout{gap:18px}
- #view-accounting .accounting-stats{gap:8px;margin-bottom:14px}
- #view-accounting .accounting-stats>.stat{min-height:74px;padding:8px 11px}
- #view-accounting .accounting-stats .stat-num{font-variant-numeric:tabular-nums}
- #view-accounting .accounting-stats .stat-sub{display:none}
- #view-accounting .accounting-client-pane{display:block;top:14px;padding:0}
+ :is(#view-accounting,#workPanel217-accounting) .accounting-layout{gap:18px}
+ :is(#view-accounting,#workPanel217-accounting) .accounting-stats{gap:8px;margin-bottom:14px}
+ :is(#view-accounting,#workPanel217-accounting) .accounting-stats>.stat{min-height:74px;padding:8px 11px}
+ :is(#view-accounting,#workPanel217-accounting) .accounting-stats .stat-num{font-variant-numeric:tabular-nums}
+ :is(#view-accounting,#workPanel217-accounting) .accounting-stats .stat-sub{display:none}
+ :is(#view-accounting,#workPanel217-accounting) .accounting-client-pane{display:block;top:14px;padding:0}
  :is(#accountingPicker223,#noticeLibrary223)>summary{
   cursor:pointer;padding:10px 12px;min-height:42px;line-height:1.5;
   overflow-wrap:anywhere;transition:background-color var(--motion-fast211,120ms)
@@ -904,51 +904,51 @@ body:has(#modalRoot.show .cases-modal219) #toastWrap{z-index:90;pointer-events:n
  #noticeLibrary223[open] #noticeLibrarySelection223{display:none}
  .accounting-client-filters{display:grid;gap:6px;padding:9px}
  /* One intrinsic-height track per customer. A scrollable flex column can shrink buttons below their content. */
- #view-accounting .accounting-client-list{
+ :is(#view-accounting,#workPanel217-accounting) .accounting-client-list{
   display:grid;grid-template-columns:minmax(0,1fr);grid-auto-rows:max-content;align-content:start;
   padding:2px 9px 10px;gap:6px;max-height:min(54dvh,34rem);overflow-y:auto;scrollbar-gutter:stable
  }
- #view-accounting .accounting-client-card{
+ :is(#view-accounting,#workPanel217-accounting) .accounting-client-card{
   display:grid;grid-template-columns:minmax(0,1fr);gap:7px;width:100%;min-width:0;height:auto;
   font:inherit;color:var(--text);text-align:left;padding:10px 11px;white-space:normal;
   border:1px solid var(--line);background:var(--panel)
  }
- #view-accounting .accounting-client-card:hover{border-color:var(--brand)}
- #view-accounting .accounting-client-card[aria-pressed=true]{
+ :is(#view-accounting,#workPanel217-accounting) .accounting-client-card:hover{border-color:var(--brand)}
+ :is(#view-accounting,#workPanel217-accounting) .accounting-client-card[aria-pressed=true]{
   background:var(--brand-soft);border-color:var(--brand);box-shadow:inset 3px 0 var(--brand)
  }
- #view-accounting .accounting-client-card .cc-top{
+ :is(#view-accounting,#workPanel217-accounting) .accounting-client-card .cc-top{
   display:grid;grid-template-columns:minmax(0,1fr) fit-content(42%);align-items:baseline;gap:10px
  }
- #view-accounting .accounting-client-card :is(.cc-name,.cc-code){min-width:0;overflow-wrap:anywhere;white-space:normal;line-height:1.5}
- #view-accounting .accounting-client-card .cc-code{text-align:right;font-variant-numeric:tabular-nums}
- #view-accounting .accounting-client-card .meta{display:flex;flex-wrap:wrap;gap:5px;margin:0}
- #view-accounting .accounting-detail-head{
+ :is(#view-accounting,#workPanel217-accounting) .accounting-client-card :is(.cc-name,.cc-code){min-width:0;overflow-wrap:anywhere;white-space:normal;line-height:1.5}
+ :is(#view-accounting,#workPanel217-accounting) .accounting-client-card .cc-code{text-align:right;font-variant-numeric:tabular-nums}
+ :is(#view-accounting,#workPanel217-accounting) .accounting-client-card .meta{display:flex;flex-wrap:wrap;gap:5px;margin:0}
+ :is(#view-accounting,#workPanel217-accounting) .accounting-detail-head{
   align-items:start;gap:8px;min-width:0;margin-bottom:10px;overflow-wrap:anywhere
  }
- #view-accounting .accounting-detail-name{font-size:21px;line-height:1.3}
- #view-accounting #accountingOverview223{
+ :is(#view-accounting,#workPanel217-accounting) .accounting-detail-name{font-size:21px;line-height:1.3}
+ :is(#view-accounting,#workPanel217-accounting) #accountingOverview223{
   display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:12px
  }
  #accountingOverview223>div{display:grid;gap:3px;padding:8px 10px;border-inline-start:2px solid var(--line);overflow-wrap:anywhere}
  #accountingOverview223>div>span{color:var(--muted);font-size:13px}
- #view-accounting .accounting-focus{margin-top:10px}
- #view-accounting .accounting-section{padding:0;border:0;min-width:0}
- #view-accounting .accounting-section-head{
+ :is(#view-accounting,#workPanel217-accounting) .accounting-focus{margin-top:10px}
+ :is(#view-accounting,#workPanel217-accounting) .accounting-section{padding:0;border:0;min-width:0}
+ :is(#view-accounting,#workPanel217-accounting) .accounting-section-head{
   padding:2px 0 8px;border:0;gap:8px;flex-wrap:wrap;margin:0
  }
- #view-accounting .accounting-section-head .tiny{display:none}
- #view-accounting .accounting-section-body{padding:0;min-width:0}
- #view-accounting .accounting-complete-hero{padding:12px;gap:10px;align-items:end;flex-wrap:wrap}
- #view-accounting .accounting-batch-actions{
+ :is(#view-accounting,#workPanel217-accounting) .accounting-section-head .tiny{display:none}
+ :is(#view-accounting,#workPanel217-accounting) .accounting-section-body{padding:0;min-width:0}
+ :is(#view-accounting,#workPanel217-accounting) .accounting-complete-hero{padding:12px;gap:10px;align-items:end;flex-wrap:wrap}
+ :is(#view-accounting,#workPanel217-accounting) .accounting-batch-actions{
   align-items:center;gap:6px;flex-wrap:wrap;margin:0 0 8px;padding:7px;background:var(--panel2);border-radius:5px
  }
  .accounting-selection223{font-size:13px;color:var(--muted);margin-inline:2px 4px;font-variant-numeric:tabular-nums}
- #view-accounting .accounting-doc-table{min-width:630px}
- #view-accounting .accounting-doc-table th,#view-accounting .accounting-doc-table td{padding:6px 8px}
- #view-accounting .accounting-doc-table td{overflow-wrap:anywhere}
- #view-accounting .accounting-doc-table td:has(input){text-align:center}
- #view-accounting input[type=checkbox],#view-templates input[type=checkbox]{accent-color:var(--brand)}
+ :is(#view-accounting,#workPanel217-accounting) .accounting-doc-table{min-width:630px}
+ :is(#view-accounting,#workPanel217-accounting) .accounting-doc-table th,:is(#view-accounting,#workPanel217-accounting) .accounting-doc-table td{padding:6px 8px}
+ :is(#view-accounting,#workPanel217-accounting) .accounting-doc-table td{overflow-wrap:anywhere}
+ :is(#view-accounting,#workPanel217-accounting) .accounting-doc-table td:has(input){text-align:center}
+ :is(#view-accounting,#workPanel217-accounting) input[type=checkbox],#view-templates input[type=checkbox]{accent-color:var(--brand)}
 
  #view-templates>.operations-tabs{margin-bottom:12px}
  #view-templates #templateManagePane>.template-workspace,
@@ -1090,36 +1090,14 @@ body:has(#modalRoot.show .cases-modal219) #toastWrap{z-index:90;pointer-events:n
  #view-templates #templateEditorCard .template-compose210 .textarea{min-height:184px!important}
 }
 @media screen and (max-width:1040px){
- #view-accounting .accounting-client-pane{position:static!important}
- #view-accounting .accounting-client-list{grid-template-columns:repeat(auto-fit,minmax(min(100%,225px),1fr));max-height:275px}
+ :is(#view-accounting,#workPanel217-accounting) .accounting-client-pane{position:static!important}
+ :is(#view-accounting,#workPanel217-accounting) .accounting-client-list{grid-template-columns:repeat(auto-fit,minmax(min(100%,225px),1fr));max-height:275px}
 }
 @media screen and (max-width:799px){
  #view-templates #templateManagePane>.template-workspace,#view-templates #templateReminderPane>.template-workspace{
   grid-template-columns:minmax(0,1fr);gap:9px
  }
- #view-accounting .accounting-stats>.stat{min-height:62px}
- #view-accounting .accounting-doc-table,#view-accounting .accounting-doc-table tbody{
-  display:block;width:100%;min-width:0
- }
- #view-accounting .accounting-doc-table thead{
-  position:absolute;width:1px;height:1px;clip-path:inset(50%);overflow:hidden
- }
- #view-accounting .accounting-doc-table tbody tr{
-  display:grid;grid-template-columns:22px minmax(0,1fr) auto;align-items:start;
-  gap:6px 8px;padding:8px
- }
- #view-accounting .accounting-doc-table tbody tr+tr{border-top:1px solid var(--line)}
- #view-accounting .accounting-doc-table td{border:0;padding:0;vertical-align:initial;min-width:0}
- #view-accounting .accounting-doc-table td:first-child{grid-column:1;grid-row:1}
- #view-accounting .accounting-doc-name{grid-column:2;grid-row:1}
- #view-accounting .accounting-row-status{grid-column:3;grid-row:1}
- #view-accounting :is(.accounting-row-note,.accounting-record-time,.accounting-source,.accounting-row-actions){
-  grid-column:2/-1
- }
- #view-accounting :is(.accounting-row-note,.accounting-row-actions):empty{display:none}
- #view-accounting .accounting-record-time::before{content:"記錄時間 ";color:var(--muted)}
- #view-accounting .accounting-row-actions{justify-self:end}
- #view-accounting .accounting-batch-actions:not(:has([data-acct-batch-action]:enabled)) [data-acct-batch-action]{display:none}
+ :is(#view-accounting,#workPanel217-accounting) .accounting-stats>.stat{min-height:62px}
  #view-templates .notice-compose-tabs223{display:flex;margin-bottom:8px}
  #view-templates #noticeCompose223[data-pane="write"] #noticePreview223,
  #view-templates #noticeCompose223[data-pane="preview"] #noticeWrite223{display:none}
@@ -1128,13 +1106,13 @@ body:has(#modalRoot.show .cases-modal219) #toastWrap{z-index:90;pointer-events:n
  #tplReminderRows .reminder-fields223{grid-template-columns:repeat(2,minmax(0,1fr))}
  #tplReminderRows .rem-fixed{grid-column:auto}
  #view-templates #exportTxtBtn{margin-inline-end:0}
- #view-accounting .accounting-stats{grid-template-columns:repeat(2,minmax(0,1fr))!important}
- #view-accounting #accountingOverview223{grid-template-columns:repeat(2,minmax(0,1fr))}
- #view-accounting #accountingOverview223>div:first-child{grid-column:1/-1}
- #view-accounting .accounting-client-list,#view-templates #notificationTypeList{max-height:220px}
+ :is(#view-accounting,#workPanel217-accounting) .accounting-stats{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+ :is(#view-accounting,#workPanel217-accounting) #accountingOverview223{grid-template-columns:repeat(2,minmax(0,1fr))}
+ :is(#view-accounting,#workPanel217-accounting) #accountingOverview223>div:first-child{grid-column:1/-1}
+ :is(#view-accounting,#workPanel217-accounting) .accounting-client-list,#view-templates #notificationTypeList{max-height:220px}
  #view-templates #templateCards{max-height:175px}
- :is(#view-accounting,#view-templates) .operations-tabs button{min-height:44px;flex:1 1 auto;font-size:14px}
- #view-templates :is(.type-item,#templateCards>.template-card),#view-accounting .accounting-client-card{min-height:44px}
+ :is(#view-accounting,#workPanel217-accounting,#view-templates) .operations-tabs button{min-height:44px;flex:1 1 auto;font-size:14px}
+ #view-templates :is(.type-item,#templateCards>.template-card),:is(#view-accounting,#workPanel217-accounting) .accounting-client-card{min-height:44px}
  #view-templates .operations-menu>summary,#view-templates .template-variable-tools210>summary{
   display:list-item;min-height:44px;align-content:center
  }
@@ -1145,7 +1123,7 @@ body:has(#modalRoot.show .cases-modal219) #toastWrap{z-index:90;pointer-events:n
  #view-templates #templateExportPane .export-grid{grid-template-columns:minmax(0,1fr)}
 }
 @media screen and (max-width:480px){
- #view-accounting .operations-tabs button{flex:1 1 calc(50% - 6px)}
+ :is(#view-accounting,#workPanel217-accounting) .operations-tabs button{flex:1 1 calc(50% - 6px)}
  #view-templates #noticeContextBar .context-grid,
  #view-templates #templateExportPane #exportFilters215,
  #view-templates #collectionFilter213{grid-template-columns:minmax(0,1fr)}
@@ -1154,7 +1132,37 @@ body:has(#modalRoot.show .cases-modal219) #toastWrap{z-index:90;pointer-events:n
  #tplReminderRows .reminder-fields223{grid-template-columns:minmax(0,1fr)}
 }
 @media (prefers-reduced-motion:reduce){
- :is(#view-accounting,#view-templates) :is(.type-item,.template-card,summary){transition:none!important}
+ :is(#view-accounting,#workPanel217-accounting,#view-templates) :is(.type-item,.template-card,summary){transition:none!important}
+}
+
+@media screen{
+ #accountingDetail{container-type:inline-size}
+ #accountingDetail .accounting-row-actions>.btn{white-space:nowrap;margin-bottom:3px}
+ #accountingDetail .accounting-doc-table th:last-child{width:108px!important}
+ @container (max-width:740px){
+ :is(#view-accounting,#workPanel217-accounting) .accounting-doc-table,:is(#view-accounting,#workPanel217-accounting) .accounting-doc-table tbody{
+  display:block;width:100%;min-width:0
+ }
+ :is(#view-accounting,#workPanel217-accounting) .accounting-doc-table thead{
+  position:absolute;width:1px;height:1px;clip-path:inset(50%);overflow:hidden
+ }
+ :is(#view-accounting,#workPanel217-accounting) .accounting-doc-table tbody tr{
+  display:grid;grid-template-columns:22px minmax(0,1fr) auto;align-items:start;
+  gap:6px 8px;padding:8px
+ }
+ :is(#view-accounting,#workPanel217-accounting) .accounting-doc-table tbody tr+tr{border-top:1px solid var(--line)}
+ :is(#view-accounting,#workPanel217-accounting) .accounting-doc-table td{border:0;padding:0;vertical-align:initial;min-width:0}
+ :is(#view-accounting,#workPanel217-accounting) .accounting-doc-table td:first-child{grid-column:1;grid-row:1}
+ :is(#view-accounting,#workPanel217-accounting) .accounting-doc-name{grid-column:2;grid-row:1}
+ :is(#view-accounting,#workPanel217-accounting) .accounting-row-status{grid-column:3;grid-row:1}
+ :is(#view-accounting,#workPanel217-accounting) :is(.accounting-row-note,.accounting-record-time,.accounting-source,.accounting-row-actions){
+  grid-column:2/-1
+ }
+ :is(#view-accounting,#workPanel217-accounting) :is(.accounting-row-note,.accounting-row-actions):empty{display:none}
+ :is(#view-accounting,#workPanel217-accounting) .accounting-record-time::before{content:"記錄時間 ";color:var(--muted)}
+ :is(#view-accounting,#workPanel217-accounting) .accounting-row-actions{justify-self:end}
+ :is(#view-accounting,#workPanel217-accounting) .accounting-batch-actions:not(:has([data-acct-batch-action]:enabled)) [data-acct-batch-action]{display:none}
+ }
 }
 /* Date tracks and financial review for the offline case and lease workspaces. */
 .record-item220:has([data-record-toggle222][aria-expanded=true]) .record-row220{
@@ -2464,6 +2472,59 @@ body:has(#modalRoot.show .cases-modal219) #toastWrap{z-index:90;pointer-events:n
  }
  #modalRoot :is(.contract-modal220,.lease-batch-modal228,.lease-rate-modal224){max-height:calc(100dvh - 88px)!important}
 }
+@media screen {
+ #officePane244[hidden],.picker244[hidden],.choices244 [hidden],.rent244[hidden],#rentBody244[hidden],#workFooter217.hidden{display:none!important}
+ #officePane244,.picker244,.rent244,#accountHost244{min-width:0;container-type:inline-size;overflow-wrap:anywhere}
+ #officePane244 h2{font-size:19px;margin:0 0 5px}
+ :is(#officePane244,.picker244,.rent244,#steps244) :is(.input,.select,label,.btn,.field){min-width:0;max-width:100%}
+ .bar244,.filters244,.choices244 label,.step244{display:flex;align-items:center;gap:10px}
+ .bar244{justify-content:space-between;flex-wrap:wrap;margin-block:14px}
+ .bar244>*{min-width:0;max-width:100%}
+ .bar244>.grow244{flex:1 1 22rem}
+ #officePane244 .card-b>.bar244{align-items:end;margin-top:0}
+ #officeBoard244{border-top:1px solid var(--line)}
+ #officeBoard244 progress{display:block;width:100%;accent-color:var(--brand);height:10px;border:0}
+ .filters244{flex-wrap:wrap;gap:5px}
+ #officeFind244{width:17rem;max-width:100%}
+ .filters244 [aria-pressed=true],.member244 [data-status=done]{color:var(--brand);background:var(--brand-soft);border-color:var(--brand)}
+ .member244 [data-status=doing]{border-inline-start:4px solid #c78a2c}
+ .member244{display:grid;grid-template-columns:minmax(0,1fr) 9rem 8rem;align-items:center;gap:10px;border-top:1px solid var(--line);padding:10px 4px}
+ .member244:hover,.choices244 label:hover{background:var(--panel2)}
+ .member244 small,.choices244 small{font-variant-numeric:tabular-nums;color:var(--muted)}
+ .member244 small{display:inline-block;min-width:6rem}
+ .choices244{max-height:min(36vh,340px);overflow:auto;border:1px solid var(--line);border-radius:8px}
+ .choices244 label{cursor:pointer;min-height:44px;padding:8px 12px;border-bottom:1px solid var(--line)}
+ .choices244 label:has(:checked){background:var(--brand-soft)}
+ .choices244 label span,.step244 .input{flex:1}
+ :is(.picker244,.step244,.rent244) input[type=checkbox]{width:18px;height:18px;accent-color:var(--brand);vertical-align:middle;flex-shrink:0}
+ .step244,.rent-row244{margin-bottom:10px}
+ .rent244{grid-column:1/-1;padding:12px;border:1px solid var(--line);border-radius:8px}
+ .rent-row244{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;align-items:center;border-top:1px solid var(--line);margin-top:12px;padding-top:12px}
+ .rent-row244 label{font-size:13px;color:var(--muted)}
+ .rent-row244 output{grid-column:span 2;font-weight:600}
+ .owned-summary244{display:block;color:var(--brand);white-space:normal}
+ #scopeEdit244{margin-top:6px}
+ #scopeHint244{padding:8px 10px;background:var(--brand-soft);color:var(--brand);border-radius:6px;margin:8px 0 0}
+ #officeBoard244 progress{appearance:none;border-radius:8px;background:var(--panel2);overflow:hidden}
+ #officeBoard244 progress::-webkit-progress-bar{background:var(--panel2)}
+ #officeBoard244 progress::-webkit-progress-value{background:var(--brand)}
+ #officeBoard244 progress::-moz-progress-bar{background:var(--brand)}
+ #workMainPane>#workModuleGrid.work-steps229>.btn{flex:1 1 130px}
+ #accountHost244 .accounting-detail-head{display:none}
+ #accountHost244 .accounting-section-head,#accountHost244 .accounting-batch-actions{flex-wrap:wrap;gap:8px}
+ #accountHost244 .table-wrap{max-width:100%;overflow:auto}
+ @container (max-width:580px){
+  .member244{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+  .member244>div,.rent-row244 label:first-child{grid-column:1/-1}
+  .rent-row244{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .rent-row244 output{grid-column:auto}
+  #officeFind244{width:100%}
+  #accountHost244 .accounting-overview{grid-template-columns:1fr}
+ }
+ @container (max-width:335px){
+  .rent-row244{grid-template-columns:minmax(0,1fr)}
+ }
+}
 </style>
 <!-- VAT_WORKSPACE_STYLE_END -->
 </head>
@@ -2473,7 +2534,7 @@ body:has(#modalRoot.show .cases-modal219) #toastWrap{z-index:90;pointer-events:n
 <div class="brand-wrap">
 <div aria-hidden="true" class="brand-mark"></div>
 <div class="brand-block">
-<div class="brand">營業稅工作台 <small>v2.43.0</small></div>
+<div class="brand">營業稅工作台 <small>v2.44.0</small></div>
 <div class="brand-sub">離線單檔｜稅務待辦、通知、日曆與 PDF 匯出</div>
 </div>
 </div>
@@ -2496,7 +2557,7 @@ body:has(#modalRoot.show .cases-modal219) #toastWrap{z-index:90;pointer-events:n
 <button class="nav-btn" data-view="contracts" aria-label="租約與合約"><span class="nav-icon"><svg aria-hidden="true" fill="none" height="18" stroke="currentColor" stroke-width="1.6" viewBox="0 0 24 24" width="18"><path d="M8 3h7l4 4v14H5V3h3M14 3v5h5M8 12h8M8 16h5"/></svg></span><span>租約與合約</span></button>
 <button class="nav-btn" data-view="clients"><span class="nav-icon"><svg aria-hidden="true" fill="none" height="18" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.6" viewbox="0 0 24 24" width="18"><circle cx="9" cy="8" r="3"></circle><path d="M3 21v-3a6 6 0 0 1 12 0v3M17 5a3 3 0 0 1 0 6M21 21v-3a6 6 0 0 0-3-5"></path></svg></span><span>客戶庫</span></button>
 <button class="nav-btn" data-view="work"><span class="nav-icon"><svg aria-hidden="true" fill="none" height="18" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.6" viewbox="0 0 24 24" width="18"><rect height="14" rx="2" width="18" x="3" y="7"></rect><path d="M8 7V3h8v4M3 12h18M10 12v3h4v-3"></path></svg></span><span>本期工作</span></button>
-<button class="nav-btn" data-view="accounting"><span class="nav-icon"><svg aria-hidden="true" fill="none" height="18" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.6" viewbox="0 0 24 24" width="18"><rect height="20" rx="2" width="14" x="5" y="2"></rect><path d="M8 6h8M8 11h1M12 11h1M16 11h.1M8 15h1M12 15h1M16 15h.1M8 19h1M12 19h1M16 19h.1"></path></svg></span><span>帳務處理</span></button>
+<button class="nav-btn" data-view="accounting"><span class="nav-icon"><svg aria-hidden="true" fill="none" height="18" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.6" viewbox="0 0 24 24" width="18"><rect height="20" rx="2" width="14" x="5" y="2"></rect><path d="M8 6h8M8 11h1M12 11h1M16 11h.1M8 15h1M12 15h1M16 15h.1M8 19h1M12 19h1M16 19h.1"></path></svg></span><span>帳務總覽</span></button>
 <button class="nav-btn" data-view="templates"><span class="nav-icon"><svg aria-hidden="true" fill="none" height="18" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.6" viewbox="0 0 24 24" width="18"><rect height="14" rx="2" width="18" x="3" y="5"></rect><path d="m3 6 9 7 9-7"></path></svg></span><span>通知／模板</span></button>
 <div class="side-divider"></div>
 <div class="nav-section-label">輸出與管理</div>
@@ -2565,7 +2626,8 @@ body:has(#modalRoot.show .cases-modal219) #toastWrap{z-index:90;pointer-events:n
 <section class="view" id="view-work" data-review-id="vat-workbench-view-work" data-review-name="本期工作">
 <div class="page-head"><div><h1 class="page-title">本期工作</h1><div class="page-sub" id="workPeriodLabel">請先建立或選擇期別。</div></div><div class="actions"><button class="btn" id="periodManageBtn">期別管理</button></div></div>
 <div id="workCommonSettings" class="work-period-summary229" aria-label="期別摘要" data-review-id="vat-workbench-workCommonSettings" data-review-name="期別摘要"></div>
-<div class="tabs work-tabs"><button class="tab work-tab active" id="workMainTab">本期工作</button><button class="tab work-tab" id="preShipTab">前期寄送</button><button aria-controls="feeSearchPane211" class="tab work-tab" id="feeSearchTab211" type="button">費用搜尋</button></div>
+<div class="tabs work-tabs"><button class="tab work-tab active" id="workMainTab">本期工作</button><button class="tab work-tab" type="button" id="officeTab244" aria-controls="officePane244">事務所交辦</button><button class="tab work-tab" id="preShipTab">前期寄送</button><button aria-controls="feeSearchPane211" class="tab work-tab" id="feeSearchTab211" type="button">費用搜尋</button></div>
+<section id="officePane244" hidden></section>
 <div id="workMainPane">
 <div id="workSaveParking211" hidden><button class="btn primary" id="saveWorkBtn" disabled>儲存</button></div>
 <div class="work-layout">
@@ -2750,7 +2812,7 @@ body:has(#modalRoot.show .cases-modal219) #toastWrap{z-index:90;pointer-events:n
 <div class="toast-wrap" id="toastWrap"></div>
 <script>
 (()=>{'use strict';
-const APP_VERSION='2.43.0', BACKUP_VERSION=11, DB_NAME='VAT_WORKBENCH_DB', DB_VERSION=7;
+const APP_VERSION='2.44.0', BACKUP_VERSION=12, DB_NAME='VAT_WORKBENCH_DB', DB_VERSION=8;
 const vatSampleTiers={small:{label:'少量',clients:6,depth:1},medium:{label:'中量',clients:30,depth:2},large:{label:'大量',clients:120,depth:3}};
 const vatSampleQuery=new URLSearchParams(location.hash.slice(1));
 const vatSampleTier=Object.hasOwn(vatSampleTiers,vatSampleQuery.get('vatSample'))?vatSampleQuery.get('vatSample'):'';
@@ -2761,7 +2823,7 @@ const vatPrefs=vatSampleTier?{
 }:{
  getItem:key=>localStorage.getItem(key),setItem:(key,value)=>localStorage.setItem(key,value)
 };
-const STORES=['clients','periods','periodClients','notificationTypes','templates','notifications','calendarNotes','calendarHistory','completed','settings','laws','workTasks','cases','contracts','contractCategories','leaseRates'];
+const STORES=['clients','periods','periodClients','notificationTypes','templates','notifications','calendarNotes','calendarHistory','completed','settings','laws','workTasks','cases','contracts','contractCategories','leaseRates','officeRequests'];
 const PERIOD_SLOTS=[['01','1–2 月',3,15],['02','3–4 月',5,15],['03','5–6 月',7,15],['04','7–8 月',9,15],['05','9–10 月',11,15],['06','11–12 月',1,15]];
 const TEMPLATE_TYPES=[['receiptAsk','詢問收發票時間'],['dispatchReminder','最晚寄出提醒'],['firstBilling','首次請款'],['finalRemit','最後匯款日']];
 const EVENT_LABELS={appointment:'今天預約收發票',dispatch:'今天是最晚寄出日',unreceived:'到預約日仍未收到發票',firstBilling:'今天需要發首次請款通知',reminder:'今天是款項提醒節點',remitDue:'今天是最晚匯款日',unpaid:'尚未全額付款',taxUnpaid:'尚未繳納營業稅',overdue:'已經逾期',lateCharge:'已產生滯納金／利息'};
@@ -3337,7 +3399,7 @@ async function ensureNotificationModel(){
   state.templates=(await getAll('templates')).map(x=>({...x,typeId:x.typeId||x.id,enabled:x.enabled!==false,remindersEnabled:!!x.remindersEnabled,reminders:Array.isArray(x.reminders)?x.reminders:[]}));
   if(!state.selectedNotificationTypeId||!state.notificationTypes.some(x=>x.id===state.selectedNotificationTypeId))state.selectedNotificationTypeId=state.notificationTypes[0]?.id||null;
   const typeTemplates=state.templates.filter(x=>x.typeId===state.selectedNotificationTypeId);
-  if(!state.selectedTemplateId||!state.templates.some(x=>x.id===state.selectedTemplateId))state.selectedTemplateId=typeTemplates[0]?.id||state.templates[0]?.id||null;
+  if(!state.selectedTemplateId||!state.templates.some(x=>x.id===state.selectedTemplateId))state.selectedTemplateId=typeTemplates[0]?.id||null;
   const selected=state.templates.find(x=>x.id===state.selectedTemplateId);if(selected){state.selectedNotificationTypeId=selected.typeId;state.templateType=selected.typeId}
 }
 function notificationTypeById(id){return state.notificationTypes.find(x=>x.id===id)}
@@ -3424,7 +3486,7 @@ function openCalendarNoteMore(id){const n=state.calendarNotes.find(x=>x.id===id)
 async function cleanCalendarMonth(key=state.calendarMonth){const notes=(state.calendarNotes||[]).filter(n=>n.date.startsWith(key)&&calendarSource230(n)==='note');if(!notes.length){toast('這個月份沒有記事');return}const title=calendarMonthTitle(key);if(!await confirm2('清理本月',`將刪除 ${title} 全部 ${notes.length} 筆記事。`,'繼續'))return;if(!await confirm2('再次確認',`確定刪除 ${notes.length} 筆記事？清理操作會留下紀錄。`,'確認清理'))return;await put('calendarHistory',{id:uid('calh'),noteId:'',action:'清理月份',month:key,count:notes.length,at:nowISO(),before:clone(notes),after:null,createdAt:nowISO(),updatedAt:nowISO()});for(const n of notes)await del('calendarNotes',n.id);await loadAll();closeCalendarDrawer();toast(`已清理 ${notes.length} 筆記事`)}
 function openCalendarHistory(){const rows=(state.calendarHistory||[]).slice().sort((a,b)=>String(b.at).localeCompare(String(a.at)));const html=rows.length?`<div style="max-height:480px;overflow:auto">${rows.map(h=>`<div class="history-item"><div class="strong small">${esc(h.action)}</div><div class="muted small">${fmtDateTime(h.at)}${h.month?`｜${esc(h.month)}`:''}${h.count!=null?`｜${h.count} 筆`:''}</div>${h.before&&!Array.isArray(h.before)?`<div class="small" style="margin-top:3px">${esc(h.before.content||'')}</div>`:''}</div>`).join('')}</div>`:'<div class="empty">尚無操作紀錄</div>';showModal('日曆記事操作紀錄',html,[{text:'關閉',value:false}],()=>{})}
 
-function renderNoticeBody(pc){const enabled=state.templates.filter(t=>t.enabled!==false&&notificationTypeById(t.typeId)?.enabled!==false),rows=state.notifications.filter(n=>n.periodClientId===pc.id).sort((a,b)=>b.sentAt.localeCompare(a.sentAt));return `<div class="actions" style="justify-content:flex-start;margin-bottom:8px">${enabled.map(t=>`<button class="btn small" data-notice-template="${esc(t.id)}">${esc(notificationTypeName(t.typeId))}｜${esc(t.name)}</button>`).join('')}</div>${rows.length?`<div class="table-wrap"><table><thead><tr><th>時間</th><th>類型</th><th>內容</th></tr></thead><tbody>${rows.map(n=>`<tr><td>${fmtDateTime(n.sentAt)}</td><td>${esc(noticeDisplayName(n))}</td><td style="white-space:pre-wrap">${esc(n.content)}</td></tr>`).join('')}</tbody></table></div>`:'<div class="muted small">尚無通知紀錄</div>'}`}
+function renderNoticeBody(pc){const enabled=state.templates.filter(t=>t.enabled!==false&&notificationTypeById(t.typeId)?.enabled!==false&&allowed244(t,pc.clientId)),rows=state.notifications.filter(n=>n.periodClientId===pc.id).sort((a,b)=>b.sentAt.localeCompare(a.sentAt));return `<div class="actions" style="justify-content:flex-start;margin-bottom:8px">${enabled.map(t=>`<button class="btn small" data-notice-template="${esc(t.id)}">${esc(notificationTypeName(t.typeId))}｜${esc(t.name)}</button>`).join('')}</div>${rows.length?`<div class="table-wrap"><table><thead><tr><th>時間</th><th>類型</th><th>內容</th></tr></thead><tbody>${rows.map(n=>`<tr><td>${fmtDateTime(n.sentAt)}</td><td>${esc(noticeDisplayName(n))}</td><td style="white-space:pre-wrap">${esc(n.content)}</td></tr>`).join('')}</tbody></table></div>`:'<div class="muted small">尚無通知紀錄</div>'}`}
 function bindWorkNoticeButtons(){$$('[data-notice-template]').forEach(b=>b.onclick=()=>{const tpl=templateById(b.dataset.noticeTemplate);if(!tpl)return;state.selectedTemplateId=tpl.id;state.selectedNotificationTypeId=tpl.typeId;state.templateTab='manage';switchView('templates')})}
 
 function setTemplateTab(tab){state.templateTab=tab;$$('[data-template-tab]').forEach(b=>b.classList.toggle('active',b.dataset.templateTab===tab));$('#templateManagePane').classList.toggle('hidden',tab!=='manage');$('#templateReminderPane').classList.toggle('hidden',tab!=='reminders');$('#templateExportPane').classList.toggle('hidden',tab!=='export');renderTemplates()}
@@ -3455,10 +3517,6 @@ async function saveTemplate(){
 }
 async function restoreBuiltInTemplate(){const t=selectedTemplate();if(!t?.builtIn)return;if(!await confirm2('還原內建模板',`確定將「${t.name}」還原為內建內容？`,'還原'))return;await put('templates',{...t,text:BUILTIN_TEMPLATE_TEXT[t.typeId]??'',updatedAt:nowISO()});templateDrafts223.delete(t.id);await loadAll();state.selectedTemplateId=t.id;toast('已還原內建模板')}
 async function deleteTemplate(){const t=selectedTemplate();if(!t||t.builtIn)return;if(!await confirm2('刪除模板',`確定刪除「${t.name}」？`,'刪除'))return;await del('templates',t.id);templateDrafts223.delete(t.id);await loadAll();state.selectedTemplateId=typeTemplates(state.selectedNotificationTypeId)[0]?.id||null;toast('模板已刪除')}
-function addNotificationType(){showModal('新增通知類型',`<div class="field"><label>名稱</label><input id="newTypeName" class="input" placeholder="例如：補件提醒"></div>`,[{text:'取消',value:false},{text:'建立',value:true,cls:'primary'}],async ok=>{if(!ok)return;const name=$('#newTypeName').value.trim();if(!name){toast('請輸入名稱');return}const nt={id:uid('nt'),name,builtIn:false,enabled:true,createdAt:nowISO(),updatedAt:nowISO()};await put('notificationTypes',nt);await loadAll();state.selectedNotificationTypeId=nt.id;state.selectedTemplateId=null;renderTemplates();toast('通知類型已建立')})}
-function editNotificationType(){const nt=notificationTypeById(state.selectedNotificationTypeId);if(!nt||nt.builtIn)return;showModal('重新命名通知類型',`<div class="field"><label>名稱</label><input id="editTypeName" class="input" value="${esc(nt.name)}"></div>`,[{text:'取消',value:false},{text:'儲存',value:true,cls:'primary'}],async ok=>{if(!ok)return;const name=$('#editTypeName').value.trim();if(!name)return;nt.name=name;nt.updatedAt=nowISO();await put('notificationTypes',nt);await loadAll();state.selectedNotificationTypeId=nt.id;renderTemplates();toast('名稱已更新')})}
-function addTemplate(){const nt=notificationTypeById(state.selectedNotificationTypeId);if(!nt)return;showModal('新增模板',`<div class="field"><label>模板名稱</label><input id="newTemplateName" class="input" placeholder="例如：一般版"></div>`,[{text:'取消',value:false},{text:'建立',value:true,cls:'primary'}],async ok=>{if(!ok)return;const name=$('#newTemplateName').value.trim();if(!name){toast('請輸入模板名稱');return}const t={id:uid('tpl'),typeId:nt.id,name,text:'',builtIn:false,enabled:true,remindersEnabled:false,reminders:[],createdAt:nowISO(),updatedAt:nowISO()};await put('templates',t);await loadAll();state.selectedNotificationTypeId=nt.id;state.selectedTemplateId=t.id;renderTemplates();toast('模板已建立')})}
-function duplicateTemplate(){const src=selectedTemplate();if(!src)return;showModal('複製成新模板',`<div class="field"><label>模板名稱</label><input id="dupTemplateName" class="input" value="${esc(src.name)} 副本"></div>`,[{text:'取消',value:false},{text:'複製',value:true,cls:'primary'}],async ok=>{if(!ok)return;const name=$('#dupTemplateName').value.trim();if(!name)return;const t={id:uid('tpl'),typeId:src.typeId,name,text:src.text||'',tone:noticeTone212(src),builtIn:false,enabled:true,remindersEnabled:!!src.remindersEnabled,reminders:clone(src.reminders||[]).map(r=>({...r,id:uid('rem')})),createdAt:nowISO(),updatedAt:nowISO()};await put('templates',t);await loadAll();state.selectedTemplateId=t.id;state.selectedNotificationTypeId=t.typeId;renderTemplates();toast('已建立新模板')})}
 async function copyNotice(){const pc=currentPC(),t=selectedTemplate();if(!pc){toast('請先在「本期工作」選擇客戶');return}if(!t)return;const content=$('#templatePreview').value;try{await navigator.clipboard.writeText(content)}catch{const ta=$('#templatePreview');ta.select();document.execCommand('copy')}const n={id:uid('notice'),periodId:pc.periodId,periodClientId:pc.id,type:t.typeId,typeId:t.typeId,templateId:t.id,content,sentAt:nowISO(),createdAt:nowISO(),updatedAt:nowISO()};await put('notifications',n);await loadAll();state.selectedTemplateId=t.id;state.selectedNotificationTypeId=t.typeId;toast('已複製訊息並保留紀錄')}
 
 function setReminderSwitch229(id,enabled,baseline){
@@ -3576,9 +3634,9 @@ function openTemplateReminderModal(id){
  };
 }
 function renderExportTemplates(){if(!$('#exportTemplateList'))return;const selected=new Set($$('.txt-template-choice:checked').map(x=>x.value));const types=state.notificationTypes.filter(nt=>nt.enabled!==false&&typeTemplates(nt.id).some(t=>t.enabled!==false));$('#exportTemplateList').innerHTML=types.map(nt=>`<div class="export-template-group"><div class="strong small" style="margin-bottom:6px">${esc(nt.name)}</div>${typeTemplates(nt.id).filter(t=>t.enabled!==false).map(t=>`<label class="check-row"><input class="txt-template-choice" type="checkbox" value="${esc(t.id)}" ${selected.has(t.id)?'checked':''}>${esc(t.name)}</label>`).join('')}</div>`).join('')||'<div class="empty">目前沒有可供選用的模板</div>';renderTxtClientOptions();$$('.txt-template-choice').forEach(x=>x.onchange=updateExportSummary);updateExportSummary()}
-function renderTxtClientOptions(){const p=currentPeriod(),sel=$('#txtClients');if(!sel)return;const selected=new Set([...sel.selectedOptions].map(o=>o.value)),q=($('#txtClientSearch')?.value||'').trim().toLowerCase();const pcs=p?pcForPeriod(p.id).filter(x=>!x.notApplicable&&(!q||[x.snapshot?.code,x.snapshot?.name].join(' ').toLowerCase().includes(q))):[];sel.innerHTML=pcs.map(pc=>`<option value="${esc(pc.id)}" ${selected.has(pc.id)?'selected':''}>${esc(pc.snapshot?.code||'')}｜${esc(pc.snapshot?.name||'')}</option>`).join('');sel.onchange=updateExportSummary;updateExportSummary()}
+function renderTxtClientOptions(){const p=currentPeriod(),sel=$('#txtClients');if(!sel)return;const selected=new Set([...sel.selectedOptions].map(o=>o.value)),q=($('#txtClientSearch')?.value||'').trim().toLowerCase();const pcs=p?exportRows244().filter(x=>!x.notApplicable&&(!q||[x.snapshot?.code,x.snapshot?.name].join(' ').toLowerCase().includes(q))):[];sel.innerHTML=pcs.map(pc=>`<option value="${esc(pc.id)}" ${selected.has(pc.id)?'selected':''}>${esc(pc.snapshot?.code||'')}｜${esc(pc.snapshot?.name||'')}</option>`).join('');sel.onchange=updateExportSummary;updateExportSummary()}
 function updateExportSummary(){if(!$('#exportTemplateSummary'))return;const tplIds=$$('.txt-template-choice:checked').map(x=>x.value),clientCount=$('#txtClients')?.selectedOptions?.length||0;$('#exportTemplateSummary').textContent=`已選 ${tplIds.length} 個模板｜${clientCount} 位客戶`;$('#exportFileHint').textContent=tplIds.length?`將產生：${tplIds.map(id=>{const t=templateById(id);return `${notificationTypeName(t?.typeId)}_${t?.name}.txt`}).join('、')}`:'每個模板會各自輸出一個 TXT'}
-function exportTemplateTxt(){const p=currentPeriod();if(!p){toast('請先選擇期別');return}const tplIds=$$('.txt-template-choice:checked').map(x=>x.value);if(!tplIds.length){toast('請至少選擇一個模板');return}const ids=[...($('#txtClients')?.selectedOptions||[])].map(o=>o.value),pcs=ids.map(id=>state.periodClients.find(x=>x.id===id)).filter(Boolean);if(!pcs.length){toast('請至少選擇一位客戶');return}const sep='\n\n----------------------------------------\n\n';for(const id of tplIds){const t=templateById(id);if(!t)continue;const content=pcs.map(pc=>applyTemplate(t.typeId,t.text||'',pc,p)).join(sep);downloadBlob(new Blob([content],{type:'text/plain;charset=utf-8'}),`${safeFileName(notificationTypeName(t.typeId))}_${safeFileName(t.name)}_${safeFileName(periodLabel(p))}_${localDate()}.txt`)}toast(`已輸出 ${tplIds.length} 份 TXT`)}
+function exportTemplateTxt(){const p=currentPeriod();if(!p){toast('請先選擇期別');return}const tplIds=$$('.txt-template-choice:checked').map(x=>x.value);if(!tplIds.length){toast('請至少選擇一個模板');return}const ids=[...($('#txtClients')?.selectedOptions||[])].map(o=>o.value),pcs=resolveNotice244(ids,exportRows244());if(!pcs.length){toast('請至少選擇一位客戶');return}const sep='\n\n----------------------------------------\n\n';let files=0;for(const id of tplIds){const t=templateById(id);if(!t)continue;const targets=pcs.filter(pc=>exportAllowed244(t,pc));if(!targets.length)continue;files++;const content=targets.map(pc=>applyTemplate(t.typeId,t.text||'',pc,p)).join(sep);downloadBlob(new Blob([content],{type:'text/plain;charset=utf-8'}),`${safeFileName(notificationTypeName(t.typeId))}_${safeFileName(t.name)}_${safeFileName(periodLabel(p))}_${localDate()}.txt`)}toast(files?`已輸出 ${files} 份 TXT`:'沒有符合條件的通知對象')}
 
 
 /* ===== v1.8 workflow overrides ===== */
@@ -3588,13 +3646,25 @@ applyTemplate=function(type,text,pc=currentPC(),p=currentPeriod()){if(!pc||!p)re
 latestReceivedAt=function(pc){const rows=(pc?.receiptStatusHistory||[]).filter(h=>h?.newStatus==='已收到'&&h.changedAt).sort((a,b)=>String(a.changedAt).localeCompare(String(b.changedAt)));if(rows.length)return rows[rows.length-1].changedAt;return receiptStatusName(pc)==='已收到'?(pc.updatedAt||''):''}
 
 function noticePCs(){return pcForPeriod().filter(x=>!x.notApplicable)}
-function noticeSelectedPC(){const pcs=noticePCs();if(!state.templatePCId||!pcs.some(x=>x.id===state.templatePCId))state.templatePCId=pcs[0]?.id||null;return state.periodClients.find(x=>x.id===state.templatePCId)||null}
-function renderNoticeContext(){if(!$('#noticeContextBar'))return;const pcs=noticePCs(),single=noticeSelectedPC();$('#noticeMode').value=state.noticeMode||'single';$('#noticeClientField').classList.toggle('hidden',state.noticeMode==='merge');$('#mergeSalutationField').classList.toggle('hidden',state.noticeMode!=='merge');$('#mergeClientsField').classList.toggle('hidden',state.noticeMode!=='merge');$('#noticeClient').innerHTML=pcs.map(pc=>`<option value="${esc(pc.id)}" ${pc.id===single?.id?'selected':''}>${esc(pc.snapshot?.code||'')}｜${esc(pc.snapshot?.name||'')}</option>`).join('');const selected=new Set(state.mergeClientIds||[]);$('#mergeClientPicker').innerHTML=pcs.map(pc=>`<label class="merge-choice"><input type="checkbox" class="merge-client-choice" value="${esc(pc.id)}" ${selected.has(pc.id)?'checked':''}>${esc(pc.snapshot?.code||'')}｜${esc(pc.snapshot?.name||'')}</label>`).join('')||'<div class="muted small">本期沒有客戶</div>';const suggestions=[...new Set(pcs.flatMap(pc=>(clientById(pc.clientId)?.contacts||pc.snapshot?.contacts||[]).map(contactDisplay)).filter(Boolean))];$('#mergeSalutationList').innerHTML=suggestions.map(x=>`<option value="${esc(x)}"></option>`).join('');$('#mergeSalutation').value=state.mergeSalutation||'';$$('.merge-client-choice').forEach(x=>x.onchange=()=>{state.mergeClientIds=$$('.merge-client-choice:checked').map(v=>v.value);refreshTemplatePreview()})}
-function mergedNoticeContent(type,text){const p=currentPeriod(),pcs=(state.mergeClientIds||[]).map(id=>state.periodClients.find(x=>x.id===id)).filter(Boolean);if(!p||!pcs.length)return'';const sal=String(state.mergeSalutation||'').trim(),clientText=String(text||'').split('\n').filter(line=>!line.includes('{聯繫人}')&&!line.includes('{聯繫電話}')).join('\n').trim(),hasClientToken=clientText.includes('{客戶}');const blocks=pcs.map(pc=>`${hasClientToken?'':`【${pc.snapshot?.name||''}】\n`}${applyTemplate(type,clientText,pc,p)}`);const total=pcs.reduce((a,pc)=>a+groupReceivableTotal(pc),0),outstanding=pcs.reduce((a,pc)=>a+debt(pc),0);return `${sal?sal+'您好：\n\n':''}${blocks.join('\n\n--------------------\n\n')}\n\n合計應收：${money(total)} 元\n目前尚欠：${money(outstanding)} 元`}
+function noticeSelectedPC(){const pcs=noticePCs();if(!state.templatePCId||!pcs.some(x=>x.id===state.templatePCId))state.templatePCId=pcs[0]?.id||null;return pcs.find(x=>x.id===state.templatePCId)||null}
+function renderNoticeContext(){if(!$('#noticeContextBar'))return;const pcs=noticePCs(),single=noticeSelectedPC(),allowed=new Set(pcs.map(pc=>pc.id));const kept=(state.mergeClientIds||[]).filter(id=>allowed.has(id));if(kept.length!==(state.mergeClientIds||[]).length)state.mergeSalutation='';state.mergeClientIds=kept;$('#noticeMode').value=state.noticeMode||'single';$('#noticeClientField').classList.toggle('hidden',state.noticeMode==='merge');$('#mergeSalutationField').classList.toggle('hidden',state.noticeMode!=='merge');$('#mergeClientsField').classList.toggle('hidden',state.noticeMode!=='merge');$('#noticeClient').innerHTML=pcs.map(pc=>`<option value="${esc(pc.id)}" ${pc.id===single?.id?'selected':''}>${esc(pc.snapshot?.code||'')}｜${esc(pc.snapshot?.name||'')}${pc.contactOnly244?'（跨期）':''}</option>`).join('');const selected=new Set(state.mergeClientIds||[]);$('#mergeClientPicker').innerHTML=pcs.map(pc=>`<label class="merge-choice"><input type="checkbox" class="merge-client-choice" value="${esc(pc.id)}" ${selected.has(pc.id)?'checked':''}>${esc(pc.snapshot?.code||'')}｜${esc(pc.snapshot?.name||'')}</label>`).join('')||'<div class="muted small">本期沒有客戶</div>';const suggestions=[...new Set(pcs.flatMap(pc=>(clientById(pc.clientId)?.contacts||pc.snapshot?.contacts||[]).map(contactDisplay)).filter(Boolean))];$('#mergeSalutationList').innerHTML=suggestions.map(x=>`<option value="${esc(x)}"></option>`).join('');$('#mergeSalutation').value=state.mergeSalutation||'';$$('.merge-client-choice').forEach(x=>x.onchange=()=>{state.mergeSalutation='';$('#mergeSalutation').value='';state.mergeClientIds=$$('.merge-client-choice:checked').map(v=>v.value);refreshTemplatePreview()})}
+function mergedNoticeContent(type,text){const p=currentPeriod(),pcs=resolveNotice244(state.mergeClientIds||[],noticePCs());if(!p||!pcs.length)return'';const sal=String(state.mergeSalutation||'').trim(),clientText=String(text||'').split('\n').filter(line=>!line.includes('{聯繫人}')&&!line.includes('{聯繫電話}')).join('\n').trim(),hasClientToken=clientText.includes('{客戶}');const blocks=pcs.map(pc=>`${hasClientToken?'':`【${pc.snapshot?.name||''}】\n`}${applyTemplate(type,clientText,pc,p)}`);if(type===ACCOUNT_MISSING_TYPE)return (sal?sal+'您好：\n\n':'')+blocks.join('\n\n--------------------\n\n');const total=pcs.reduce((a,pc)=>a+groupReceivableTotal(pc),0),outstanding=pcs.reduce((a,pc)=>a+debt(pc),0);return `${sal?sal+'您好：\n\n':''}${blocks.join('\n\n--------------------\n\n')}\n\n合計應收：${money(total)} 元\n目前尚欠：${money(outstanding)} 元`}
 const renderTemplatesV18Base=renderTemplates;
 renderTemplates=function(){renderTemplatesV18Base();renderNoticeContext();if($('#templatePreview')&&!$('#templateEditorCard')?.classList.contains('hidden'))refreshTemplatePreview()}
 refreshTemplatePreview=function(){const t=selectedTemplate();if(!t||!$('#templatePreview'))return;const text=$('#templateText')?.value??t.text??'';$('#templatePreview').value=state.noticeMode==='merge'?mergedNoticeContent(t.typeId,text):applyTemplate(t.typeId,text,noticeSelectedPC(),currentPeriod())}
-copyNotice=async function(){const t=selectedTemplate();if(!t)return;const content=$('#templatePreview').value;if(!content.trim()){toast('目前沒有可複製的通知內容');return}try{await navigator.clipboard.writeText(content)}catch{const ta=$('#templatePreview');ta.select();document.execCommand('copy')}const pcs=state.noticeMode==='merge'?(state.mergeClientIds||[]).map(id=>state.periodClients.find(x=>x.id===id)).filter(Boolean):[noticeSelectedPC()].filter(Boolean);if(!pcs.length){toast('請先選擇客戶');return}for(const pc of pcs)await put('notifications',{id:uid('notice'),periodId:pc.periodId,periodClientId:pc.id,type:t.typeId,typeId:t.typeId,templateId:t.id,content,sentAt:nowISO(),merged:state.noticeMode==='merge',createdAt:nowISO(),updatedAt:nowISO()});await loadAll();state.selectedTemplateId=t.id;state.selectedNotificationTypeId=t.typeId;toast(state.noticeMode==='merge'?`已複製合併通知並記錄 ${pcs.length} 位客戶`:'已複製訊息並保留紀錄')}
+copyNotice=async function(){
+ const t=selectedTemplate(),merged=state.noticeMode==='merge',content=$('#templatePreview').value;
+ if(!t||!content.trim()){toast('目前沒有可複製的通知內容');return}
+ const pcs=merged?resolveNotice244(state.mergeClientIds||[],noticePCs()):[noticeSelectedPC()].filter(Boolean);
+ if(!pcs.length){toast('請先選擇客戶');return}
+ const at=nowISO(),ops=pcs.map(pc=>({store:'notifications',value:{id:uid('notice'),periodId:pc.periodId,periodClientId:pc.contactOnly244?'':pc.id,clientId:pc.clientId,type:t.typeId,typeId:t.typeId,templateId:t.id,content,sentAt:at,merged,createdAt:at,updatedAt:at}}));
+ try{await navigator.clipboard.writeText(content)}catch{
+  const ta=document.createElement('textarea');ta.value=content;document.body.append(ta);ta.select();
+  try{if(!document.execCommand('copy')){toast('複製失敗，請手動複製');return}}finally{ta.remove()}
+ }
+ try{await writeBatch210(ops);await loadAll();toast(merged?`已複製合併通知並記錄 ${pcs.length} 位客戶`:'已複製訊息並保留紀錄')}
+ catch{toast('訊息已複製，請重新整理確認紀錄是否儲存')}
+}
 
 function isWorkCalendarItem(n){return n?.source==='workAppointment'}
 function calendarItemClient(n){if(isWorkCalendarItem(n))return {name:n.clientName||'',code:n.clientCode||''};return clientById(n?.clientId)||{}}
@@ -3614,7 +3684,7 @@ const todoEventsV18Base=todoEvents;
 todoEvents=function(pid=state.periodId){const arr=todoEventsV18Base(pid),p=state.periods.find(x=>x.id===pid);if(!p)return arr;for(const pc of pcForPeriod(pid)){if(pc.notApplicable)continue;const c=pc.snapshot||{};if(priorCarryInvoice(pc)&&!pc.priorCarryInvoiceHandled)arr.push({id:`${pc.id}:carryInvoice`,pcId:pc.id,type:'carryInvoice',label:'上期有跨期發票待確認',client:c.name||c.code||'客戶',code:c.code||'',detail:'請確認是否已拿出／處理',priority:'tracking',tone:'yellow'});const hist=carryOutstanding(pc);if(hist>0)arr.push({id:`${pc.id}:carryDebt`,pcId:pc.id,type:'carryDebt',label:'歷史尚欠持續追蹤',client:c.name||c.code||'客戶',code:c.code||'',detail:`歷史尚欠 ${money(hist)} 元`,priority:'tracking',tone:'yellow'})}return arr}
 
 
-bindWorkNoticeButtons=function(){$$('[data-notice-template]').forEach(b=>b.onclick=()=>{const tpl=templateById(b.dataset.noticeTemplate);if(!tpl)return;state.templatePCId=state.selectedPCId;state.noticeMode='single';state.selectedTemplateId=tpl.id;state.selectedNotificationTypeId=tpl.typeId;state.templateTab='manage';switchView('templates')})}
+bindWorkNoticeButtons=function(){$$('[data-notice-template]').forEach(b=>b.onclick=()=>{const tpl=templateById(b.dataset.noticeTemplate);if(!tpl||!allowDiscard210()||!prepareRecipient244(tpl,state.selectedPCId))return;state.templatePCId=state.selectedPCId;state.noticeMode='single';state.selectedTemplateId=tpl.id;state.selectedNotificationTypeId=tpl.typeId;state.templateTab='manage';switchView('templates')})}
 const todoEventsV18PayBase=todoEvents;
 todoEvents=function(pid=state.periodId){const arr=todoEventsV18PayBase(pid);for(const pc of pcForPeriod(pid)){if(pc.notApplicable)continue;if(debt(pc)>0&&!arr.some(e=>e.pcId===pc.id&&e.type==='unpaid')){const c=pc.snapshot||{};arr.push({id:`${pc.id}:unpaid-v18`,pcId:pc.id,type:'unpaid',label:'尚未全額付款',client:c.name||c.code||'客戶',code:c.code||'',detail:`目前尚欠 ${money(debt(pc))} 元`,priority:'urgent',tone:'orange'})}}return arr}
 
@@ -3758,7 +3828,7 @@ function workPeriodStatsV24(p){
  };
 }
 const workSteps229=[
- ['receipt','收發票與補充事項'],['billing','稅額與款項（含跨期）'],['taxpay','繳稅登記'],['payment','收款與沖銷']
+ ['receipt','收發票與補充事項'],['billing','稅額與款項（含跨期）'],['taxpay','繳稅登記'],['payment','收款與沖銷'],['accounting','帳務處理']
 ];
 function focusSectionShellV24(id,title,body){
  return `<section class="focus-section-shell" data-section="${id}"><h3 class="focus-section-heading">${title}</h3><div class="section-body">${body}</div></section>`;
@@ -3775,7 +3845,8 @@ function workFocusPanelsV24(pc,p){
    section('notice','通知紀錄',renderNoticeBody(pc))+section('close','本期工作完成',renderCloseBody(pc)),
   section('billing','本期稅額與款項',renderBillingBody(pc,p))+section('carry','跨期事項',renderCarryoverBody(pc,p)),
   section('taxpay','繳稅登記',renderTaxPayBody(pc))+section('late','逾期／滯納金／利息',renderLateBody(pc,p)),
-  section('payment','收款與沖銷',renderPaymentBody(pc,p))
+  section('payment','收款與沖銷',renderPaymentBody(pc,p)),
+  '<div id="accountHost244"></div>'
  ];
  return `<div class="work-focus-panels" id="workFocusPanels">${workSteps229.map(([id],index)=>
   `<div class="work-focus-panel" data-focus-panel="${id}">${panels[index]}</div>`).join('')}</div>`;
@@ -3860,7 +3931,7 @@ sectionPage=function(p,pcs,sec,page,total){if(sec!=='taxpay')return sectionPageV
 const ACCOUNT_MISSING_TYPE='accountingMissing';
 const ACCOUNT_MISSING_TEMPLATE='accountingMissingDefault';
 for(const v of ['欠缺文件明細'])if(!VARS.includes(v))VARS.push(v);
-Object.assign(VAR_SOURCE,{欠缺文件明細:'帳務處理 → 欠缺文件；只帶目前仍為「待補」的全部明細'});
+Object.assign(VAR_SOURCE,{欠缺文件明細:'待補帳務文件、未完成交辦及即將到期合約'});
 
 async function ensureAccountingNotificationModel(){
   const t=nowISO();
@@ -4372,6 +4443,7 @@ function validateBackup210(b){
   walk(v,path+'.'+k,depth+1);
  }};
  for(const store of STORES){if(b.data[store]!=null&&!Array.isArray(b.data[store]))throw new Error('備份資料集 '+store+' 格式錯誤');const seen=new Set();for(const x of b.data[store]||[]){if(!x||typeof x!=='object'||Array.isArray(x)||typeof x.id!=='string'||!x.id||seen.has(x.id))throw new Error('備份 '+store+' 有重複或無效編號');seen.add(x.id);walk(x,store)}}
+ if(STORES.includes('officeRequests'))validateOfficeData244(b.data);
  if(b.kind==='full')validateBackupReferences211(b.data);
 }
 function validateBackupReferences211(data){
@@ -4456,7 +4528,11 @@ function renderFeeSearch211(){
 function fitFeeViewport211(){const wrap=$('.fee-table-wrap211'),footer=$('.fee-footer211');if(!wrap||$('#feeSearchPane211')?.classList.contains('hidden'))return;const remaining=innerHeight-wrap.getBoundingClientRect().top-(footer?.getBoundingClientRect().height||50)-24;wrap.style.setProperty('--fee-table-room211',Math.max(210,remaining)+'px');}
 function openFeeSource211(id){if(!allowDiscard210())return;const pc=state.periodClients.find(x=>x.id===id);if(!pc){toast('來源已不存在，請重新查詢');renderFeeSearch211();return}state.selectedPCId=id;$('#workSearch').value='';state.workFilters=[];state.workQuick229='';state.workTab='main';renderWork();applyWorkFocusV24('billing',false);$('#workDetail')?.scrollIntoView({block:'start',behavior:'auto'});}
 const workTabBefore211=switchWorkTab;
-switchWorkTab=function(tab='main'){const t=tab==='fees'?'fees':tab==='preShip'?'preShip':'main';workTabBefore211(t==='fees'?'main':t);state.workTab=t;$('#workMainPane')?.classList.toggle('hidden',t!=='main');$('#preShipPane')?.classList.toggle('hidden',t!=='preShip');$('#feeSearchPane211')?.classList.toggle('hidden',t!=='fees');$('#workMainTab')?.classList.toggle('active',t==='main');$('#feeSearchTab211')?.classList.toggle('active',t==='fees');$('#saveWorkBtn')?.classList.toggle('hidden',t!=='main');if(t==='fees')renderFeeSearch211();};
+switchWorkTab=function(tab='main'){const t=['fees','preShip','office'].includes(tab)?tab:'main';workTabBefore211(t==='fees'?'main':t);state.workTab=t;$('#workMainPane')?.classList.toggle('hidden',t!=='main');$('#preShipPane')?.classList.toggle('hidden',t!=='preShip');$('#feeSearchPane211')?.classList.toggle('hidden',t!=='fees');$('#workMainTab')?.classList.toggle('active',t==='main');$('#feeSearchTab211')?.classList.toggle('active',t==='fees');$('#saveWorkBtn')?.classList.toggle('hidden',t!=='main');if(t==='fees')renderFeeSearch211();
+ $('#officePane244').hidden=t!=='office';$('#officeTab244').classList.toggle('active',t==='office');
+ if(t==='office')renderOffice244();
+ alignAccounting244();
+};
 function feeReport211(rows){const label=FEE_TARGETS211.find(x=>x[0]===feeQuery211.target)?.[1]||'',chunks=rows.flatMap(r=>{const text=Array.from(r.note||'');if(text.length<=250)return[r];const out=[];for(let i=0;i<text.length;i+=250)out.push({...r,cont:i>0,note:text.slice(i,i+250).join('')});return out});return `<article class="fee-report211"><table><colgroup><col style="width:10%"><col style="width:24%"><col style="width:20%"><col style="width:15%"><col style="width:31%"></colgroup><thead><tr><th colspan="5"><h1>本期費用查詢</h1><div class="fee-report-meta211"><span>${esc(periodLabel(currentPeriod()))} · ${esc(label)} · ${rows.length} 筆</span><span>匯出 ${esc(fmtDateTime(nowISO()))}</span></div><p>${esc($('#feeApplied211')?.textContent||'全部符合條件的客戶')} · 合計 ${money(rows.reduce((a,r)=>a+r.amount,0))}</p></th></tr><tr><th>代號</th><th>客戶</th><th>查詢項目</th><th>金額</th><th>備註</th></tr></thead><tbody>${chunks.map(r=>`<tr><td>${esc(r.code)}</td><td>${esc(r.client)}</td><td>${esc(r.name)}${r.cont?'（續）':''}</td><td class="fee-report-money211">${r.cont?'—':money(r.amount)}</td><td>${esc(r.note)}</td></tr>`).join('')}</tbody></table></article>`;}
 function printFeeSearch211(){const rows=feeRows211();if(!rows.length){toast('沒有符合條件的款項');return}$('#printRoot').innerHTML=feeReport211(rows);let s=$('#feePrintStyle211');if(!s){s=document.createElement('style');s.id='feePrintStyle211';document.head.append(s)}s.textContent='@page{size:A4 landscape;margin:11mm}';window.print();}
 
@@ -4483,9 +4559,9 @@ const copyNoticeBefore211=copyNotice;
 copyNotice=async function(){const t=selectedTemplate();if(t?.typeId===COLLECTION_TYPE211){const pcs=state.noticeMode==='merge'?(state.mergeClientIds||[]).map(id=>state.periodClients.find(x=>x.id===id)).filter(Boolean):[noticeSelectedPC()].filter(Boolean);if(!pcs.length||pcs.some(pc=>!validDate210(pc.appointmentDate))){toast('請先選擇客戶並設定有效的預約收發票日');return}}return copyNoticeBefore211();};
 
 const exportTxtBefore211=exportTemplateTxt;
-exportTemplateTxt=function(){const templates=$$('.txt-template-choice:checked').map(x=>templateById(x.value));if(templates.some(t=>t?.typeId===COLLECTION_TYPE211)){const pcs=[...($('#txtClients')?.selectedOptions||[])].map(x=>state.periodClients.find(pc=>pc.id===x.value)).filter(Boolean);if(pcs.some(pc=>!validDate210(pc.appointmentDate))){toast('收憑證通知：所選客戶有未設定預約日，請先補齊日期再輸出');return}}return exportTxtBefore211();};
+exportTemplateTxt=function(){const templates=$$('.txt-template-choice:checked').map(x=>templateById(x.value));if(templates.length&&templates.every(t=>t?.typeId===COLLECTION_TYPE211)){const pcs=[...($('#txtClients')?.selectedOptions||[])].map(x=>state.periodClients.find(pc=>pc.id===x.value)).filter(Boolean);if(pcs.some(pc=>!validDate210(pc.appointmentDate))){toast('收憑證通知：所選客戶有未設定預約日，請先補齊日期再輸出');return}}return exportTxtBefore211();};
 const renderTodayBefore211=renderToday;
-renderToday=function(){renderTodayBefore211();$$('[data-open-template]').forEach(btn=>btn.onclick=()=>{const tpl=templateById(btn.dataset.openTemplate);if(!tpl||!allowDiscard210())return;state.selectedTemplateId=tpl.id;state.selectedNotificationTypeId=tpl.typeId;state.templateTab='manage';if(btn.dataset.templatePc){state.templatePCId=btn.dataset.templatePc;state.noticeMode='single'}switchView('templates')});};
+renderToday=function(){renderTodayBefore211();$$('[data-open-template]').forEach(btn=>btn.onclick=()=>{const tpl=templateById(btn.dataset.openTemplate);if(!tpl||!allowDiscard210()||(btn.dataset.templatePc&&!prepareRecipient244(tpl,btn.dataset.templatePc)))return;state.selectedTemplateId=tpl.id;state.selectedNotificationTypeId=tpl.typeId;state.templateTab='manage';if(btn.dataset.templatePc){state.templatePCId=btn.dataset.templatePc;state.noticeMode='single'}switchView('templates')});};
 // Read-through notes; source content is never copied into persisted calendarNotes.
 function linkedCalendarNotes211(n,tasks=null){
  const pc=state.periodClients.find(x=>x.id===n.pcId),out=[];const add=(label,v)=>{const text=String(v||'').trim();if(text)out.push({label,text})};
@@ -4657,10 +4733,9 @@ renderTemplates=function(){
  const t=selectedTemplate();if(t)$('#templateStatusText').textContent=`${noticeGroupLabel212(notificationTypeById(t.typeId))}／${notificationTypeName(t.typeId)}${t.builtIn?'｜內建模板':'｜自訂模板'}`;
 };
 BUILTIN_TEMPLATE_TEXT[ACCOUNT_MISSING_TYPE]='{聯繫人}您好：\n{客戶} 本期帳務目前尚缺以下資料：\n{欠缺文件明細}\n\n再麻煩協助提供，謝謝。';
-addTemplate=function(){const nt=notificationTypeById(state.selectedNotificationTypeId);if(!nt)return;showModal('新增模板',`<div class="field"><label>模板名稱</label><input id="newTemplateName" class="input"></div>`,[{text:'取消',value:false},{text:'建立',value:true,cls:'primary'}],async ok=>{if(!ok)return;const name=$('#newTemplateName').value.trim();if(!name){toast('請輸入模板名稱');return}const t={id:uid('tpl'),typeId:nt.id,name,text:BUILTIN_TEMPLATE_TEXT[nt.id]||'',builtIn:false,enabled:true,remindersEnabled:false,reminders:[],createdAt:nowISO(),updatedAt:nowISO()};await put('templates',t);state.selectedTemplateId=t.id;await loadAll();renderTemplates();toast('模板已建立')});};
 // Use actual accounting pending rows; no invented list, no unresolved placeholder on empty cases.
 const noticeContextBefore212=templateContext;
-templateContext=function(pc=currentPC(),p=currentPeriod()){const ctx=noticeContextBefore212(pc,p);return {...ctx,欠缺文件明細:pc&&accPendingDocs(pc).length?accMissingText(pc):'目前沒有待補文件。',最晚寄出日:pc&&p&&dispatchDate(pc,p)?ctx.最晚寄出日:'尚未設定',最晚匯款日:p?.latestRemitDate?ctx.最晚匯款日:'尚未設定'};};
+templateContext=function(pc=currentPC(),p=currentPeriod()){const ctx=noticeContextBefore212(pc,p);return {...ctx,欠缺文件明細:missingText244(pc),最晚寄出日:pc&&p&&dispatchDate(pc,p)?ctx.最晚寄出日:'尚未設定',最晚匯款日:p?.latestRemitDate?ctx.最晚匯款日:'尚未設定'};};
 renderExportTemplates=function(){if(!$('#exportTemplateList'))return;const selected=new Set($$('.txt-template-choice:checked').map(x=>x.value));$('#exportTemplateList').innerHTML=NOTICE_GROUPS212.map(([g,label])=>{const types=state.notificationTypes.filter(nt=>nt.enabled!==false&&noticeTypeVisible212(nt)&&(NOTICE_GROUPS212.some(x=>x[0]===noticeGroup212(nt))?noticeGroup212(nt):'custom')===g&&noticeVisibleTemplates212(nt.id).some(t=>t.enabled!==false)).sort((a,b)=>(a.noticeOrder212??99)-(b.noticeOrder212??99));return types.length?`<h3>${esc(label)}</h3>`+types.map(nt=>`<div class="export-template-group"><div class="strong small">${esc(nt.name)}</div>${noticeVisibleTemplates212(nt.id).filter(t=>t.enabled!==false).map(t=>`<label class="check-row"><input class="txt-template-choice" type="checkbox" value="${esc(t.id)}" ${selected.has(t.id)?'checked':''}>${esc(t.name)}</label>`).join('')}</div>`).join(''):''}).join('')||'<div class="empty">目前篩選沒有可供選用的模板</div>';renderTxtClientOptions();$$('.txt-template-choice').forEach(x=>x.onchange=()=>{renderTxtClientOptions();updateExportSummary()});updateExportSummary();};
 /* ===== End confirmed item 5 ===== */
 
@@ -4679,7 +4754,7 @@ noticePCs=function(){return collectionActive213()?collectionRows213():noticePCsB
 const renderNoticeContextBefore213=renderNoticeContext;
 renderNoticeContext=function(){
  const active=collectionActive213(),target=collectionDate213(),rows=collectionRows213(),ids=rows.map(pc=>pc.id),key=JSON.stringify([active,state.periodId,target]);
- if(active){if(key!==collectionState213.contextKey)state.mergeClientIds=ids.slice();else state.mergeClientIds=(state.mergeClientIds||[]).filter(id=>ids.includes(id));if(!ids.includes(state.templatePCId))state.templatePCId=ids[0]||null;}
+ if(active){if(key!==collectionState213.contextKey){state.mergeClientIds=ids.slice();state.mergeSalutation='';}else state.mergeClientIds=(state.mergeClientIds||[]).filter(id=>ids.includes(id));if(!ids.includes(state.templatePCId))state.templatePCId=ids[0]||null;}
  collectionState213.contextKey=key;renderNoticeContextBefore213();
  const box=$('#collectionFilter213');if(!box)return;box.classList.toggle('hidden',!active&&!(state.templateTab==='export'&&collectionExport213()));
  const input=$('#collectionDays213');if(input.value!==collectionState213.days)input.value=collectionState213.days;input.setAttribute('aria-invalid',String(!target));
@@ -4696,14 +4771,14 @@ refreshTemplatePreview=function(){
 };
 const renderTxtClientsBefore213=renderTxtClientOptions;
 renderTxtClientOptions=function(){
- renderTxtClientsBefore213();const select=$('#txtClients');if(!select)return;const active=collectionExport213(),key=JSON.stringify([active,state.periodId,collectionDate213()]);
- if(active){const ids=new Set(collectionRows213().map(pc=>pc.id));for(const o of [...select.options]){if(!ids.has(o.value))o.remove();else if(key!==collectionState213.txtKey)o.selected=true;}}
+ renderTxtClientsBefore213();const select=$('#txtClients');if(!select)return;const active=collectionExport213(),key=JSON.stringify([active,onlyCollection244(),state.periodId,collectionDate213()]);
+ if(active&&onlyCollection244()){const ids=new Set(collectionRows213().map(pc=>pc.id));for(const o of [...select.options]){if(!ids.has(o.value))o.remove();else if(key!==collectionState213.txtKey)o.selected=true;}}
  collectionState213.txtKey=key;updateExportSummary();$('#collectionFilter213')?.classList.toggle('hidden',!collectionActive213()&&!(state.templateTab==='export'&&active));
 };
 const copyCollectionBefore213=copyNotice;
 copyNotice=async function(){if(collectionActive213()){const ids=new Set(collectionRows213().map(pc=>pc.id)),selected=state.noticeMode==='merge'?state.mergeClientIds||[]:[state.templatePCId];if(!selected.length||selected.some(id=>!ids.has(id))){toast('請重新確認收發票日期並選取符合客戶');renderNoticeContext();refreshTemplatePreview();return}}return copyCollectionBefore213()};
 const exportCollectionBefore213=exportTemplateTxt;
-exportTemplateTxt=function(){if(collectionExport213()){const ids=new Set(collectionRows213().map(pc=>pc.id));if([...($('#txtClients')?.selectedOptions||[])].some(o=>!ids.has(o.value))){toast('請重新確認收發票日期並選取符合客戶');renderTxtClientOptions();return}}return exportCollectionBefore213()};
+exportTemplateTxt=function(){if(collectionExport213()&&onlyCollection244()){const ids=new Set(collectionRows213().map(pc=>pc.id));if([...($('#txtClients')?.selectedOptions||[])].some(o=>!ids.has(o.value))){toast('請重新確認收發票日期並選取符合客戶');renderTxtClientOptions();return}}return exportCollectionBefore213()};
 // A page left open overnight follows the device's next calendar day on focus or return.
 function refreshCollectionDay213(){const today=localDate();if(today===collectionState213.today)return;collectionState213.today=today;if(collectionActive213()||collectionExport213()){renderNoticeContext();renderTxtClientOptions();refreshTemplatePreview()}}
 window.addEventListener('focus',refreshCollectionDay213);document.addEventListener('visibilitychange',()=>{if(!document.hidden)refreshCollectionDay213()});
@@ -4731,7 +4806,7 @@ function periodVariables214(pc,p){const notes=sharedMessages214(p),vars={銷貨�
 for(const key of ['銷貨收入','本期共用備註',...Array.from({length:MAX_SHARED_MESSAGES214},(_,i)=>'共用備註'+(i+1))]){if(!VARS.includes(key))VARS.push(key);VAR_SOURCE[key]=key==='銷貨收入'?'本期工作／客戶清單 → 本期銷貨收入（未填與 0 分開顯示）':key==='本期共用備註'?'本期設定 → 所有非空白共用備註，依順序合併':'本期設定 → 第 '+key.slice(4)+' 則共用備註；未設定時留空';}
 const templateContextBefore214=templateContext;
 let tokenRender214=null,tokenCounter214=0;
-templateContext=function(pc=currentPC(),p=currentPeriod()){const vars=periodVariables214(pc,p);if(tokenRender214)for(const key of Object.keys(vars)){const token=tokenRender214.prefix+tokenRender214.values.length+'\uE001';tokenRender214.values.push([token,String(vars[key])]);vars[key]=token}return {...templateContextBefore214(pc,p),...vars}};
+templateContext=function(pc=currentPC(),p=currentPeriod()){const vars=periodVariables214(pc,p),base=templateContextBefore214(pc,p);if(base.欠缺文件明細!=null)vars.欠缺文件明細=base.欠缺文件明細;if(tokenRender214)for(const key of Object.keys(vars)){const token=tokenRender214.prefix+tokenRender214.values.length+'\uE001';tokenRender214.values.push([token,String(vars[key])]);vars[key]=token}return {...base,...vars}};
 // Insert common messages once, after the legacy placeholder loop, so braces stay literal.
 const applyPeriodTokensBefore214=applyTemplate;
 applyTemplate=function(type,text,pc=currentPC(),p=currentPeriod()){const haystack=String(text||'')+JSON.stringify(pc||{})+JSON.stringify(p||{});let prefix;do{prefix='\uE000vat214_'+(++tokenCounter214)+'_'}while(haystack.includes(prefix));const runtime={prefix,values:[]},before=tokenRender214;tokenRender214=runtime;let out;try{out=applyPeriodTokensBefore214(type,text,pc,p)}finally{tokenRender214=before}for(const [token,value] of runtime.values)out=String(out).split(token).join(value);return out};
@@ -5369,16 +5444,18 @@ function openBulkModule216(action,{policy,commitBulk}){
  document.addEventListener('click',event=>{const button=event.target.closest('[data-bulk-work215]');if(!button)return;const action=button.dataset.bulkWork215;const menu=button.closest('details');if(menu){menu.open=false;menu.querySelector('summary').focus();}if(['receipt','carry','payment','notes'].includes(action))openBulkModule216(action,{policy,commitBulk});else openBulk(action);});
  function mountExportFilters(){
   if($('#exportFilters215'))return;const search=$('#txtClientSearch');if(!search)return;const box=vatElement214('div','export-filters215');box.id='exportFilters215';
-  box.innerHTML=`<div class="field"><label for="exportDateField215">日期欄位</label><select id="exportDateField215" class="select">${Object.entries(dateFields).map(([id,label])=>`<option value="${id}">${label}</option>`).join('')}</select></div><div class="field"><label for="exportDateStatus215">日期狀態</label><select id="exportDateStatus215" class="select"><option value="all">全部日期狀態</option><option value="set">已建立日期</option><option value="missing">未建立日期</option></select></div><div class="field"><label for="exportTaxStatus215">稅額狀態</label><select id="exportTaxStatus215" class="select"><option value="all">全部稅額狀態</option><option value="set">已登記稅額（含 0、留底）</option><option value="missing">未登記稅額</option></select></div><div class="field"><label for="exportTaxPayment229">繳稅狀態</label><select id="exportTaxPayment229" class="select"><option value="all">全部</option><option value="unpaid">尚未繳稅</option><option value="paid">已繳納</option><option value="none">無應繳稅額</option></select></div><p id="exportFilterCount215" class="small" role="status"></p>`;
+  box.innerHTML=`<div class="field"><label for="exportDateField215">日期欄位</label><select id="exportDateField215" class="select">${Object.entries(dateFields).map(([id,label])=>`<option value="${id}">${label}</option>`).join('')}</select></div><div class="field"><label for="exportDateStatus215">日期狀態</label><select id="exportDateStatus215" class="select"><option value="all">全部日期狀態</option><option value="set">已建立日期</option><option value="missing">未建立日期</option></select></div><div class="field"><label for="exportTaxStatus215">稅額狀態</label><select id="exportTaxStatus215" class="select"><option value="all">全部稅額狀態</option><option value="set">已登記稅額（含 0、留底）</option><option value="missing">未登記稅額</option></select></div><div class="field"><label for="exportTaxPayment229">繳稅狀態</label><select id="exportTaxPayment229" class="select"><option value="all">全部</option><option value="unpaid">尚未繳稅</option><option value="paid">已繳納</option><option value="none">無應繳稅額</option></select></div><div class="field"><label for="exportMissing244">缺件狀態</label><select id="exportMissing244" class="select"><option value="all">全部（缺件通知限有缺件者）</option><option value="any">有缺件（任一來源）</option><option value="accounting">帳務待補</option><option value="office">交辦未完成或進行中</option><option value="expiry">合約即將到期</option><option value="none">無缺件</option></select></div><p id="exportFilterCount215" class="small" role="status"></p>`;
   search.insertAdjacentElement('beforebegin',box);
+  $('#exportMissing244').onchange=()=>renderTxtClientOptions();
   for(const [id,key]of [['exportDateField215','dateField'],['exportDateStatus215','date'],['exportTaxStatus215','tax'],['exportTaxPayment229','payment']]){$('#'+id).value=filters[key];$('#'+id).onchange=event=>{filters[key]=event.target.value;renderTxtClientOptions();};}
  }
  const summaryBefore=updateExportSummary;
  updateExportSummary=function(){summaryBefore();const select=$('#txtClients'),hint=$('#exportFilterCount215');if(select&&hint)hint.textContent=`目前符合 ${select.options.length} 家；已選 ${select.selectedOptions.length} 家。${collectionExport213()?'提醒收發票仍依目標日期及收件狀態篩選。':''}`;};
  const renderExportClientsBefore=renderTxtClientOptions;
- renderTxtClientOptions=function(){mountExportFilters();renderExportClientsBefore();const select=$('#txtClients');if(!select)return;for(const option of [...select.options]){const pc=state.periodClients.find(pc=>pc.id===option.value);if(!pc||!policy.matches(pc,filters))option.remove();}select.onchange=updateExportSummary;updateExportSummary();};
+ renderTxtClientOptions=function(){mountExportFilters();renderExportClientsBefore();const select=$('#txtClients');if(!select)return;const eligible=eligibleOptions244(),byId=new Map(exportRows244().map(pc=>[pc.id,pc]));
+ for(const option of [...select.options]){const pc=byId.get(option.value);if(!pc||!policy.matches(pc,filters)||!eligible(pc))option.remove();}select.onchange=updateExportSummary;updateExportSummary();};
  const exportBefore=exportTemplateTxt;
- exportTemplateTxt=function(){const period=currentPeriod(),ids=[...($('#txtClients')?.selectedOptions||[])].map(option=>option.value);if(ids.some(id=>{const pc=state.periodClients.find(x=>x.id===id);return !pc||pc.periodId!==period?.id||pc.notApplicable||!policy.matches(pc,filters)})){toast('客戶資料或篩選已變更，請重新確認名單');renderTxtClientOptions();return}return exportBefore();};
+ exportTemplateTxt=function(){const period=currentPeriod(),ids=[...($('#txtClients')?.selectedOptions||[])].map(option=>option.value);const byId=new Map(exportRows244().map(pc=>[pc.id,pc])),eligible=eligibleOptions244();if(ids.some(id=>{const pc=byId.get(id);return !pc||pc.periodId!==period?.id||pc.notApplicable||!policy.matches(pc,filters)||!eligible(pc)})){toast('客戶資料或篩選已變更，請重新確認名單');renderTxtClientOptions();return}return exportBefore();};
 })();
 /* VAT_BULK_WORK215_END */
 
@@ -5405,6 +5482,7 @@ function vatWorkCompose217(){
 }
 const vatWorkRenderBefore217=renderWorkDetail;
 renderWorkDetail=function(){
+ if(!accountingHome244.contains(accountingNode244))accountingHome244.append(accountingNode244);
  const old=$('#workMainPane > #workModuleGrid'),head=$('#workDetail .detail-head');
  old?.remove();
  const result=vatWorkRenderBefore217();
@@ -5412,10 +5490,12 @@ renderWorkDetail=function(){
  vatWorkCompose217();return result;
 };
 applyWorkFocusV24=function(id,scroll=true){
+ if(scroll&&id==='accounting'&&workDirty210()){toast('請先儲存本期工作，再進入帳務處理');return;}
  const selected=({notes:'receipt',carry:'billing'}[id]||id||'receipt');state.workFocusSection=selected;
  $('#workModuleGrid')?.classList.remove('focus-hidden');$('#workFocusPanels')?.classList.add('active');
  $$('[data-focus-panel]').forEach(x=>x.classList.toggle('active',x.dataset.focusPanel===selected));
  $$('[data-work-focus]').forEach(b=>{const active=b.dataset.workFocus===selected;b.classList.toggle('is-current217',active);b.setAttribute('aria-selected',String(active));b.tabIndex=active?0:-1;});
+ alignAccounting244();
  if(scroll)$('#workModuleGrid')?.scrollIntoView({behavior:'auto',block:'nearest'});
 };
 function vatGlobalMount217(){
@@ -5911,6 +5991,7 @@ function guardedWorkspaceModal(title,html,save,errorId='accountingItemError218')
  showModal(title,html,[{text:'取消',value:false},{text:'儲存',value:true,cls:'primary'}],()=>{});
  const root=$('#modalRoot'),dialog=root.querySelector('.modal'),snapshot=()=>JSON.stringify([...dialog.querySelectorAll('input,textarea,select')].map(n=>n.type==='checkbox'?n.checked:n.value));let baseline=snapshot(),busy=false;
  const error=vatElement214('p','notice warn');error.id=errorId;error.hidden=true;error.setAttribute('role','alert');dialog.querySelector('.modal-body').append(error);
+ dialog.pendingEdit244=()=>busy||snapshot()!==baseline;
  const close=()=>{if(busy)return;if(snapshot()!==baseline&&!window.confirm('資料尚未儲存，確定捨棄這次變更？'))return;root.classList.remove('show');root.innerHTML=''};
  root.querySelector('[data-close]').onclick=close;root.querySelector('.modal-foot button').onclick=close;root.onclick=e=>{if(e.target===root)close()};dialog.addEventListener('keydown',e=>{if(e.key==='Escape'){e.preventDefault();close()}});
  root.querySelector('.modal-foot button:last-child').onclick=async()=>{if(busy)return;busy=true;const controls=[...dialog.querySelectorAll('input,textarea,select,button')].map(n=>[n,n.disabled]);controls.forEach(([n])=>n.disabled=true);error.hidden=true;try{await save();baseline=snapshot();if(dialog.isConnected){root.classList.remove('show');root.innerHTML=''}}catch(e){if(error.isConnected){error.hidden=false;error.textContent=e.message||'儲存失敗，請保留目前資料重試'}else toast(e.message||'儲存失敗')}finally{busy=false;controls.forEach(([n,disabled])=>{if(n.isConnected)n.disabled=disabled})}};
@@ -5960,7 +6041,10 @@ function openAccountingLinkReview218(scope={periodId:state.periodId}){
  render();
 }
 const accountingDetailBefore218=renderAccountingDetail;
-renderAccountingDetail=function(){const result=accountingDetailBefore218(),root=$('#accountingDetail'),pc=state.periodClients.find(x=>x.id===state.accountingPCId&&x.periodId===state.periodId);if(!root||!pc)return result;root.querySelector('#accountingLocked218')?.remove();if(accountingPeriodLocked218(pc)){const banner=vatElement214('div','notice','本期已結束：明細唯讀，後期處理仍會聯動顯示。');banner.id='accountingLocked218';const button=vatElement214('button','btn small','前往本期工作解鎖');button.type='button';button.style.marginLeft='10px';button.onclick=()=>{state.selectedPCId=pc.id;switchView('work')};banner.append(button);root.prepend(banner);}return result;};
+renderAccountingDetail=function(){const result=accountingDetailBefore218(),root=$('#accountingDetail'),pc=state.periodClients.find(x=>x.id===state.accountingPCId&&x.periodId===state.periodId);if(!root||!pc)return result;root.querySelector('#accountingLocked218')?.remove();if(accountingPeriodLocked218(pc)){const banner=vatElement214('div','notice','本期已結束：明細唯讀，後期處理仍會聯動顯示。');banner.id='accountingLocked218';const button=vatElement214('button','btn small',root.closest('#accountHost244')?'解鎖本期修改':'前往本期工作解鎖');button.type='button';button.style.marginLeft='10px';button.onclick=()=>{
+ if(root.closest('#accountHost244')){openUnlock(currentPeriod());return;}
+ state.selectedPCId=pc.id;state.workTab='main';state.workFocusSection='receipt';switchView('work');
+};banner.append(button);root.prepend(banner);}return result;};
 const accountingRenderBefore218=renderAccounting;
 renderAccounting=function(){const result=accountingRenderBefore218(),view=$('#view-accounting');if(!view)return result;view.querySelector('#accountingReviewBanner218')?.remove();const reviews=accountingLinkReviews218().filter(review=>review.items.some(item=>item.periodId===state.periodId));if(reviews.length){const banner=vatElement214('div','notice warn');banner.id='accountingReviewBanner218';banner.style.marginBottom='16px';banner.append(vatElement214('span','',`${reviews.length} 項跨期狀態需要核對 `));const button=vatElement214('button','btn small','核對跨期狀態');button.type='button';button.style.marginLeft='8px';button.onclick=()=>openAccountingLinkReview218({periodId:state.periodId});banner.append(button);view.querySelector('.page-head')?.after(banner);}const period=currentPeriod(),locked=!period||period.status==='已結束'&&!period.unlocked;for(const id of ['accountingBatchMissingBtn','accountingBatchReturnBtn'])if($('#'+id))$('#'+id).disabled=locked;return result;};
 for(const name of ['accountingMissingPage','accountingReturnPage']){
@@ -6967,6 +7051,17 @@ function createContractsEngine220() {
    contact:text(contact,'lessorContact','出租方聯絡方式',120)};
   return kind!=='company'||(keepCompany&&raw.kind==='company')||rental.address||rental.name||rental.contact?rental:undefined;
  }
+ function ownedRent(raw){
+  if(typeof raw?.enabled!=='boolean'||!Array.isArray(raw.rows))fail('lessorKind','自有租金核對資料格式錯誤');
+  const seen=new Set();
+  const rows=raw.rows.map(r=>{
+   if(typeof r?.month!=='string'||!/^[1-9]\d{3}-(0[1-9]|1[0-2])$/.test(r.month)||seen.has(r.month))fail('lessorKind','核對月份未填或重複');
+   seen.add(r.month);
+   for(const a of [r.due,r.paid])if(a!==null&&(!Number.isSafeInteger(a)||a<0||a>999999999999))fail('lessorKind','自有租金金額錯誤');
+   return {month:r.month,due:r.due,paid:r.paid};
+  });
+  return {enabled:raw.enabled,rows:rows.sort((a,b)=>a.month.localeCompare(b.month))};
+ }
  function normalize(raw,{clients=[],categories=[],references=true}={}) {
   if(!raw||typeof raw!=='object'||Array.isArray(raw))fail('title','合約格式錯誤');
   const {clientId,categoryId,startDate,endDate,closed}=raw;
@@ -6991,6 +7086,7 @@ function createContractsEngine220() {
    fail('rentPaidThrough','請填寫租約起訖範圍內的已付月份，並確認開始日期');
   }
   return {clientId,categoryId,startDate,endDate,closed,reminderEnabled,leadMonths,
+   ...(raw.ownedRent244===undefined?{}:{ownedRent244:ownedRent(raw.ownedRent244)}),
    ...(rentInstallments>1?{rentInstallments}:{}),
    ...(rentPaidThrough?{rentPaidThrough}:{}),
    title:text(raw.title,'title','合約名稱',200,true),
@@ -7458,7 +7554,7 @@ function documentProgress240(label,stats,count){
  </span>`;
 }
 function rentLine240(row,progress,title=''){
- if(contractEngine220.owned(row))return `<span class="lease-line240"><span class="lease-who240"><span class="lease-kind240 owned242">自有</span><span class="lease-site240">${esc(title)}</span></span><span class="muted">免到期提醒</span><span class="lease-site240">${esc(row.rental.address)}</span></span>`;
+ if(contractEngine220.owned(row))return `<span class="lease-line240"><span class="lease-who240"><span class="lease-kind240 owned242">自有</span><span class="lease-site240">${esc(title)}</span></span><span class="muted">免到期提醒 ${ownedSummary244(row)}</span><span class="lease-site240">${esc(row.rental.address)}</span></span>`;
  const individual=row.rental?.kind==='individual';
  const {through,manual,gap,unassigned,review,future}=progress;
  const warnings=[gap?rentMonth240(gap)+' 待確認':'',review?review+' 筆金額或月份待核':'',
@@ -7678,6 +7774,7 @@ function openContract220(id,renewalFrom=null,initialPane='basic') {
   rentInstallments:get('lessorKind').value==='individual'?Number(get('rentInstallments').value):1,
   rentPaidThrough:get('rentPaidThrough').value,
   rental:{kind:get('lessorKind').value,name:get('lessorName').value,address:get('rentalAddress').value,contact:get('lessorContact').value},
+  ...(existing?.ownedRent244?{ownedRent244:existing.ownedRent244}:{}),
   ...(existing?.leaseNotices?{leaseNotices:existing.leaseNotices}:{})});
  const term=$('#contractRenewTerm221');
  if(renewalFrom){
@@ -7703,7 +7800,8 @@ function openContract220(id,renewalFrom=null,initialPane='basic') {
  const terms=mountLeaseTerms241(draft,get);
  const lease=existing?mountContractLease228(modal,draft,collect,(notice,client)=>commit('save',notice,client),terms):null;
  const detach=$('#contractDetachPrevious237');
- const snapshot=()=>JSON.stringify([collect(),terms.snapshot(),get('categoryName').value,term?.value,get('monthlyRent')?.value,get('rentBasis')?.value,get('deposit')?.value,detach?.checked]);
+ const rentCheck=mountOwnedRent244(draft);
+ const snapshot=()=>JSON.stringify([collect(),rentCheck.snapshot(),terms.snapshot(),get('categoryName').value,term?.value,get('monthlyRent')?.value,get('rentBasis')?.value,get('deposit')?.value,detach?.checked]);
  let initial=snapshot();
  let busy=false;
  function updateNewDepositPreview(){
@@ -7727,7 +7825,7 @@ function openContract220(id,renewalFrom=null,initialPane='basic') {
    node.hidden=owned;
    node.inert=owned;
   }
-  $('#ownedHint242').hidden=!owned;
+  $('#ownedHint242').hidden=!owned;rentCheck.show(owned);
   for(const key of ['lessorName','lessorContact'])get(key).closest('.field').hidden=owned;
   get('endDate').required=!owned;
   form.querySelector('label[for="contract-endDate220"]').textContent=owned?'到期日（選填）':'到期日';
@@ -7794,6 +7892,7 @@ function openContract220(id,renewalFrom=null,initialPane='basic') {
   let saved;
   try{
    if(action==='save'&&contractEngine220.owned(fields)){
+    fields.ownedRent244=rentCheck.collect();
     if(fields.categoryId==='__new')contractEngine220.categoryFor(categoryName);
     if(renewalFrom||existing?.previousContractId||nextContract220(draft.id)){
      if(!contractEngine220.owned(existing||{}))throw Object.assign(Error('已有續約關聯，請另建自有據點'),{field:'lessorKind'});
@@ -8244,7 +8343,16 @@ bindAccountingDetail=function(pc){
   input.setAttribute('aria-label',`選取 ${input.closest('tr').querySelector('.accounting-doc-name')?.textContent||'項目'}`);
  });
  const completion=$('#accountingCompletedAtInput');
- if(completion)completion.closest('.field').querySelector('label').htmlFor=completion.id;
+ if(completion){
+  completion.closest('.field').querySelector('label').htmlFor=completion.id;
+  const saved=completion.value,draft=accountingTimes244.get(pc.id);
+  if(draft&&draft.saved===saved&&!locked)completion.value=draft.value;
+  else accountingTimes244.delete(pc.id);
+  completion.oninput=()=>{
+   if(completion.value===saved)accountingTimes244.delete(pc.id);
+   else accountingTimes244.set(pc.id,{saved,value:completion.value});
+  };
+ }else accountingTimes244.delete(pc.id);
 };
 
 function setNoticeCompose223(pane){
@@ -8327,6 +8435,7 @@ renderTemplates=function(){
  if(mode==='expiry')renderExpiry242();
  $(mode==='reminders'?'#noticeCategoryReminder223':'#noticeCategoryManage223').append(category);
  const type=notificationTypeById(state.selectedNotificationTypeId),template=selectedTemplate();
+ scopeButtons244(type,template);
  $('#noticeLibrarySelection223').textContent=[type?.name,template?.name].filter(Boolean).join('／');
  $$('[data-template-tab]').forEach(button=>button.setAttribute('aria-pressed',String(button.dataset.templateTab===mode)));
  if(focusedFilter)$('#noticeGroup212').focus({preventScroll:true});
@@ -8385,6 +8494,12 @@ updateExportSummary=function(){
  $('#txtSelectAllBtn').disabled=!select.options.length;
  const count=$('#exportFilterCount215');
  if(count)count.textContent=`符合 ${select.options.length} 家 · 已選 ${selected.size} 家`;
+ const templates=selectedExports244();
+ if(templates.length&&selected.size){
+  const pcs=resolveNotice244([...selected],exportRows244());
+  const details=templates.map(t=>[t,pcs.filter(pc=>exportAllowed244(t,pc)).length]);
+  $('#exportFileHint').textContent=details.map(([t,n])=>t.name+' · '+(n?n+' 家':'無符合，略過')).join('／');
+ }
 };
 
 const leaseEngine224=createLeaseEngine224();
@@ -9991,9 +10106,9 @@ const recordPrints232={
  }
 };
 /* Separate long-form scopes; group choices affect only report output. */
-const recordDetailGroups239=[['identity','客戶聯絡及地址、出租方聯絡'],['basic','基本資料與提醒'],['progress','案件進度'],['rental','出租方與租賃地址'],['money','租金、調租與押金'],['review','實際給付與核對'],['note','備註及更新']];
+const recordDetailGroups239=[['identity','客戶聯絡及地址、出租方聯絡'],['basic','基本資料與提醒'],['progress','案件進度'],['rental','出租方與租賃地址'],['ownedCheck','自有租金核對'],['money','租金、調租與押金'],['review','實際給付與核對'],['note','備註及更新']];
 const recordDetailChoices239={casesDetail:new Set(['basic','progress','note']),contractsDetail:new Set(['basic','rental','money','review','note'])};
-const recordDetailScopeGroups239=scope=>scope==='casesDetail'?['identity','basic','progress','note']:['identity','basic','rental','money','review','note'];
+const recordDetailScopeGroups239=scope=>scope==='casesDetail'?['identity','basic','progress','note']:['identity','basic','rental','ownedCheck','money','review','note'];
 function onlyOwned243(clientId){
  const records=contracts220().filter(row=>!clientId||row.clientId===clientId);
  return records.length>0&&records.every(contractEngine220.owned);
@@ -10001,8 +10116,9 @@ function onlyOwned243(clientId){
 function vatRecordPrintMount239(){
  const root=document.createElement('fieldset');root.id='pdfDetailFields239';root.hidden=true;$('#pdfRecordClientField232').after(root);
  function sync(){const scope=$('#pdfScope').value,selected=recordDetailChoices239[scope];root.hidden=!selected;if(!selected)return;
-  const self=scope==='contractsDetail'&&onlyOwned243($('#pdfRecordClient232').value);
-  root.innerHTML='<legend>完整明細項目（可選）</legend>'+recordDetailGroups239.filter(([key])=>recordDetailScopeGroups239(scope).includes(key)&&!(self&&['money','review'].includes(key))).map(([key,label])=>'<label><input type="checkbox" data-detail-group239="'+key+'" value="'+(selected.has(key)?'1':'0')+'" '+(selected.has(key)?'checked':'')+'>'+esc(label)+'</label>').join('');
+  const client=$('#pdfRecordClient232').value,self=scope==='contractsDetail'&&onlyOwned243(client);
+  const canCheck=contracts220().some(r=>(!client||r.clientId===client)&&contractEngine220.owned(r)&&r.ownedRent244?.enabled&&r.ownedRent244.rows.length);
+  root.innerHTML='<legend>完整明細項目（可選）</legend>'+recordDetailGroups239.filter(([key])=>recordDetailScopeGroups239(scope).includes(key)&&(key!=='ownedCheck'||canCheck)&&!(self&&['money','review'].includes(key))).map(([key,label])=>'<label><input type="checkbox" data-detail-group239="'+key+'" value="'+(selected.has(key)?'1':'0')+'" '+(selected.has(key)?'checked':'')+'>'+esc(label)+'</label>').join('');
  }
  root.addEventListener('change',event=>{const box=event.target.closest('[data-detail-group239]'),scope=$('#pdfScope').value,chosen=recordDetailChoices239[scope];if(!box||!chosen)return;if(box.checked)chosen.add(box.dataset.detailGroup239);else chosen.delete(box.dataset.detailGroup239);box.value=box.checked?'1':'0';pdfLayoutRender212();});
  $('#pdfRecordClient232').addEventListener('change',sync);
@@ -10025,6 +10141,7 @@ function recordDetailRows239(scope){
    if(contractEngine220.owned(record)){
     add('據點地址',record.rental.address||'—','rental');
     add('出租對象','自有','rental');
+    if(record.ownedRent244?.enabled)for(const r of record.ownedRent244.rows)add(r.month+' 租金','應付 '+leaseMoney224(r.due)+'，實付 '+leaseMoney224(r.paid)+'，'+rentDifference244(r),'ownedCheck');
    }else{
     add('租賃地址',record.rental?.address||'—','rental');add('出租對象',isRent240(record)?lessorLabel240(record):'—','rental');add('出租方名稱',record.rental?.name||'—','rental');add('出租方聯絡',record.rental?.contact||'—','identity');
     for(const step of record.lease?.steps||[])add('月租／調租 '+fmtDate(step.from),leaseMoney224(step.cents),'money');
@@ -10455,7 +10572,7 @@ function openGlobalSearch(){
 function renderCustomerJump226(){
  const query=$('#globalSearch').value.trim().toLocaleLowerCase();
  if($('#jumpViews242').getAttribute('aria-selected')==='true'){
-  const views=Object.entries({...vatWorkspaceLabels241,expiry:'即將到期通知'}).filter(([key,label])=>
+  const views=Object.entries({...vatWorkspaceLabels241,office:'事務所交辦',bookkeeping:'本期工作 · 帳務處理',expiry:'即將到期通知'}).filter(([key,label])=>
    (label+' '+key+(key==='contracts'?' 租賃 房東 自有':key==='expiry'?' 合約 租約 續約':'')).includes(query));
   $('#customerJumpCount226').textContent=views.length?'符合 '+views.length+' 項 · ↑ ↓ 選擇，Enter 開啟':'查無功能，請試試「租約」或「通知」';
   $('#customerJumpResults226').innerHTML=views.map(([key,label])=>`<li><button type="button" data-jump-view="${key}">
@@ -10526,7 +10643,12 @@ function bindGlobalSearch226(){
   const target=event.target.closest('[data-jump-view]')?.dataset.jumpView;
   if(target){
    dialog.close();
-   if(target==='expiry')openExpiry242();
+   if(target==='office'||target==='bookkeeping'){
+    if(vatWorkspaceGo241('work',state.view)){
+     switchWorkTab(target==='office'?'office':'main');
+     if(target==='bookkeeping')document.querySelector('[data-work-focus=accounting]')?.click();
+    }
+   }else if(target==='expiry')openExpiry242();
    else vatWorkspaceGo241(target,state.view);
    return;
   }
@@ -10651,7 +10773,7 @@ const vatWorkspaceRoutes241={
  backup:['settings','clients','pdf','today'],
  settings:['backup','work','templates','today']
 };
-const vatWorkspaceLabels241={today:'今日待辦',calendar:'日曆記事',cases:'案件',contracts:'租約與合約',work:'本期工作',accounting:'帳務處理',clients:'客戶庫',templates:'通知／模板',pdf:'列印編輯',backup:'備份／匯入',settings:'設定'};
+const vatWorkspaceLabels241={today:'今日待辦',calendar:'日曆記事',cases:'案件',contracts:'租約與合約',work:'本期工作',accounting:'帳務總覽',clients:'客戶庫',templates:'通知／模板',pdf:'列印編輯',backup:'備份／匯入',settings:'設定'};
 function vatWorkspaceClient241(view){
  let id='';
  if(view==='work'&&state.workTab==='main')id=currentPC()?.clientId;
@@ -11080,6 +11202,382 @@ async function saveSettings(){
  }catch(error){toast(committed?'設定已儲存，請重新整理工作台':error.message||'設定未能儲存');}
  finally{ui.saving=false;grid.inert=false;buttons.forEach(b=>b.disabled=false);settingStatus243();}
 }
+
+/* Cross-period office requests. Only the summary is customer-facing. */
+const officeStatus244={pending:'未完成',doing:'進行中',done:'已完成'};
+const officeView244={id:'',filter:'',query:''};
+function validateOfficeData244(data){
+ const valid=(s,max=500)=>typeof s==='string'&&s.trim()&&s.length<=max;
+ for(const r of data.officeRequests||[]){
+  const ids=new Set();
+  if(typeof r.createdAt!=='string'||!Number.isFinite(Date.parse(r.createdAt))||!valid(r.title,200)||!Number.isSafeInteger(r.revision)||r.revision<1||!Array.isArray(r.members)||!r.members.length)throw Error('交辦摘要或名單格式錯誤');
+  for(const m of r.members){
+   if(!valid(m?.clientId)||ids.has(m.clientId)||typeof m.status!=='string'||!Object.hasOwn(officeStatus244,m.status)||!Array.isArray(m.steps)||m.steps.some(s=>!valid(s?.text)||typeof s.done!=='boolean'))throw Error('交辦客戶、狀態或步驟格式錯誤');
+   ids.add(m.clientId);
+  }
+ }
+ for(const t of [...data.templates||[],...data.notificationTypes||[]]){
+  const a=t.recipientIds;
+  if(a!=null&&(!Array.isArray(a)||a.some(id=>!valid(id))||new Set(a).size!==a.length))throw Error('通知對象格式錯誤');
+ }
+}
+function clientPicker244(rows,initial){
+ const selected=new Set(initial);
+ return `<section class="picker244"><input class="input" type="search" id="pickSearch244" placeholder="搜尋客戶名稱或代號" aria-label="搜尋客戶名稱或代號">
+ <div class="bar244"><label><input type="checkbox" id="pickAll244"> 全選顯示中的客戶</label><small id="pickCount244" role="status"></small></div>
+ <div class="choices244">${rows.map(c=>`<label><input type="checkbox" class="choice244" value="${esc(c.id)}" ${selected.has(c.id)?'checked':''}><span>${esc(c.name)}</span><small>${esc(c.code||'')}</small></label>`).join('')}<p class="empty" id="pickEmpty244">沒有符合的客戶</p></div></section>`;
+}
+function wirePicker244(){
+ const all=$('#pickAll244'),search=$('#pickSearch244'),choices=$$('.choice244');
+ function update(){
+  const q=search.value.trim().toLowerCase();let count=0,shown=0,checked=0;
+  for(const el of choices){
+   if(el.checked)count++;
+   el.parentNode.hidden=!el.parentNode.textContent.toLowerCase().includes(q);
+   if(!el.parentNode.hidden){shown++;if(el.checked)checked++;}
+  }
+  all.disabled=!shown;all.indeterminate=checked>0&&checked<shown;all.checked=!!shown&&checked===shown;
+  $('#pickEmpty244').hidden=!!shown;
+  $('#pickCount244').textContent=`已選 ${count} / ${choices.length} 家`;
+ }
+ search.oninput=update;all.onchange=()=>{for(const el of choices)if(!el.parentNode.hidden)el.checked=all.checked;update();};
+ $('.choices244').onchange=update;update();
+}
+const pickedIds244=()=>$$('.choice244:checked').map(n=>n.value);
+async function writeOffice244(before,content){
+ const id=before?.id||uid('office'),at=nowISO();
+ const next=content&&{...content,id,revision:(before?.revision||0)+1,createdAt:before?.createdAt||at,updatedAt:at};
+ if(next)validateOfficeData244({officeRequests:[next]});
+ await new Promise((resolve,reject)=>{
+  const tx=db.transaction('officeRequests','readwrite'),store=tx.objectStore('officeRequests'),get=store.get(id);
+  tx.oncomplete=resolve;tx.onabort=()=>reject(tx.error||Error('交辦已在其他分頁變更，請重新整理後再操作'));
+  get.onsuccess=()=>{
+   if(JSON.stringify(get.result)!==JSON.stringify(before||undefined)){tx.abort();return;}
+   if(next)store.put(next);else store.delete(id);
+  };
+ });
+ state.officeRequests=before?state.officeRequests.flatMap(r=>r.id!==id?[r]:next?[next]:[]):[next,...state.officeRequests];
+ if(next)officeView244.id=id;
+ renderOffice244();
+}
+function editOffice244(row){
+ const old=new Map(row?.members.map(m=>[m.clientId,m]));
+ const initial=row?[...old.keys()]:state.clients.map(c=>c.id);
+ const reset=guardedWorkspaceModal(row?'編輯交辦與名單':'新增事務所交辦',`<div class="field"><label for="officeTitle244">交辦摘要（會列入缺件通知）</label><input class="input" id="officeTitle244" maxlength="200" placeholder="例如：請提供本年度薪資表" value="${esc(row?.title||'')}"></div>
+ <p class="small muted">跨期追蹤本次勾選的客戶。新增客戶後可在這裡補選。</p>${clientPicker244(state.clients,initial)}`,async()=>{
+  const title=$('#officeTitle244').value.trim(),ids=pickedIds244();
+  if(!title)throw Error('請輸入交辦摘要');
+  if(!ids.length)throw Error('請至少選擇一位客戶');
+  const selected=new Set(ids),removed=[...old.keys()].filter(id=>!selected.has(id));
+  if(removed.length&&!confirm(`移除 ${removed.length} 位客戶及其交辦進度？`))throw Error('已取消移除，請確認名單');
+  await writeOffice244(row,{title,members:ids.map(clientId=>old.get(clientId)||{clientId,status:'pending',steps:[]})});
+  Object.assign(officeView244,{filter:'',query:''});renderOffice244();
+ },'officeError244');
+ wirePicker244();reset();$('#officeTitle244').focus();
+}
+function statusOptions244(status){
+ return Object.entries(officeStatus244).map(([id,label])=>`<option value="${id}" ${id===status?'selected':''}>${label}</option>`).join('');
+}
+function editSteps244(row,m,name){
+ const add=({text='',done=false}={})=>{
+  const el=vatElement214('div','step244');
+  el.innerHTML=`<input type="checkbox" aria-label="步驟完成" ${done?'checked':''}><input type="text" class="input" maxlength="500" placeholder="輸入步驟" aria-label="步驟內容" value="${esc(text)}"><button class="btn small" type="button">移除</button>`;
+  el.lastChild.onclick=()=>el.remove();$('#steps244').append(el);return el;
+ };
+ const reset=guardedWorkspaceModal('交辦進度',`<strong>${esc(name)} · ${esc(row.title)}</strong><div class="field"><label for="stepStatus244">狀態</label><select id="stepStatus244" class="select">${statusOptions244(m.status)}</select></div>
+ <p>內部步驟（選填，不列入通知）</p><div id="steps244"></div><button class="btn" id="addStep244">＋ 新增步驟</button>`,async()=>{
+  const steps=$$('.step244').map(el=>({done:el.firstChild.checked,text:el.children[1].value.trim()})).filter(s=>s.text);
+  await updateMember244(row,m,{steps,status:$('#stepStatus244').value});
+ },'officeError244');
+ m.steps.forEach(add);$('#addStep244').onclick=()=>add().children[1].focus();reset();
+}
+const updateMember244=(row,m,changes)=>writeOffice244(row,{...row,members:row.members.map(x=>x===m?{...x,...changes}:x)});
+function renderOffice244(){
+ const host=$('#officePane244'),view=officeView244;
+ const rows=[...state.officeRequests||[]].sort((a,b)=>b.createdAt?.localeCompare(a.createdAt)||0);
+ const row=rows.find(r=>r.id===view.id)||rows[0];view.id=row?.id;
+ host.innerHTML=`<div class="bar244"><div><h2>事務所交辦</h2><span class="muted small">跨期追蹤 · 未完成與進行中的摘要會列入缺件通知</span></div><button id="newOffice244" class="btn primary">＋ 新增交辦</button></div>
+ <div class="card"><div class="card-b">${row?`<div class="bar244"><label class="field grow244">交辦摘要<select id="chooseOffice244" class="select">${rows.map(r=>`<option value="${esc(r.id)}" ${row===r?'selected':''}>${esc(r.title)} · ${r.members.filter(m=>m.status==='done').length}/${r.members.length}</option>`).join('')}</select></label><button id="editOffice244" class="btn">編輯名單與摘要</button><button id="deleteOffice244" class="btn danger">刪除</button></div><div id="officeBoard244"></div>`:'<div class="empty">尚無交辦。新增摘要後，即可逐戶追蹤薪資表等資料。</div>'}</div></div>`;
+ $('#newOffice244').onclick=()=>editOffice244();
+ if(!row)return;
+ $('#chooseOffice244').onchange=e=>{Object.assign(view,{id:e.target.value,filter:'',query:''});renderOffice244();};
+ $('#editOffice244').onclick=()=>editOffice244(row);
+ $('#deleteOffice244').onclick=async()=>{if(confirm(`確定刪除「${row.title}」及全部進度？`))try{await writeOffice244(row,null);}catch(e){toast(e.message);}};
+ const clients=new Map(state.clients.map(c=>[c.id,c])),count={pending:0,doing:0,done:0};
+ for(const m of row.members)count[m.status]++;
+ const total=row.members.length;
+ $('#officeBoard244').innerHTML=`<div class="bar244"><strong>${esc(row.title)}</strong><span>已完成 ${count.done} / ${total} 家</span></div><progress max="${total}" value="${count.done}" aria-label="交辦完成進度"></progress>
+ <div class="bar244"><div class="filters244">${Object.entries({'':'全部',...officeStatus244}).map(([key,label])=>`<button class="btn" data-office-filter="${key}">${label} ${key?count[key]:total}</button>`).join('')}</div>
+ <input class="input" type="search" id="officeFind244" aria-label="搜尋交辦客戶" placeholder="搜尋客戶或代號" value="${esc(view.query)}"></div>
+ <div id="officeRows244"></div>`;
+ const list=$('#officeRows244');
+ function draw(){
+  for(const b of $$('[data-office-filter]'))b.setAttribute('aria-pressed',String(view.filter===b.dataset.officeFilter));
+  list.innerHTML=row.members.map((m,i)=>{
+   const c=clients.get(m.clientId),name=c?.name||'已移除客戶';
+   if(view.filter&&m.status!==view.filter||![name,c?.code].join(' ').toLowerCase().includes(view.query.trim().toLowerCase()))return '';
+   const n=m.steps.length,k=m.steps.filter(s=>s.done).length;
+   return `<div class="member244" data-index="${i}"><div><small>${esc(c?.code||'')}</small> <strong>${esc(name)}</strong></div>
+   <select class="select" aria-label="${esc(name)} 交辦狀態" data-status="${m.status}">${statusOptions244(m.status)}</select><button class="btn" type="button">${n?`步驟 ${k} / ${n}`:'＋ 步驟'}</button></div>`;
+  }).join('')||'<div class="empty">沒有符合的客戶</div>';
+ }
+ list.onchange=async e=>{
+  const select=e.target,i=select.closest('.member244').dataset.index,m=row.members[i];select.disabled=true;
+  try{await updateMember244(row,m,{status:select.value});document.querySelector(`.member244[data-index="${i}"] select`)?.focus({preventScroll:true});}
+  catch(err){select.value=m.status;select.disabled=false;toast(err.message);}
+ };
+ list.onclick=e=>{if(e.target.closest('button')){const m=row.members[e.target.closest('.member244').dataset.index];editSteps244(row,m,clients.get(m.clientId)?.name||'已移除客戶');}};
+ $('#officeFind244').oninput=e=>{view.query=e.target.value;draw();};
+ for(const b of $$('[data-office-filter]'))b.onclick=()=>{view.filter=b.dataset.officeFilter;draw();};
+ draw();
+}
+$('#officeTab244').onclick=()=>switchWorkTab('office');
+
+/* Share one accounting editor with the overview. Park it before rebuilding work. */
+const accountingTimes244=new Map();
+window.addEventListener('beforeunload',event=>{
+ if(accountingTimes244.size||$('#modalRoot .modal')?.pendingEdit244?.()){
+  event.preventDefault();event.returnValue='';
+ }
+});
+const accountingNode244=$('#accountingDetail'),accountingHome244=accountingNode244.parentElement;
+function alignAccounting244(){
+ const host=$('#accountHost244'),active=state.view==='work'&&state.workTab==='main'&&state.workFocusSection==='accounting'&&!!host;
+ const target=active?host:accountingHome244;
+ const refresh=active&&(state.accountingPCId!==state.selectedPCId||accountingNode244.parentElement!==host);
+ if(accountingNode244.parentElement!==target)target.append(accountingNode244);
+ $('#workFooter217')?.classList.toggle('hidden',active);
+ const unlock=accountingNode244.querySelector('#accountingLocked218 button');
+ if(unlock)unlock.textContent=active?'解鎖本期修改':'前往本期工作解鎖';
+ if(refresh){
+  if(state.accountingPCId!==state.selectedPCId)state.accountingFocus=null;
+  state.accountingPCId=state.selectedPCId;renderAccountingDetail();
+ }
+}
+const viewBefore244=switchView;
+switchView=function(v){const result=viewBefore244(v);alignAccounting244();return result;};
+
+/* One per-client index shared by previews, the batch filter and TXT rendering. */
+let missingIndex244;
+function missingSources244(pc){
+ const day=localDate(),requests=state.officeRequests,contracts=state.contracts;
+ if(!missingIndex244||missingIndex244.requests!==requests||missingIndex244.contracts!==contracts||missingIndex244.day!==day){
+  const map=new Map(),renewed=contractEngine220.successors(contracts||[]);
+  const entry=id=>{if(!map.has(id))map.set(id,{office:[],expiry:[]});return map.get(id);};
+  for(const r of requests||[])for(const m of r.members)if(m.status!=='done')entry(m.clientId).office.push('• '+r.title+'（'+officeStatus244[m.status]+'）');
+  for(const row of contracts||[]){
+   if(row.taskCompletedAt||!expiryEligible242(row,renewed.has(row.id),0,day)||!contractRefsReady237(row))continue;
+   const address=row.rental?.address||clientById(row.clientId)?.address;
+   entry(row.clientId).expiry.push('• '+[row.title,address,expiryPeriod242(row)].filter(Boolean).join('｜')+'，請確認續約或提供新約。');
+  }
+  missingIndex244={requests,contracts,day,map};
+ }
+ const extra=missingIndex244.map.get(pc.clientId);
+ const office=extra?.office||[],expiry=extra?.expiry||[],accounting=accPendingDocs(pc).length;
+ return {office,expiry,accounting,any:!!(accounting||office.length||expiry.length)};
+}
+function missingText244(pc){
+ if(!pc)return '目前沒有待補文件。';
+ const {office,expiry,accounting}=missingSources244(pc);
+ const lines=accounting?[accMissingText(pc)]:[];
+ if(office.length)lines.push('【事務所交辦】\n'+office.join('\n'));
+ if(expiry.length)lines.push('【合約即將到期】\n'+expiry.join('\n'));
+ return lines.join('\n\n')||'目前沒有待補文件。';
+}
+function matchesMissing244(pc,mode){
+ if(!mode||mode==='all')return true;
+ const s=missingSources244(pc);
+ return mode==='any'?s.any:mode==='none'?!s.any:mode==='accounting'?s.accounting>0:s[mode]?.length>0;
+}
+const scopeSets244=new WeakMap();
+function inScope244(record,id){
+ const ids=record?.recipientIds;
+ if(ids==null)return true;
+ if(!Array.isArray(ids))return false;
+ if(!scopeSets244.has(ids))scopeSets244.set(ids,new Set(ids));
+ return scopeSets244.get(ids).has(id);
+}
+function allowed244(t,id){
+ return !!t&&inScope244(t,id)&&inScope244(notificationTypeById(t.typeId),id);
+}
+const selectedExports244=()=>$$('.txt-template-choice:checked').map(n=>templateById(n.value)).filter(Boolean);
+function prepareRecipient244(t,id){
+ const pc=state.periodClients.find(p=>p.id===id&&p.periodId===state.periodId);
+ if(pc&&!pc.notApplicable&&allowed244(t,pc.clientId)){
+  if(t.typeId!==COLLECTION_TYPE211)return true;
+  const days=String((Date.parse(pc.appointmentDate)-Date.parse(localDate()))/86400000);
+  const target=collectionTarget213(localDate(),days);
+  if(collectionMatches213([pc],state.periodId,target,(state.settings.receiptStatuses||[]).filter(s=>s.complete).map(s=>s.id)).length){
+   collectionState213.days=days;return true;
+  }
+ }
+ toast('該客戶目前不符合通知條件，請確認名單與日期');return false;
+}
+const onlyCollection244=()=>selectedExports244().every(t=>t.typeId===COLLECTION_TYPE211);
+// A cross-period request or lease may concern a customer not yet in this period.
+// Expose a read-only contact only to missing-document notices. Never write a ledger row.
+function missingContacts244(pcs){
+ if(!currentPeriod())return pcs;
+ const existing=new Set(pcForPeriod().map(pc=>pc.clientId));
+ const additions=[];
+ for(const c of state.clients){
+  if(existing.has(c.id))continue;
+  const pc={id:'missing244:'+state.periodId+':'+c.id,periodId:state.periodId,clientId:c.id,snapshot:c,contactOnly244:true};
+  if(missingSources244(pc).any)additions.push(pc);
+ }
+ return pcs.concat(additions);
+}
+function exportRows244(){
+ const rows=pcForPeriod().filter(pc=>!pc.notApplicable);
+ return selectedExports244().some(t=>t.typeId===ACCOUNT_MISSING_TYPE)?missingContacts244(rows):rows;
+}
+function resolveNotice244(ids,rows){
+ const map=new Map(rows.map(pc=>[pc.id,pc]));
+ return ids.map(id=>map.get(id)).filter(Boolean);
+}
+function exportAllowed244(t,pc){
+ if(pc.contactOnly244&&t.typeId!==ACCOUNT_MISSING_TYPE)return false;
+ if(t.typeId===COLLECTION_TYPE211&&!collectionMatches213([pc],state.periodId,collectionDate213(),(state.settings.receiptStatuses||[]).filter(s=>s.complete).map(s=>s.id)).length)return false;
+ return allowed244(t,pc.clientId)&&matchesMissing244(pc,$('#exportMissing244')?.value)&&(t.typeId!==ACCOUNT_MISSING_TYPE||missingSources244(pc).any);
+}
+function eligibleOptions244(){
+ const templates=selectedExports244();
+ return pc=>templates.length?templates.some(t=>exportAllowed244(t,pc)):matchesMissing244(pc,$('#exportMissing244')?.value);
+}
+function scopeDialog244(kind,source=null,edit=false){
+ const isType=kind==='type',duplicate=!!source&&!edit;
+ const parent=isType?null:notificationTypeById(source?.typeId||state.selectedNotificationTypeId);
+ if(!isType&&!parent)return;
+ const records=state.clients.filter(c=>inScope244(parent,c.id));
+ const id=isType?'newTypeName':duplicate?'dupTemplateName':'newTemplateName';
+ const label=isType?'通知類型':'模板',title=(edit?'調整':duplicate?'複製':'新增')+label+'與對象';
+ const initial=source?.recipientIds??parent?.recipientIds??[];
+ const all=edit&&source.recipientIds==null;
+ const reset=guardedWorkspaceModal(title,`<label class="field">${label}名稱<input class="input" id="${id}" maxlength="200" value="${esc((source?.name||'')+(duplicate?' 副本':''))}" ${edit&&!isType?'readonly':''}></label>
+ <label class="field">通知對象<select class="select" id="scopeMode244"><option value="specific">指定客戶</option><option value="all" ${all?'selected':''}>${parent?.recipientIds!=null?'沿用類型名單':'全部客戶（含日後新增）'}</option></select></label>
+ <p class="small muted">${isType?'此類型下所有模板都會遵守這份名單。':'通知預覽、提醒和批量輸出都會套用此範圍。'}</p>
+ ${clientPicker244(records,initial)}`,async()=>{
+  const name=$('#'+id).value.trim(),recipientIds=$('#scopeMode244').value==='specific'?pickedIds244():null;
+  if(!name)throw Error('請輸入名稱');
+  if(!recipientIds?.length&&recipientIds!==null)throw Error('請至少指定一位客戶');
+  const at=nowISO(),base=edit?source:{id:uid(isType?'nt':'tpl'),builtIn:false,enabled:true,createdAt:at};
+  const row={...base,name,recipientIds,updatedAt:at};
+  if(!isType&&!edit)Object.assign(row,{typeId:parent.id,text:source?.text??BUILTIN_TEMPLATE_TEXT[parent.id]??'',remindersEnabled:!!source?.remindersEnabled,reminders:clone(source?.reminders||[]).map(r=>({...r,id:uid('rem')})),...(source?{tone:noticeTone212(source)}:{})});
+  await put(isType?'notificationTypes':'templates',row);
+  state.selectedNotificationTypeId=isType?row.id:parent.id;state.selectedTemplateId=isType?null:row.id;
+  state.mergeClientIds=[];state.mergeSalutation='';state.noticeMode='single';
+  await loadAll();renderTemplates();toast('已儲存通知對象');
+ },'scopeError244');
+ wirePicker244();
+ const mode=$('#scopeMode244');mode.onchange=()=>$('.picker244').hidden=mode.value==='all';mode.onchange();reset();
+}
+const addNotificationType=()=>scopeDialog244('type');
+const editNotificationType=()=>scopeDialog244('type',notificationTypeById(state.selectedNotificationTypeId),true);
+const addTemplate=()=>scopeDialog244('template');
+const duplicateTemplate=()=>scopeDialog244('template',selectedTemplate());
+function scopeButtons244(type,t){
+ const edit=$('#editNotificationTypeBtn');
+ if(type&&!type.builtIn)edit.textContent='編輯類型與對象';
+ if(type?.recipientIds!=null)$('#manageTypeMeta').textContent+=` · 指定 ${type.recipientIds.length} 家`;
+ $('#scopeEdit244')?.remove();
+ if(!t||t.builtIn)return;
+ const count=state.clients.filter(c=>allowed244(t,c.id)).length;
+ const btn=vatElement214('button','btn small',t.recipientIds==null&&type?.recipientIds==null?'通知對象 · 全部客戶':`通知對象 · 指定 ${count} 家`);
+ btn.id='scopeEdit244';btn.type='button';btn.onclick=()=>scopeDialog244('template',t,true);$('#templateStatusText').after(btn);
+}
+const originalNoticePCs244=noticePCs;
+noticePCs=function(){
+ const t=selectedTemplate(),base=originalNoticePCs244(),pcs=t?.typeId===ACCOUNT_MISSING_TYPE?missingContacts244(base):base;
+ return t?pcs.filter(pc=>allowed244(t,pc.clientId)):pcs;
+};
+function noticeReady244(){
+ const t=selectedTemplate();
+ if(!t)return false;
+ const ids=state.noticeMode==='merge'?state.mergeClientIds||[]:[state.templatePCId];
+ if(!ids.length)return false;
+ const eligible=new Set(noticePCs().map(pc=>pc.id));
+ return ids.every(id=>eligible.has(id));
+}
+const previewBefore244=refreshTemplatePreview;
+refreshTemplatePreview=function(){
+ previewBefore244();
+ const t=selectedTemplate(),ready=noticeReady244();
+ let hint=$('#scopeHint244');
+ if(!hint){
+  hint=vatElement214('p','small muted');hint.id='scopeHint244';hint.setAttribute('role','status');
+  $('#noticeContextBar .card-b').append(hint);
+ }
+ hint.hidden=true;
+ if(t&&!ready){
+  $('#templatePreview').value='';$('#copyNoticeBtn').disabled=true;
+  hint.textContent=noticePCs().length?'請勾選合併通知的客戶。':'沒有符合條件的客戶，請檢查期別、通知對象及日期。';
+  hint.hidden=collectionActive213();
+ }else if(t?.typeId===ACCOUNT_MISSING_TYPE){
+  const ids=state.noticeMode==='merge'?state.mergeClientIds:[state.templatePCId];
+  const items=resolveNotice244(ids,noticePCs()).map(missingSources244);
+  const count=fn=>items.reduce((sum,item)=>sum+fn(item),0);
+  hint.textContent=`帳務待補 ${count(x=>x.accounting)} 筆　交辦未完成 ${count(x=>x.office.length)} 筆　合約即將到期 ${count(x=>x.expiry.length)} 份`;
+  hint.hidden=false;
+ }
+};
+const copyBefore244=copyNotice;
+copyNotice=async function(){
+ if(!noticeReady244()){toast('請確認本期符合通知範圍的客戶');return;}
+ return copyBefore244();
+};
+const remindersBefore244=templateReminderEvents;
+templateReminderEvents=function(pid=state.periodId){
+ return remindersBefore244(pid).flatMap(event=>{
+  const t=templateById(event.templateId);
+  if(t?.recipientIds==null&&notificationTypeById(t?.typeId)?.recipientIds==null)return [event];
+  return pcForPeriod(pid).filter(pc=>!pc.notApplicable&&(!event.pcId||pc.id===event.pcId)&&allowed244(t,pc.clientId))
+   .map(pc=>({...event,id:event.id+':'+pc.id,pcId:pc.id,client:pc.snapshot?.name,code:pc.snapshot?.code}));
+ });
+};
+
+/* This optional ledger is independent of lease dates, invoices and tax calculations. */
+function rentDifference244({due,paid}){
+ if(due===null||paid===null)return '待核對';
+ return paid===due?'已核對':(paid<due?'尚差 ':'溢付 ')+leaseMoney224(Math.abs(due-paid));
+}
+function ownedSummary244(row){
+ const ledger=row.ownedRent244;
+ if(!ledger?.enabled||!ledger.rows.length)return '';
+ const last=ledger.rows.at(-1),open=ledger.rows.filter(r=>r.due===null||r.due!==r.paid).length;
+ return `<span class="owned-summary244">${esc(last.month)} 租金 · ${rentDifference244(last)}${open?' · 共 '+open+' 月待核':''}</span>`;
+}
+function mountOwnedRent244(draft){
+ const panel=vatElement214('div','rent244');panel.hidden=true;
+ $('#ownedHint242').after(panel);
+ panel.innerHTML=`<label><input type="checkbox" id="enableRent244"> 啟用租金核對（選填）</label><small class="muted"> 停用會隱藏並保留核對紀錄</small>
+ <div id="rentBody244"><div id="rentRows244"></div><button type="button" class="btn small" id="addRent244">＋ 新增月份</button></div>`;
+ const toggle=$('#enableRent244'),body=$('#rentBody244'),list=$('#rentRows244'),saved=draft.ownedRent244;
+ toggle.checked=!!saved?.enabled;
+ const read=el=>({month:el.querySelector('[type=month]').value,due:leaseEngine224.amount(el.querySelector('.due244').value),paid:leaseEngine224.amount(el.querySelector('.paid244').value)});
+ function add(r={}){
+  const el=vatElement214('div','rent-row244');
+  el.innerHTML=`<label>月份<input class="input" type="month" value="${esc(r.month||'')}"></label>
+  <label>應付（元）<input class="input due244" inputmode="decimal" value="${leaseEngine224.format(r.due)}"></label>
+  <label>實付（元）<input class="input paid244" inputmode="decimal" value="${leaseEngine224.format(r.paid)}"></label>
+  <output></output><button class="btn small" type="button">移除</button>`;
+  el.lastChild.onclick=()=>el.remove();
+  el.oninput=()=>{try{el.querySelector('output').textContent=rentDifference244(read(el));}catch(e){el.querySelector('output').textContent=e.message;}};
+  list.append(el);el.oninput();
+ }
+ saved?.rows.forEach(add);
+ $('#addRent244').onclick=()=>add();
+ toggle.onchange=()=>{body.hidden=!toggle.checked;if(toggle.checked&&!list.childElementCount)add({month:localDate().slice(0,7)});};
+ toggle.onchange();
+ return {
+  show:visible=>panel.hidden=!visible,
+  snapshot:()=>[toggle.checked,...[...list.querySelectorAll('input')].map(n=>n.value)],
+  collect(){
+   const rows=[...list.children].map(read).filter(r=>r.month||r.due!=null||r.paid!=null);
+   if(!toggle.checked&&!rows.length)return undefined;
+   return {enabled:toggle.checked,rows};
+  }
+ };
+}
 /* VAT_WORKSPACE_SCRIPT_END */
 
 boot();
@@ -11088,7 +11586,7 @@ boot();
 
 
 <!-- OFFLINE_REVIEW_BEGIN -->
-<script>window.OFFLINE_REVIEW_CONFIG={"appId": "vat-workbench", "appVersion": "2.43.0"};if(document.documentElement.dataset.vatSample)window.OFFLINE_REVIEW_CONFIG.appId+='-sample';</script>
+<script>window.OFFLINE_REVIEW_CONFIG={"appId": "vat-workbench", "appVersion": "2.44.0"};if(document.documentElement.dataset.vatSample)window.OFFLINE_REVIEW_CONFIG.appId+='-sample';</script>
 <script>
 /* Offline Review 1.1.0 — dependency-free, inline this file before </body>. */
 (() => {

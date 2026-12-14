@@ -21,6 +21,7 @@ function vatWorkCompose217(){
 }
 const vatWorkRenderBefore217=renderWorkDetail;
 renderWorkDetail=function(){
+ if(!accountingHome244.contains(accountingNode244))accountingHome244.append(accountingNode244);
  const old=$('#workMainPane > #workModuleGrid'),head=$('#workDetail .detail-head');
  old?.remove();
  const result=vatWorkRenderBefore217();
@@ -28,10 +29,12 @@ renderWorkDetail=function(){
  vatWorkCompose217();return result;
 };
 applyWorkFocusV24=function(id,scroll=true){
+ if(scroll&&id==='accounting'&&workDirty210()){toast('請先儲存本期工作，再進入帳務處理');return;}
  const selected=({notes:'receipt',carry:'billing'}[id]||id||'receipt');state.workFocusSection=selected;
  $('#workModuleGrid')?.classList.remove('focus-hidden');$('#workFocusPanels')?.classList.add('active');
  $$('[data-focus-panel]').forEach(x=>x.classList.toggle('active',x.dataset.focusPanel===selected));
  $$('[data-work-focus]').forEach(b=>{const active=b.dataset.workFocus===selected;b.classList.toggle('is-current217',active);b.setAttribute('aria-selected',String(active));b.tabIndex=active?0:-1;});
+ alignAccounting244();
  if(scroll)$('#workModuleGrid')?.scrollIntoView({behavior:'auto',block:'nearest'});
 };
 function vatGlobalMount217(){

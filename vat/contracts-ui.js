@@ -173,7 +173,7 @@ function documentProgress240(label,stats,count){
  </span>`;
 }
 function rentLine240(row,progress,title=''){
- if(contractEngine220.owned(row))return `<span class="lease-line240"><span class="lease-who240"><span class="lease-kind240 owned242">自有</span><span class="lease-site240">${esc(title)}</span></span><span class="muted">免到期提醒</span><span class="lease-site240">${esc(row.rental.address)}</span></span>`;
+ if(contractEngine220.owned(row))return `<span class="lease-line240"><span class="lease-who240"><span class="lease-kind240 owned242">自有</span><span class="lease-site240">${esc(title)}</span></span><span class="muted">免到期提醒 ${ownedSummary244(row)}</span><span class="lease-site240">${esc(row.rental.address)}</span></span>`;
  const individual=row.rental?.kind==='individual';
  const {through,manual,gap,unassigned,review,future}=progress;
  const warnings=[gap?rentMonth240(gap)+' 待確認':'',review?review+' 筆金額或月份待核':'',
@@ -393,6 +393,7 @@ function openContract220(id,renewalFrom=null,initialPane='basic') {
   rentInstallments:get('lessorKind').value==='individual'?Number(get('rentInstallments').value):1,
   rentPaidThrough:get('rentPaidThrough').value,
   rental:{kind:get('lessorKind').value,name:get('lessorName').value,address:get('rentalAddress').value,contact:get('lessorContact').value},
+  ...(existing?.ownedRent244?{ownedRent244:existing.ownedRent244}:{}),
   ...(existing?.leaseNotices?{leaseNotices:existing.leaseNotices}:{})});
  const term=$('#contractRenewTerm221');
  if(renewalFrom){
@@ -418,7 +419,8 @@ function openContract220(id,renewalFrom=null,initialPane='basic') {
  const terms=mountLeaseTerms241(draft,get);
  const lease=existing?mountContractLease228(modal,draft,collect,(notice,client)=>commit('save',notice,client),terms):null;
  const detach=$('#contractDetachPrevious237');
- const snapshot=()=>JSON.stringify([collect(),terms.snapshot(),get('categoryName').value,term?.value,get('monthlyRent')?.value,get('rentBasis')?.value,get('deposit')?.value,detach?.checked]);
+ const rentCheck=mountOwnedRent244(draft);
+ const snapshot=()=>JSON.stringify([collect(),rentCheck.snapshot(),terms.snapshot(),get('categoryName').value,term?.value,get('monthlyRent')?.value,get('rentBasis')?.value,get('deposit')?.value,detach?.checked]);
  let initial=snapshot();
  let busy=false;
  function updateNewDepositPreview(){
@@ -442,7 +444,7 @@ function openContract220(id,renewalFrom=null,initialPane='basic') {
    node.hidden=owned;
    node.inert=owned;
   }
-  $('#ownedHint242').hidden=!owned;
+  $('#ownedHint242').hidden=!owned;rentCheck.show(owned);
   for(const key of ['lessorName','lessorContact'])get(key).closest('.field').hidden=owned;
   get('endDate').required=!owned;
   form.querySelector('label[for="contract-endDate220"]').textContent=owned?'到期日（選填）':'到期日';
@@ -509,6 +511,7 @@ function openContract220(id,renewalFrom=null,initialPane='basic') {
   let saved;
   try{
    if(action==='save'&&contractEngine220.owned(fields)){
+    fields.ownedRent244=rentCheck.collect();
     if(fields.categoryId==='__new')contractEngine220.categoryFor(categoryName);
     if(renewalFrom||existing?.previousContractId||nextContract220(draft.id)){
      if(!contractEngine220.owned(existing||{}))throw Object.assign(Error('已有續約關聯，請另建自有據點'),{field:'lessorKind'});

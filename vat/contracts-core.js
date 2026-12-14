@@ -117,6 +117,17 @@ function createContractsEngine220() {
    contact:text(contact,'lessorContact','出租方聯絡方式',120)};
   return kind!=='company'||(keepCompany&&raw.kind==='company')||rental.address||rental.name||rental.contact?rental:undefined;
  }
+ function ownedRent(raw){
+  if(typeof raw?.enabled!=='boolean'||!Array.isArray(raw.rows))fail('lessorKind','自有租金核對資料格式錯誤');
+  const seen=new Set();
+  const rows=raw.rows.map(r=>{
+   if(typeof r?.month!=='string'||!/^[1-9]\d{3}-(0[1-9]|1[0-2])$/.test(r.month)||seen.has(r.month))fail('lessorKind','核對月份未填或重複');
+   seen.add(r.month);
+   for(const a of [r.due,r.paid])if(a!==null&&(!Number.isSafeInteger(a)||a<0||a>999999999999))fail('lessorKind','自有租金金額錯誤');
+   return {month:r.month,due:r.due,paid:r.paid};
+  });
+  return {enabled:raw.enabled,rows:rows.sort((a,b)=>a.month.localeCompare(b.month))};
+ }
  function normalize(raw,{clients=[],categories=[],references=true}={}) {
   if(!raw||typeof raw!=='object'||Array.isArray(raw))fail('title','合約格式錯誤');
   const {clientId,categoryId,startDate,endDate,closed}=raw;
@@ -141,6 +152,7 @@ function createContractsEngine220() {
    fail('rentPaidThrough','請填寫租約起訖範圍內的已付月份，並確認開始日期');
   }
   return {clientId,categoryId,startDate,endDate,closed,reminderEnabled,leadMonths,
+   ...(raw.ownedRent244===undefined?{}:{ownedRent244:ownedRent(raw.ownedRent244)}),
    ...(rentInstallments>1?{rentInstallments}:{}),
    ...(rentPaidThrough?{rentPaidThrough}:{}),
    title:text(raw.title,'title','合約名稱',200,true),

@@ -95,7 +95,16 @@ bindAccountingDetail=function(pc){
   input.setAttribute('aria-label',`選取 ${input.closest('tr').querySelector('.accounting-doc-name')?.textContent||'項目'}`);
  });
  const completion=$('#accountingCompletedAtInput');
- if(completion)completion.closest('.field').querySelector('label').htmlFor=completion.id;
+ if(completion){
+  completion.closest('.field').querySelector('label').htmlFor=completion.id;
+  const saved=completion.value,draft=accountingTimes244.get(pc.id);
+  if(draft&&draft.saved===saved&&!locked)completion.value=draft.value;
+  else accountingTimes244.delete(pc.id);
+  completion.oninput=()=>{
+   if(completion.value===saved)accountingTimes244.delete(pc.id);
+   else accountingTimes244.set(pc.id,{saved,value:completion.value});
+  };
+ }else accountingTimes244.delete(pc.id);
 };
 
 function setNoticeCompose223(pane){
@@ -178,6 +187,7 @@ renderTemplates=function(){
  if(mode==='expiry')renderExpiry242();
  $(mode==='reminders'?'#noticeCategoryReminder223':'#noticeCategoryManage223').append(category);
  const type=notificationTypeById(state.selectedNotificationTypeId),template=selectedTemplate();
+ scopeButtons244(type,template);
  $('#noticeLibrarySelection223').textContent=[type?.name,template?.name].filter(Boolean).join('／');
  $$('[data-template-tab]').forEach(button=>button.setAttribute('aria-pressed',String(button.dataset.templateTab===mode)));
  if(focusedFilter)$('#noticeGroup212').focus({preventScroll:true});
@@ -236,4 +246,10 @@ updateExportSummary=function(){
  $('#txtSelectAllBtn').disabled=!select.options.length;
  const count=$('#exportFilterCount215');
  if(count)count.textContent=`符合 ${select.options.length} 家 · 已選 ${selected.size} 家`;
+ const templates=selectedExports244();
+ if(templates.length&&selected.size){
+  const pcs=resolveNotice244([...selected],exportRows244());
+  const details=templates.map(t=>[t,pcs.filter(pc=>exportAllowed244(t,pc)).length]);
+  $('#exportFileHint').textContent=details.map(([t,n])=>t.name+' · '+(n?n+' 家':'無符合，略過')).join('／');
+ }
 };
