@@ -555,6 +555,7 @@ async function vatPreviewPaperGeometry(p){
  await check('vat batch individual payments + FIFO + unapplied + group preservation + atomic rollback',()=>vatRevisionContext(p=>vatBulkModules.payments(p,vatNoticeHelpers)));
  await check('vat unified workspace metadata + both themes + responsive views + reduced motion',()=>vatRevisionContext(p=>vatWorkspaceVisual(p,vatNoticeHelpers)));
  for(const [name,flow] of Object.entries({...vatCrossAdversarial,...vatAccountingLinksUI,...vatPaymentLinks,...vatInvoiceLinks}))await check('vat cross-period '+name,()=>vatRevisionContext(p=>flow(p,vatNoticeHelpers)));
+ await check('vat monthly receipts and personal leases',()=>vatRevisionContext(p=>require('./vat-monthly.browser.js')(p,vatNoticeHelpers)));
  for(const [name,flow] of Object.entries(vatLeases))await check('vat lease and timeline '+name,()=>vatRevisionContext(p=>flow(p,vatNoticeHelpers)));
  for(const [name,flow] of Object.entries(vatContracts))await check('vat contracts '+name,()=>vatRevisionContext(p=>flow(p,vatNoticeHelpers)));
  for(const [name,flow] of Object.entries(require("./vat-settings.browser.js")))await check("vat settings "+name,()=>vatRevisionContext(p=>flow(p,vatNoticeHelpers)));
@@ -564,7 +565,7 @@ async function vatPreviewPaperGeometry(p){
  for(const [name,flow] of Object.entries(vatOperations))await check('vat workspace '+name+' navigation and edit controls',()=>vatRevisionContext(p=>flow(p,vatNoticeHelpers)));
  await check('vat today reminder layout + grouped contracts + customer jump + shared header',()=>vatRevisionContext(p=>vatToday(p,vatNoticeHelpers)));
  await check('vat candidate density, drawer and navigation',()=>vatRevisionContext(p=>vatWorkspaceCandidate(p,vatNoticeHelpers)));
- await check('vat shared workspace all 10 modules, connected routes, same-customer and draft guard',()=>vatRevisionContext(p=>vatWorkspaceSystem(p,vatNoticeHelpers)));
+ await check('vat shared workspace all 11 modules, connected routes, same-customer and draft guard',()=>vatRevisionContext(p=>vatWorkspaceSystem(p,vatNoticeHelpers)));
  await check('vat calendar source filters + crowded dates + compact chronological list + actions',()=>vatRevisionContext(p=>vatCalendar(p,vatNoticeHelpers)));
  await check('vat sample volumes + module navigation + draft, backup and storage isolation',()=>vatRevisionContext(p=>vatSamples(p,vatNoticeHelpers)));
  await check('vat revision accounting four-card desktop + phone geometry',()=>vatRevisionContext(vatAccountingRevision));

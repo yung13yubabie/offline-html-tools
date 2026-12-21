@@ -4,7 +4,7 @@
 <head>
 <meta charset="utf-8"/>
 <meta content="width=device-width, initial-scale=1" name="viewport"/>
-<title>營業稅工作台 v2.45.0</title>
+<title>營業稅工作台 v2.46.0</title>
 <style>
 :root{
   --bg:#f4f7fb;--panel:#ffffff;--panel2:#f8fbff;--text:#1f2a3a;--muted:#66758a;--line:#dbe4ee;
@@ -2520,6 +2520,302 @@ body:has(#modalRoot.show .cases-modal219) #toastWrap{z-index:90;pointer-events:n
   .account-actions245 .btn{flex:1 1 auto}
  }
 }
+.wx,
+.wchips,
+.wline {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  flex-wrap: wrap;
+}
+#view-wh .wx .input {
+  width: auto;
+  min-width: 0;
+  max-width: 100%;
+}
+#wcounts {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 10px;
+}
+#wcounts button,
+.wrow,
+.wyear {
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  color: var(--text);
+}
+#wcounts button {
+  font: inherit;
+  text-align: left;
+  padding: 14px 16px;
+  cursor: pointer;
+  font-size: 14px;
+}
+#wcounts strong {
+  font-size: 26px;
+  display: block;
+  font-variant-numeric: tabular-nums;
+  margin-top: 5px;
+}
+#wcounts [aria-pressed='true'] {
+  border-color: var(--brand);
+  box-shadow: inset 0 0 0 1px var(--brand);
+  background: var(--brand-soft);
+}
+.wtools {
+  margin: 18px 0 12px;
+}
+.wtools span,
+.wmeta,
+.wlabel {
+  font-size: 13px;
+  color: var(--muted);
+}
+.wtools span {
+  flex: 1;
+}
+.wrow {
+  display: grid;
+  grid-template-columns: minmax(165px, 20%) 1fr auto;
+  align-items: center;
+  gap: 18px;
+  padding: 17px;
+  margin-bottom: 10px;
+}
+.wrow h3 {
+  font-size: 16px;
+  margin: 4px 0 9px;
+  overflow-wrap: anywhere;
+}
+.wrow progress {
+  display: block;
+  width: 100%;
+  height: 6px;
+  accent-color: var(--brand);
+  margin-bottom: 6px;
+}
+.wline {
+  display: grid;
+  grid-template-columns: 50px 1fr;
+}
+.wline + .wline {
+  margin-top: 9px;
+}
+.wchip,
+.wmonth {
+  background: var(--panel);
+  color: var(--text);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  padding: 7px 10px;
+  cursor: pointer;
+  font: inherit;
+  font-size: 13px;
+  overflow-wrap: anywhere;
+  max-width: 100%;
+}
+.wchip b {
+  font-weight: 500;
+  margin-left: 7px;
+  font-size: 12px;
+}
+.wchip:hover,
+.wmonth:hover,
+#wcounts button:hover {
+  border-color: var(--brand);
+}
+.ws1,
+.ws2,
+.ws3 {
+  background: color-mix(in srgb, currentColor 8%, var(--panel));
+}
+.ws1 {
+  color: var(--red);
+}
+.ws2 {
+  color: var(--orange);
+}
+.ws3 {
+  color: var(--green);
+}
+.ws4 {
+  color: var(--muted);
+  border-style: dashed;
+}
+.wactions {
+  display: grid;
+  gap: 6px;
+}
+.wyear {
+  padding: 16px;
+  margin-bottom: 10px;
+}
+.wmonths {
+  display: grid;
+  grid-template-columns: repeat(12, 1fr);
+  gap: 5px;
+  margin-top: 10px;
+}
+.wmonth {
+  padding: 9px 2px;
+}
+.wmonth small {
+  display: block;
+  margin-top: 6px;
+}
+.wform {
+  display: grid;
+  gap: 14px;
+}
+.wform label {
+  display: grid;
+  gap: 6px;
+  font-size: 14px;
+}
+.wform .wx label {
+  flex: 1;
+  min-width: 125px;
+}
+.wform .wcheck {
+  display: flex;
+  align-items: center;
+  padding: 7px 10px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  cursor: pointer;
+}
+.wform .wcheck input {
+  width: 16px;
+  height: 16px;
+  accent-color: var(--brand);
+}
+.wform textarea {
+  min-height: 95px;
+}
+.wform h3 {
+  margin: 0;
+  font-size: 16px;
+}
+.wempty {
+  padding: 35px;
+  text-align: center;
+  border: 1px dashed var(--line);
+  border-radius: 14px;
+}
+@media (max-width: 1050px) {
+  .wrow {
+    grid-template-columns: 1fr auto;
+    gap: 10px;
+  }
+  .wrow > div:nth-child(2) {
+    grid-column: 1/-1;
+    grid-row: 2;
+  }
+  .wactions {
+    display: flex;
+    flex-wrap: wrap;
+  }
+  .wmonths {
+    grid-template-columns: repeat(6, 1fr);
+  }
+}
+@media (max-width: 660px) {
+  #wcounts {
+    gap: 4px;
+  }
+  #wcounts button {
+    font-size: 12px;
+    padding: 9px 2px;
+    text-align: center;
+    border-radius: 8px;
+  }
+  #wcounts strong {
+    font-size: 20px;
+  }
+  .wrow {
+    display: block;
+    padding: 12px;
+  }
+  .wactions,
+  .wline {
+    margin-top: 12px;
+  }
+  .wline {
+    display: block;
+  }
+  .wchips {
+    margin-top: 4px;
+    gap: 5px;
+  }
+  .wmonths {
+    grid-template-columns: repeat(4, 1fr);
+  }
+  .wtools span {
+    flex-basis: 100%;
+    order: 3;
+  }
+  #view-wh .wx #wquery {
+    flex: 1;
+    width: 110px;
+  }
+  .wform .wx {
+    gap: 5px;
+  }
+}
+
+.wleases {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-bottom: 10px;
+}
+.wleases button {
+  font-size: 13px;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  height: auto;
+  text-align: left;
+  line-height: 1.55;
+  padding: 6px 10px;
+}
+.wrow > div,
+.wchips,
+.wline,
+.wform > * {
+  min-width: 0;
+}
+.wchip {
+  min-height: 36px;
+}
+.wrow .wactions button {
+  min-height: 34px;
+}
+#view-wh .wx {
+  max-width: 100%;
+}
+#view-wh .wtools .btn {
+  white-space: nowrap;
+}
+#view-wh .wmeta,
+#view-wh .wyear {
+  overflow-wrap: anywhere;
+}
+#view-wh .wline {
+  grid-template-columns: 50px minmax(0, 1fr);
+}
+@media (max-width: 520px) {
+  #view-wh #wm {
+    width: 146px;
+  }
+  #view-wh .wx {
+    gap: 5px;
+  }
+  .wform input {
+    min-width: 0;
+  }
+}
 </style>
 <!-- VAT_WORKSPACE_STYLE_END -->
 </head>
@@ -2529,7 +2825,7 @@ body:has(#modalRoot.show .cases-modal219) #toastWrap{z-index:90;pointer-events:n
 <div class="brand-wrap">
 <div aria-hidden="true" class="brand-mark"></div>
 <div class="brand-block">
-<div class="brand">營業稅工作台 <small>v2.45.0</small></div>
+<div class="brand">營業稅工作台 <small>v2.46.0</small></div>
 <div class="brand-sub">離線單檔｜稅務待辦、通知、日曆與 PDF 匯出</div>
 </div>
 </div>
@@ -2552,6 +2848,7 @@ body:has(#modalRoot.show .cases-modal219) #toastWrap{z-index:90;pointer-events:n
 <button class="nav-btn" data-view="contracts" aria-label="租約與合約"><span class="nav-icon"><svg aria-hidden="true" fill="none" height="18" stroke="currentColor" stroke-width="1.6" viewBox="0 0 24 24" width="18"><path d="M8 3h7l4 4v14H5V3h3M14 3v5h5M8 12h8M8 16h5"/></svg></span><span>租約與合約</span></button>
 <button class="nav-btn" data-view="clients"><span class="nav-icon"><svg aria-hidden="true" fill="none" height="18" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.6" viewbox="0 0 24 24" width="18"><circle cx="9" cy="8" r="3"></circle><path d="M3 21v-3a6 6 0 0 1 12 0v3M17 5a3 3 0 0 1 0 6M21 21v-3a6 6 0 0 0-3-5"></path></svg></span><span>客戶庫</span></button>
 <button class="nav-btn" data-view="work"><span class="nav-icon"><svg aria-hidden="true" fill="none" height="18" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.6" viewbox="0 0 24 24" width="18"><rect height="14" rx="2" width="18" x="3" y="7"></rect><path d="M8 7V3h8v4M3 12h18M10 12v3h4v-3"></path></svg></span><span>本期工作</span></button>
+<button class="nav-btn" data-view="wh"><span class="nav-icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M5 21V3h14v18l-4-2-3 2-3-2zM8 8h8M8 12h5"/></svg></span><span>每月扣繳</span></button>
 <button class="nav-btn" data-view="templates"><span class="nav-icon"><svg aria-hidden="true" fill="none" height="18" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.6" viewbox="0 0 24 24" width="18"><rect height="14" rx="2" width="18" x="3" y="5"></rect><path d="m3 6 9 7 9-7"></path></svg></span><span>通知／模板</span></button>
 <div class="side-divider"></div>
 <div class="nav-section-label">輸出與管理</div>
@@ -2616,6 +2913,12 @@ body:has(#modalRoot.show .cases-modal219) #toastWrap{z-index:90;pointer-events:n
 <div class="page-head"><div><h1 class="page-title">客戶庫</h1><div class="page-sub">管理客戶資料、聯絡人與快遞方式。</div></div><div class="actions"><button class="btn" id="downloadTemplateBtn">下載 Excel 範本</button><button class="btn" id="bulkImportBtn">批量新增</button><button class="btn primary" id="addClientBtn">新增客戶</button></div></div>
 <div class="toolbar"><input class="input" id="clientSearch" aria-label="搜尋客戶庫" placeholder="搜尋名稱、代號、聯絡人、申報方式或備註" style="max-width:360px"/><span class="muted small" id="clientCount"></span></div>
 <div class="table-wrap" id="clientTable" data-review-id="vat-workbench-clientTable" data-review-name="客戶資料"></div>
+</section>
+<section class="view" id="view-wh" data-review-id="vat-workbench-view-wh" data-review-name="每月扣繳">
+<div class="page-head"><div><h1 class="page-title">每月扣繳</h1><div class="page-sub">按實際給付月份收件，個人房東依租約帶入，點合約可核對實扣。</div></div><div class="wx"><button class="btn" data-w="prev" aria-label="上個月">‹</button><input type="month" class="input" id="wm" aria-label="給付月份"><button class="btn" data-w="next" aria-label="下個月">›</button><button class="btn" data-w="now">本月</button><button class="btn" data-w="year" id="wy">全年總覽</button></div></div>
+<div id="wcounts"></div>
+<div class="wx wtools"><input id="wquery" class="input" placeholder="搜尋客戶名稱、代號" aria-label="搜尋客戶"><span id="winfo"></span><button class="btn" data-w="template">催件範本</button></div>
+<div id="wlist"></div>
 </section>
 <section class="view" id="view-work" data-review-id="vat-workbench-view-work" data-review-name="本期工作">
 <div class="page-head"><div><h1 class="page-title">本期工作</h1><div class="page-sub" id="workPeriodLabel">請先建立或選擇期別。</div></div><div class="actions"><button class="btn" id="periodManageBtn">期別管理</button></div></div>
@@ -2799,7 +3102,7 @@ body:has(#modalRoot.show .cases-modal219) #toastWrap{z-index:90;pointer-events:n
 <div class="toast-wrap" id="toastWrap"></div>
 <script>
 (()=>{'use strict';
-const APP_VERSION='2.45.0', BACKUP_VERSION=12, DB_NAME='VAT_WORKBENCH_DB', DB_VERSION=8;
+const APP_VERSION='2.46.0', BACKUP_VERSION=12, DB_NAME='VAT_WORKBENCH_DB', DB_VERSION=8;
 const vatSampleTiers={small:{label:'少量',clients:6,depth:1},medium:{label:'中量',clients:30,depth:2},large:{label:'大量',clients:120,depth:3}};
 const vatSampleQuery=new URLSearchParams(location.hash.slice(1));
 const vatSampleTier=Object.hasOwn(vatSampleTiers,vatSampleQuery.get('vatSample'))?vatSampleQuery.get('vatSample'):'';
@@ -3309,7 +3612,7 @@ async function partialExport(){const scope=$('#partialScope').value,b=await back
 else if(scope==='calendar')b.data.cases=clone(state.cases||[]);
 else if(scope==='clients'||scope==='client'){const ids=new Set(b.data.clients.map(client=>client.id));b.data.cases=clone((state.cases||[]).filter(row=>ids.has(row.clientId)))}
 addContractPartial220(b.data,scope);
-b.data.settings=clone([state.settings]);const selectedCount214=b.data.periodClients.length;try{b.data=closeGroupBackup214(b.data)}catch(e){toast(e.message);return}if(b.data.periodClients.length>selectedCount214)toast('已連同跨期／合併付款關聯資料匯出，共 '+b.data.periodClients.length+' 筆工作紀錄');downloadBlob(new Blob([JSON.stringify(b,null,2)],{type:'application/json'}),`${vatSampleTier?'測試樣本_':''}營業稅部分資料_${localDate()}.taxbackup`)}
+b.data.settings=clone([state.settings]);delete b.data.settings[0].monthly246;const selectedCount214=b.data.periodClients.length;try{b.data=closeGroupBackup214(b.data)}catch(e){toast(e.message);return}if(b.data.periodClients.length>selectedCount214)toast('已連同跨期／合併付款關聯資料匯出，共 '+b.data.periodClients.length+' 筆工作紀錄');downloadBlob(new Blob([JSON.stringify(b,null,2)],{type:'application/json'}),`${vatSampleTier?'測試樣本_':''}營業稅部分資料_${localDate()}.taxbackup`)}
 async function saveSettingsQuiet(){state.settings.updatedAt=nowISO();await put('settings',state.settings)}
 function openPeriodManager(){const rows=state.periods.slice().sort((a,b)=>b.id.localeCompare(a.id));const html=`<div class="actions" style="justify-content:flex-start;margin-bottom:10px"><button id="newPeriodBtn" class="btn primary">建立新一期</button></div>${rows.length?`<div class="table-wrap"><table><thead><tr><th>期別</th><th>狀態</th><th>本期最晚匯款日</th><th>本期最晚寄出日</th><th>未填寄出日時</th><th></th></tr></thead><tbody>${rows.map(p=>`<tr><td>${esc(periodLabel(p))}</td><td>${esc(p.status)}</td><td>${fmtDate(p.latestRemitDate)}</td><td>${p.latestDispatchDate?fmtDate(p.latestDispatchDate):'—'}</td><td>${effectiveDispatchLeadDays(p)==null?'不自動推算':`預約日前 ${effectiveDispatchLeadDays(p)} 天${p.dispatchLeadDaysOverride==null?'（沿用平常設定）':''}`}</td><td><div class="row-actions"><button class="btn small" data-period-open="${esc(p.id)}">切換</button><button class="btn small" data-period-edit="${esc(p.id)}">本期設定</button>${p.status==='尚未開始'?`<button class="btn small" data-period-start="${esc(p.id)}">開始本期</button>`:''}${p.status!=='已結束'?`<button class="btn small" data-period-close="${esc(p.id)}">結束本期</button>`:''}<button class="btn small danger" data-period-delete="${esc(p.id)}">刪除</button></div></td></tr>`).join('')}</tbody></table></div>`:'<div class="empty">尚未建立期別</div>'}`;showModal('期別管理',html,[{text:'關閉',value:true}],()=>{});setTimeout(()=>{$('#newPeriodBtn').onclick=openNewPeriodModal;$$('[data-period-open]').forEach(b=>b.onclick=()=>{state.periodId=b.dataset.periodOpen;vatPrefs.setItem('vatCurrentPeriod',state.periodId);$('#modalRoot').classList.remove('show');renderAll()});$$('[data-period-edit]').forEach(b=>b.onclick=()=>openPeriodSettings(state.periods.find(p=>p.id===b.dataset.periodEdit)));$$('[data-period-start]').forEach(b=>b.onclick=async()=>{const p=state.periods.find(x=>x.id===b.dataset.periodStart);p.status='進行中';p.updatedAt=nowISO();await put('periods',p);await loadAll();openPeriodManager()});$$('[data-period-close]').forEach(b=>b.onclick=()=>attemptClosePeriod(b.dataset.periodClose));$$('[data-period-delete]').forEach(b=>b.onclick=()=>deletePeriodData(b.dataset.periodDelete))},0)}
 async function deletePeriodData(id){const p=state.periods.find(x=>x.id===id);if(!p)return;if(!await confirm2('刪除本期工作',`確定刪除「${periodLabel(p)}」？本期客戶工作、通知與已完成紀錄都會一併刪除；客戶庫不受影響。`,'刪除本期'))return;for(const x of state.periodClients.filter(x=>x.periodId===id))await del('periodClients',x.id);for(const x of state.notifications.filter(x=>x.periodId===id))await del('notifications',x.id);for(const x of state.completed.filter(x=>x.periodId===id))await del('completed',x.id);await del('periods',id);if(state.periodId===id){state.periodId=null;state.selectedPCId=null;vatPrefs.removeItem('vatCurrentPeriod')}await loadAll();if(state.periodId)vatPrefs.setItem('vatCurrentPeriod',state.periodId);toast('本期工作已刪除');openPeriodManager()}
@@ -5465,7 +5768,7 @@ applyWorkFocusV24=function(id,scroll=true){
 };
 function vatGlobalMount217(){
  document.body.classList.add('vat-ui217');
- const nav=$('.sidebar'),groups=[['每日處理',['today','calendar','cases','contracts','work']],['資料與輸出',['clients','templates','pdf']],['管理',['backup','settings']]];
+ const nav=$('.sidebar'),groups=[['每日處理',['today','calendar','cases','contracts','work','wh']],['資料與輸出',['clients','templates','pdf']],['管理',['backup','settings']]];
  const nodes=new Map($$('.sidebar .nav-btn').map(b=>[b.dataset.view,b]));nodes.get('pdf').querySelector('span:last-child').textContent='列印編輯';
  nav.querySelectorAll('.nav-section-label,.side-divider').forEach(n=>n.remove());
  for(const [name,ids]of groups){nav.append(vatElement214('div','nav-section-label',name));for(const id of ids){const b=nodes.get(id);if(b){b.setAttribute('aria-label',b.textContent.trim());b.title=b.textContent.trim();nav.append(b);}}}
@@ -10174,7 +10477,7 @@ function recordPrintPages232(scope,clientId,orientation){
 }
 
 /* The screen list and month share source filters. PDF uses its own export scope. */
-const calendarSourceLabels230={note:'手動',case:'案件',contract:'合約',work:'工作',accounting:'帳務',other:'其他'};
+const calendarSourceLabels230={note:'手動',case:'案件',contract:'合約',work:'工作',accounting:'帳務',wh:'扣繳',other:'其他'};
 function calendarSource230(event){
  const source=event.source||'note';
  if(source==='workAppointment'||source==='workTask')return 'work';
@@ -10301,7 +10604,7 @@ function bindCalendarTools230(){
 
 /* Synthetic fixtures are written only to the current tab's sample database. */
 const vatSampleViews={
- today:'今日待辦',calendar:'日曆記事',cases:'案件',contracts:'租約與合約',work:'本期工作',
+ today:'今日待辦',calendar:'日曆記事',cases:'案件',contracts:'租約與合約',work:'本期工作',wh:'每月扣繳',
  clients:'客戶庫',templates:'通知／模板',pdf:'列印編輯',backup:'備份／匯入',settings:'設定'
 };
 const vatSampleView=Object.hasOwn(vatSampleViews,vatSampleQuery.get('vatView'))?vatSampleQuery.get('vatView'):'';
@@ -10746,7 +11049,8 @@ const vatWorkspaceRoutes241={
  today:['calendar','cases','contracts','work'],
  calendar:['today','cases','contracts','pdf'],
  cases:['calendar','contracts','work','clients','pdf'],
- contracts:['calendar','cases','work','clients','pdf'],
+ contracts:['calendar','cases','work','clients','pdf','wh'],
+ wh:['contracts','calendar','clients','work'],
  work:['cases','contracts','clients','templates','pdf'],
  clients:['work','cases','contracts','pdf'],
  templates:['work','today','clients'],
@@ -10754,7 +11058,7 @@ const vatWorkspaceRoutes241={
  backup:['settings','clients','pdf','today'],
  settings:['backup','work','templates','today']
 };
-const vatWorkspaceLabels241={today:'今日待辦',calendar:'日曆記事',cases:'案件',contracts:'租約與合約',work:'本期工作',clients:'客戶庫',templates:'通知／模板',pdf:'列印編輯',backup:'備份／匯入',settings:'設定'};
+const vatWorkspaceLabels241={today:'今日待辦',calendar:'日曆記事',cases:'案件',contracts:'租約與合約',work:'本期工作',wh:'每月扣繳',clients:'客戶庫',templates:'通知／模板',pdf:'列印編輯',backup:'備份／匯入',settings:'設定'};
 function vatWorkspaceClient241(view){
  let id='';
  if(view==='work'&&state.workTab==='main')id=currentPC()?.clientId;
@@ -11675,6 +11979,581 @@ function mountOwnedRent244(draft){
   }
  };
 }
+
+(function monthlyWithholding() {
+  const host = $('#view-wh'),
+    month = $('#wm'),
+    query = $('#wquery');
+  month.value = localDate().slice(0, 7);
+  let filter = 0,
+    annual = false;
+  const groups = [
+    ['salary', '薪資', '薪資表', '薪資扣繳'],
+    ['bonus', '四倍獎金', '獎金發放明細、健保投保資料', '', 1],
+    ['part', '兼職薪資', '兼職給付明細', '兼職扣繳', 1],
+    ['employer', '雇主補充保費', '薪資表、健保投保資料', '投保單位補充保費'],
+    ['prof', '執行業務', '勞務報酬單或執業收據', '執行業務扣繳', 1],
+    ['interest', '利息', '利息支付明細', '利息扣繳', 1],
+    ['div', '股利', '股利分配明細', '股利扣繳', 1],
+    ['other', '其他所得', '領據或付款證明', '其他所得扣繳'],
+  ];
+  const labels = ['待確認', '缺件', '已收未繳', '完成', '不適用'],
+    filters = ['全部', '待確認', '缺件', '待繳', '完成'];
+  const baseText = '您好，{客戶} {月份}的扣繳資料還缺以下項目，麻煩您協助提供，謝謝！\n{缺件}';
+  const data = () => state.settings.monthly246 || {};
+  const fmt = (m) => leaseYear224(m.slice(0, 4)) + ' ' + Number(m.slice(5)) + ' 月';
+  function profile(c, m) {
+    const hist = data().clients?.[c.id] || {};
+    return (
+      hist[
+        Object.keys(hist)
+          .filter((x) => x <= m)
+          .sort()
+          .pop()
+      ] || { keys: [] }
+    );
+  }
+  function record(c, m) {
+    return data().months?.[m]?.[c.id] || {};
+  }
+  // Contract status is read from the live ledger. A receipt check is not proof of payment.
+  function leases(c, m) {
+    return contracts220()
+      .filter((l) => l.clientId === c.id && l.rental?.kind === 'individual')
+      .map((l) => {
+        const payments = (l.leasePayments || []).filter((x) => x.date.slice(0, 7) === m);
+        const scheduled =
+          (!l.startDate || l.startDate.slice(0, 7) <= m) &&
+          m <= l.endDate.slice(0, 7) &&
+          (!l.closed || m < localDate().slice(0, 7));
+        if (!payments.length && !scheduled) return null;
+        const label = l.rental.name || l.title;
+        const summary = {};
+        for (const part of ['tax', 'nhi']) {
+          const due = payments.filter(
+            (x) =>
+              leaseWithholding238.calculate(x)[part] ||
+              x[part + 'Actual'] ||
+              x[part + 'Document']?.amount ||
+              x[part + 'Document']?.status === 'missing',
+          );
+          const missing = due.some((x) => x[part + 'Document']?.status === 'missing');
+          const checked = due.filter(
+            (x) =>
+              x[part + 'Document']?.status === 'checked' &&
+              x[part + 'Document'].amount === leaseWithholding238.calculate(x)[part],
+          ).length;
+          summary[part] = {
+            missing,
+            required: due.length,
+            checked,
+            hint: !payments.length
+              ? '待給付資料'
+              : !due.length
+                ? '無應扣紀錄'
+                : missing
+                  ? '缺單'
+                  : checked + '/' + due.length + ' 已核',
+          };
+        }
+        return { id: l.id, label, title: l.title, count: payments.length, ...summary };
+      })
+      .filter(Boolean);
+  }
+  function leaseLinks(rows) {
+    if (!rows.length) return '';
+    return (
+      '<div class="wleases">' +
+      rows
+        .map(
+          (x) =>
+            '<button class="btn" data-w="lease" data-lease="' +
+            esc(x.id) +
+            '">' +
+            esc(x.title) +
+            (x.label !== x.title ? ' · ' + esc(x.label) : '') +
+            ' ↗　' +
+            x.count +
+            ' 筆給付 · 稅 ' +
+            x.tax.hint +
+            ' · 健保 ' +
+            x.nhi.hint +
+            '</button>',
+        )
+        .join('') +
+      '</div>'
+    );
+  }
+  function review(id, m) {
+    openContract220(id);
+    $('#lease-tab-review')?.click();
+    const year = $('#leasePayYear238'),
+      period = $('#leasePayPeriod239');
+    if (year && period) {
+      year.value = m.slice(0, 4);
+      year.dispatchEvent(new Event('change'));
+      period.value = 'm' + Number(m.slice(5));
+      period.dispatchEvent(new Event('change'));
+    }
+  }
+  function items(c, m, linked = leases(c, m)) {
+    const p = profile(c, m),
+      r = record(c, m),
+      a = new Map(),
+      sources = [];
+    function add(name, bill = false) {
+      if (name && !a.has((bill ? 'b' : 'd') + name))
+        a.set((bill ? 'b' : 'd') + name, {
+          name,
+          bill,
+          ...r.items?.[(bill ? 'b' : 'd') + name],
+          s: r.items?.[(bill ? 'b' : 'd') + name]?.s ?? 0,
+          key: (bill ? 'b' : 'd') + name,
+        });
+    }
+    for (const x of linked) {
+      const key = 'rent:' + x.id,
+        v = r.items?.[key];
+      a.set(key, { ...v, name: '租金匯款單或收據 · ' + x.label, bill: false, key, s: v?.s ?? 0 });
+      if (!x.count || x.tax.required) add('租賃扣繳', true);
+      if (!x.count || x.nhi.required) sources.push('租賃');
+    }
+    for (const [id, title, docs, bill, health] of groups)
+      if (p.keys.includes(id) || r.extra?.includes(id)) {
+        docs.split('、').forEach((x) => add(x));
+        if (!p.skip?.includes(id) || r.extra?.includes(id)) add(bill, true);
+        if (health) sources.push(title);
+      }
+    if (sources.length) {
+      add('個人補充保費', true);
+      a.get('b個人補充保費').sources = sources.join('、');
+    }
+    for (const [part, key] of [
+      ['tax', 'b租賃扣繳'],
+      ['nhi', 'b個人補充保費'],
+    ]) {
+      const x = a.get(key);
+      if (!x || r.items?.[key]) continue;
+      if (linked.some((l) => l[part].missing)) x.s = 1;
+    }
+    for (const obj of [p, r])
+      for (const t of ['docs', 'bills'])
+        for (const x of (obj[t] || '').split(/[、,，\n]/)) add(x.trim(), t === 'bills');
+    for (const [key, v] of Object.entries(r.items || {}))
+      if (!a.has(key) && v.s !== 4)
+        a.set(key, { key, name: v.name || key.slice(1), bill: key[0] === 'b', ...v, old: true });
+    return [...a.values()];
+  }
+  function stats(c, m) {
+    const linked = leases(c, m),
+      all = items(c, m, linked),
+      active = all.filter((x) => x.s !== 4),
+      done = active.filter((x) => x.s === 3).length;
+    return {
+      c,
+      linked,
+      all,
+      n: active.length,
+      done,
+      flags: [
+        true,
+        ...[0, 1, 2].map((s) => active.some((x) => x.s === s)),
+        active.length > 0 && done === active.length,
+      ],
+    };
+  }
+  function draw() {
+    const m = month.value;
+    if (!m) return;
+    const q = query.value.trim().toLowerCase(),
+      clients = state.clients
+        .filter((c) => (c.code + ' ' + c.name).toLowerCase().includes(q))
+        .sort((a, b) => String(a.code).localeCompare(String(b.code), 'zh-TW', { numeric: true }));
+    const rows = clients.map((c) => stats(c, m)),
+      shown = rows.filter((x) => x.flags[filter]);
+    $('#wy').textContent = annual ? '返回月表' : '全年總覽';
+    $('#wcounts').style.display = annual ? 'none' : '';
+    $('#wcounts').innerHTML = filters
+      .map(
+        (t, i) =>
+          '<button data-w="filter" data-i="' +
+          i +
+          '" aria-pressed="' +
+          (i === filter) +
+          '">' +
+          t +
+          '<strong>' +
+          rows.filter((x) => x.flags[i]).length +
+          '</strong></button>',
+      )
+      .join('');
+    $('#winfo').textContent = annual
+      ? m.slice(0, 4) + ' 年 · 完成數／適用數'
+      : fmt(m) + ' · ' + shown.length + ' 家 · 點項目登記，僅催收「缺件」';
+    $('#wlist').innerHTML =
+      (annual ? rows : shown)
+        .map(({ c, linked, all, n, done, flags }) => {
+          const id = esc(c.id),
+            head =
+              '<span class="wmeta">' +
+              esc(c.code || '') +
+              ' ' +
+              esc(clientBusinessStatus(c)) +
+              '</span> <strong>' +
+              esc(c.name) +
+              '</strong>';
+          if (annual)
+            return (
+              '<div class="wyear">' +
+              head +
+              '<div class="wmonths">' +
+              Array.from({ length: 12 }, (_, i) => {
+                const d = m.slice(0, 5) + String(i + 1).padStart(2, '0'),
+                  x = stats(c, d);
+                return (
+                  '<button class="wmonth ws' +
+                  (x.flags[4] ? 3 : x.flags[2] ? 1 : x.flags[3] ? 2 : 0) +
+                  '" data-w="jump" data-m="' +
+                  d +
+                  '">' +
+                  (i + 1) +
+                  '月<small>' +
+                  (x.n ? x.done + '/' + x.n : '—') +
+                  '</small></button>'
+                );
+              }).join('') +
+              '</div></div>'
+            );
+          const lines = [false, true]
+            .map((b) => {
+              const list = all.filter((x) => x.bill === b);
+              return !list.length
+                ? ''
+                : '<div class="wline"><span class="wlabel">' +
+                    (b ? '繳款書' : '單據') +
+                    '</span><div class="wchips">' +
+                    list
+                      .map(
+                        (x) =>
+                          '<button data-w="item" data-k="' +
+                          esc(x.key) +
+                          '" class="wchip ws' +
+                          esc(x.s) +
+                          '" title="' +
+                          esc([x.sources, x.date, x.note].filter(Boolean).join(' · ')) +
+                          '">' +
+                          esc(x.name) +
+                          (x.old ? '（已登記）' : '') +
+                          (x.amount ? ' $' + Number(x.amount).toLocaleString() : '') +
+                          '<b>' +
+                          esc(labels[x.s]) +
+                          '</b></button>',
+                      )
+                      .join('') +
+                    '</div></div>';
+            })
+            .join('');
+          return (
+            '<article class="wrow" data-id="' +
+            id +
+            '"><div><span class="wmeta">' +
+            esc(c.code || '') +
+            ' ' +
+            esc(clientBusinessStatus(c)) +
+            '</span><h3>' +
+            esc(c.name) +
+            '</h3>' +
+            (n
+              ? '<progress max="' +
+                n +
+                '" value="' +
+                done +
+                '"></progress><span class="wmeta">' +
+                done +
+                ' / ' +
+                n +
+                ' 完成</span>'
+              : '') +
+            '</div><div>' +
+            leaseLinks(linked) +
+            (lines || '<span class="wmeta">本月無追蹤項目</span>') +
+            '</div><div class="wactions">' +
+            (flags[2] ? '<button class="btn primary" data-w="copy">複製催件</button>' : '') +
+            '<button class="btn" data-w="extra">＋ 本月</button><button class="btn" data-w="config">固定設定</button></div></article>'
+          );
+        })
+        .join('') ||
+      '<div class="wempty">' +
+        (state.clients.length ? '沒有符合條件的客戶' : '請先到客戶庫新增客戶，再設定固定收件項目。') +
+        '</div>';
+  }
+  function dialog(title, body, save) {
+    showModal(
+      title,
+      '<div class="wform">' + body + '</div>',
+      [{ text: '取消' }, { text: '儲存', cls: 'primary', value: true }],
+      (ok) => {
+        if (ok) save();
+      },
+    );
+    const b = $('#modalRoot [data-modal-value="1"]');
+    b.addEventListener(
+      'click',
+      (e) => {
+        for (const el of document.querySelectorAll('.wform input,.wform textarea'))
+          if (!el.reportValidity()) {
+            e.stopImmediatePropagation();
+            break;
+          }
+      },
+      true,
+    );
+  }
+  async function persist(change) {
+    const old = state.settings.monthly246,
+      d = structuredClone(old || {});
+    change(d);
+    try {
+      const store = tx('settings', 'readwrite'),
+        tr = store.transaction;
+      await new Promise((resolve, reject) => {
+        tr.oncomplete = resolve;
+        tr.onabort = () => reject(tr.error);
+        const req = store.get(state.settings.id);
+        req.onsuccess = () => {
+          const v = req.result;
+          if (!v || JSON.stringify(v.monthly246) !== JSON.stringify(old)) {
+            tr.abort();
+            return;
+          }
+          store.put({ ...v, monthly246: d, updatedAt: nowISO() });
+        };
+      });
+      state.settings.monthly246 = d;
+      state.settings.updatedAt = nowISO();
+      draw();
+      toast('扣繳紀錄已儲存');
+    } catch (e) {
+      toast('未儲存，請確認空間或其他分頁變更後重新載入');
+    }
+  }
+  function edit(c, m, change) {
+    return persist((d) => {
+      const r = (((d.months ??= {})[m] ??= {})[c.id] ??= {});
+      change(r);
+    });
+  }
+  const field = (id, t, v = '', type = 'text') =>
+    '<label>' +
+    t +
+    '<input class="input" type="' +
+    type +
+    '" id="' +
+    id +
+    '" value="' +
+    esc(v || '') +
+    '" ' +
+    (type === 'number' ? 'min="0" step="1"' : '') +
+    '></label>';
+  function config(c, m, once) {
+    const p = once ? record(c, m) : profile(c, m),
+      keys = (once ? p.extra : p.keys) || [];
+    dialog(
+      c.name + ' · ' + (once ? '本月加收' : '固定設定'),
+      '<div class="wmeta">' +
+        fmt(m) +
+        (once ? '，只套用這個月。' : '起沿用，直到下次設定。已登記的資料會保留。') +
+        '</div>' +
+        (once ? '' : '<div class="wmeta">租賃依「租約與合約」的個人房東設定帶入。公司與自有不自動列入。</div>') +
+        '<h3>收件類別</h3><div class="wx">' +
+        groups
+          .map(
+            ([id, t]) =>
+              '<label class="wcheck"><input type="checkbox" value="' +
+              id +
+              '" ' +
+              (keys.includes(id) ? 'checked' : '') +
+              '>' +
+              t +
+              '</label>',
+          )
+          .join('') +
+        '</div>' +
+        (!once
+          ? '<label class="wcheck"><input type="checkbox" id="wnotax" ' +
+            (p.skip?.includes('salary') ? 'checked' : '') +
+            '>薪資只收薪資表</label>'
+          : '') +
+        field('wdocs', '自訂單據（多項用頓號分開）', p.docs) +
+        field('wbills', '自訂繳款書（多項用頓號分開）', p.bills),
+      () => {
+        const a = { docs: $('#wdocs').value, bills: $('#wbills').value },
+          list = [...document.querySelectorAll('.wform input[type=checkbox]:checked:not(#wnotax)')].map(
+            (x) => x.value,
+          );
+        if (once) return edit(c, m, (r) => Object.assign(r, a, { extra: list }));
+        const cfg = { ...a, keys: list, skip: $('#wnotax').checked ? ['salary'] : [] };
+        persist((d) => {
+          ((d.clients ??= {})[c.id] ??= {})[m] = cfg;
+        });
+      },
+    );
+  }
+  function detail(c, m, x) {
+    dialog(
+      x.name + ' · ' + c.name,
+      '<div class="wmeta">' +
+        fmt(m) +
+        (x.sources ? ' · 可共用繳款書，來源為' + esc(x.sources) : '') +
+        '</div><label>處理狀態<select class="select" id="wstatus">' +
+        labels
+          .map((s, i) =>
+            !x.bill && i === 2
+              ? ''
+              : '<option value="' + i + '" ' + (x.s === i ? 'selected' : '') + '>' + s + '</option>',
+          )
+          .join('') +
+        '</select></label>' +
+        (x.bill
+          ? '<div class="wx">' +
+            field('wamt', '金額（選填）', x.amount, 'number') +
+            field('wdate', '繳款日（選填）', x.date, 'date') +
+            '</div>' +
+            field('wdue', '日曆提醒日（選填）', x.due, 'date')
+          : '') +
+        field('wnote', '備註（選填）', x.note),
+      () => {
+        const v = {
+          name: x.name,
+          s: +$('#wstatus').value,
+          note: $('#wnote').value,
+          amount: $('#wamt')?.value,
+          date: $('#wdate')?.value,
+          due: $('#wdue')?.value,
+        };
+        edit(c, m, (r) => {
+          (r.items ??= {})[x.key] = v;
+        });
+      },
+    );
+  }
+  host.onclick = async (e) => {
+    const b = e.target.closest('[data-w]');
+    if (!b) return;
+    const action = b.dataset.w,
+      m = month.value,
+      c = state.clients.find((x) => x.id === b.closest('[data-id]')?.dataset.id);
+    if (action === 'now') month.value = localDate().slice(0, 7);
+    else if (!m) return toast('請選擇月份');
+    else if (action === 'filter') filter = +b.dataset.i;
+    else if (action === 'prev' || action === 'next') {
+      const d = new Date(m + '-01T12:00:00');
+      d.setMonth(d.getMonth() + (action === 'next' ? 1 : -1) * (annual ? 12 : 1));
+      month.value = localDate(d).slice(0, 7);
+    } else if (action === 'year') annual = !annual;
+    else if (action === 'jump') {
+      annual = false;
+      filter = 0;
+      month.value = b.dataset.m;
+    } else if (action === 'lease') return review(b.dataset.lease, m);
+    else if (action === 'config' || action === 'extra') return config(c, m, action === 'extra');
+    else if (action === 'item')
+      return detail(
+        c,
+        m,
+        items(c, m).find((x) => x.key === b.dataset.k),
+      );
+    else if (action === 'template')
+      return dialog(
+        '每月扣繳 · 催件範本',
+        '<label>可用 {客戶}、{月份}、{缺件}，清空可恢復預設<textarea class="input" id="wtext" rows="7">' +
+          esc(data().text || baseText) +
+          '</textarea></label>',
+        () => {
+          const t = $('#wtext').value.trim();
+          persist((d) => (d.text = t));
+        },
+      );
+    else if (action === 'copy') {
+      const missing = items(c, m)
+          .filter((x) => x.s === 1)
+          .map((x, i) => i + 1 + '. ' + x.name + (x.bill ? '繳款書' : ''))
+          .join('\n'),
+        t = data().text || baseText;
+      const msg =
+        t.replace(/\{(客戶|月份|缺件)\}/g, (_, k) => ({ 客戶: c.name, 月份: fmt(m), 缺件: missing })[k]) +
+        (t.includes('{缺件}') ? '' : '\n' + missing);
+      try {
+        await navigator.clipboard.writeText(msg);
+        toast('已複製缺件清單');
+      } catch {
+        showModal(
+          '請複製催件內容',
+          '<textarea id="wfallback" class="input" rows="10">' + esc(msg) + '</textarea>',
+        );
+        $('#wfallback').select();
+      }
+      return;
+    }
+    draw();
+  };
+  query.oninput = draw;
+  month.onchange = () => {
+    if (!/^\d{4}-\d{2}$/.test(month.value)) month.value = localDate().slice(0, 7);
+    draw();
+  };
+  // Partial exports exclude the office-wide monthly register. Never clear it during a partial import.
+  const mergeBeforeMonthly = mergeBackup;
+  mergeBackup = async function (backup) {
+    if (backup.kind === 'partial')
+      for (const settings of backup.data?.settings || []) {
+        delete settings.monthly246;
+        if (state.settings.monthly246) settings.monthly246 = clone(state.settings.monthly246);
+      }
+    return mergeBeforeMonthly(backup);
+  };
+  const prev = switchView;
+  switchView = function (v) {
+    prev(v);
+    if (state.view === 'wh') draw();
+  };
+  const before = renderAll;
+  renderAll = function () {
+    before();
+    if (state.view === 'wh') draw();
+  };
+  const cal = calendarAllItems;
+  calendarAllItems = function () {
+    const out = cal();
+    for (const [m, rows] of Object.entries(data().months || {}))
+      for (const [id, r] of Object.entries(rows))
+        for (const [key, v] of Object.entries(r.items || {})) {
+          if (!v.due || v.s >= 3) continue;
+          const c = clientById(id);
+          if (c)
+            out.push({
+              id: 'wh:' + m + id + key,
+              source: 'wh',
+              date: v.due,
+              time: '',
+              clientId: id,
+              content: fmt(m) + ' · ' + key.slice(1) + '繳款書（' + labels[v.s] + '）',
+              reminderEnabled: false,
+            });
+        }
+    return out;
+  };
+  const card = noteCardHtml;
+  noteCardHtml = function (n) {
+    return n.source === 'wh'
+      ? '<div class="note-card work-linked"><div>扣繳</div><div><strong>' +
+          esc(clientById(n.clientId)?.name) +
+          '</strong><div class="note-content">' +
+          esc(n.content) +
+          '</div></div></div>'
+      : card(n);
+  };
+})();
 /* VAT_WORKSPACE_SCRIPT_END */
 
 boot();
@@ -11683,7 +12562,7 @@ boot();
 
 
 <!-- OFFLINE_REVIEW_BEGIN -->
-<script>window.OFFLINE_REVIEW_CONFIG={"appId": "vat-workbench", "appVersion": "2.45.0"};if(document.documentElement.dataset.vatSample)window.OFFLINE_REVIEW_CONFIG.appId+='-sample';</script>
+<script>window.OFFLINE_REVIEW_CONFIG={"appId": "vat-workbench", "appVersion": "2.46.0"};if(document.documentElement.dataset.vatSample)window.OFFLINE_REVIEW_CONFIG.appId+='-sample';</script>
 <script>
 /* Offline Review 1.1.0 — dependency-free, inline this file before </body>. */
 (() => {

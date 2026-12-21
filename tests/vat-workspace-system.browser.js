@@ -1,11 +1,11 @@
 'use strict';
 const assert=require('node:assert/strict');
 module.exports=async function(p,h){
- const views=['today','calendar','cases','contracts','work','clients','templates','pdf','backup','settings'];
+ const views=['today','calendar','cases','contracts','work','wh','clients','templates','pdf','backup','settings'];
  await p.setViewportSize({width:1440,height:900});
  await p.locator('#vatDensity239').selectOption('compact');
  const nav=async view=>{await p.locator('.sidebar .nav-btn[data-view="'+view+'"]').click();assert(await p.locator('#view-'+view).isVisible(),'Navigation to '+view+' failed at '+p.viewportSize().width);};
- // All 10 pages are mounted, each action points at an existing destination, and the
+ // All 11 pages are mounted, each action points at an existing destination, and the
  // directed graph is connected. No placeholders, dead routes or duplicate menus.
  const graph={};
  for(const view of views){

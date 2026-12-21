@@ -1,5 +1,5 @@
 /* The screen list and month share source filters. PDF uses its own export scope. */
-const calendarSourceLabels230={note:'手動',case:'案件',contract:'合約',work:'工作',accounting:'帳務',other:'其他'};
+const calendarSourceLabels230={note:'手動',case:'案件',contract:'合約',work:'工作',accounting:'帳務',wh:'扣繳',other:'其他'};
 function calendarSource230(event){
  const source=event.source||'note';
  if(source==='workAppointment'||source==='workTask')return 'work';
