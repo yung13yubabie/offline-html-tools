@@ -4,7 +4,7 @@
 <head>
 <meta charset="utf-8"/>
 <meta content="width=device-width, initial-scale=1" name="viewport"/>
-<title>營業稅工作台 v2.46.0</title>
+<title>營業稅工作台 v2.47.0</title>
 <style>
 :root{
   --bg:#f4f7fb;--panel:#ffffff;--panel2:#f8fbff;--text:#1f2a3a;--muted:#66758a;--line:#dbe4ee;
@@ -2816,6 +2816,319 @@ body:has(#modalRoot.show .cases-modal219) #toastWrap{z-index:90;pointer-events:n
     min-width: 0;
   }
 }
+/* The month ledger keeps one column fixed on narrow screens. */
+#wtools247[hidden] {
+  display: none;
+}
+#wtools247 {
+  margin: 0 0 13px;
+}
+#wtools247 select {
+  max-width: 100%;
+  width: auto;
+  min-width: 0;
+}
+#wtools247 #wkind {
+  max-width: min(225px, 100%);
+}
+.wseg,
+.wissue,
+.whorizon,
+.wlegend,
+.wspan {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.wseg {
+  padding: 4px;
+  background: var(--brand-soft);
+  border-radius: 12px;
+  gap: 2px;
+}
+.wseg button,
+.whorizon button,
+.wamt247 button,
+.wc247 {
+  border: 0;
+  cursor: pointer;
+  color: inherit;
+  font: inherit;
+  background: transparent;
+  border-radius: 8px;
+}
+.wseg button {
+  padding: 7px 13px;
+  font-size: 14px;
+  font-weight: 600;
+}
+.wseg button[aria-pressed='true'] {
+  color: var(--panel);
+  background: var(--brand);
+}
+.wissue {
+  font-size: 14px;
+  padding: 6px;
+}
+.wissue input {
+  width: 16px;
+  height: 16px;
+  accent-color: var(--brand);
+}
+.wlegend {
+  font-size: 13px;
+  color: var(--muted);
+  gap: 5px 22px;
+  margin-top: 13px;
+}
+.wcoverage {
+  border-top: 1px solid var(--line);
+  margin-top: 12px;
+  padding-top: 9px;
+  font-size: 13px;
+}
+.whorizon {
+  justify-content: space-between;
+  color: var(--brand);
+  margin-bottom: 5px;
+}
+.whorizon button,
+.wamt247 button {
+  color: var(--brand);
+  font-weight: 600;
+  padding: 5px 8px;
+  background: var(--brand-soft);
+}
+.wspan {
+  gap: 4px 15px;
+  padding: 4px 0;
+  line-height: 1.45;
+  font-variant-numeric: tabular-nums;
+}
+.wspan b {
+  flex: 0 1 140px;
+  overflow-wrap: anywhere;
+}
+#view-wh .wpaid {
+  color: var(--green);
+}
+#view-wh .wpending {
+  color: var(--orange);
+}
+#view-wh .wmissing {
+  color: var(--red);
+}
+.waudit {
+  border: 1px solid var(--line);
+  border-radius: 15px;
+  margin: 12px 0;
+  background: var(--panel);
+  overflow: hidden;
+  min-width: 0;
+}
+.waudit h3 {
+  font-size: 16px;
+  padding: 15px 16px;
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+.waudit h3 small {
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+  font-weight: 500;
+  margin-right: 10px;
+}
+.wscroll {
+  overflow: auto;
+  max-width: 100%;
+  scrollbar-width: thin;
+}
+#view-wh .waudit table {
+  width: 100%;
+  min-width: 0;
+  table-layout: auto;
+  border-collapse: separate;
+  border-spacing: 0;
+  font-variant-numeric: tabular-nums;
+}
+#view-wh .waudit :is(th, td) {
+  position: static;
+  background: var(--panel);
+  text-align: center;
+  padding: 8px 3px;
+  min-width: 39px;
+  white-space: nowrap;
+  font-size: 13px;
+  color: var(--text);
+  border: 0;
+  border-top: 1px solid var(--line);
+}
+#view-wh .waudit thead th {
+  background: color-mix(in srgb, var(--brand) 6%, var(--panel));
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 600;
+}
+#view-wh .waudit th:first-child {
+  position: sticky;
+  left: 0;
+  z-index: 1;
+  white-space: normal;
+  min-width: 134px;
+  width: 17%;
+  text-align: left;
+  padding: 10px 11px;
+  border-right: 1px solid var(--line);
+  overflow-wrap: anywhere;
+}
+.waudit th small {
+  display: block;
+  font-size: 12px;
+  color: var(--muted);
+  font-weight: 400;
+  margin-top: 4px;
+}
+#view-wh .waudit .wamt247 {
+  min-width: 128px;
+  text-align: right;
+  padding-right: 12px;
+  width: 16%;
+}
+.wamt247 span {
+  display: block;
+  margin: 3px 0;
+  font-size: 13px;
+}
+#view-wh .waudit .wblank {
+  color: var(--muted);
+}
+#view-wh .wc247 {
+  height: 34px;
+  width: 100%;
+  max-width: 56px;
+  font-weight: 650;
+  background: color-mix(in srgb, currentColor 10%, var(--panel));
+  color: var(--muted);
+}
+#view-wh .wc247.ws1 {
+  color: var(--red);
+}
+#view-wh .wc247.ws2 {
+  color: var(--orange);
+}
+#view-wh .wc247.ws3 {
+  color: var(--green);
+  background: color-mix(in srgb, var(--green) 15%, var(--panel));
+}
+#view-wh .wc247.ws4 {
+  background: transparent;
+  border: 1px dashed var(--line);
+}
+#view-wh :is(.wc247, .wamt247 button, .whorizon button, .wseg button):hover {
+  box-shadow: inset 0 0 0 1px var(--brand);
+}
+#view-wh .waudit tbody tr:hover > * {
+  background: color-mix(in srgb, var(--brand) 4%, var(--panel));
+}
+@media (max-width: 680px) {
+  .wseg button {
+    padding: 8px;
+    font-size: 13px;
+  }
+  .wtools #wquery {
+    flex: 1 0 100% !important;
+  }
+  #view-wh .waudit th:first-child {
+    min-width: 94px;
+    max-width: 110px;
+    font-size: 12px;
+    padding: 8px;
+  }
+  .wspan b {
+    flex-basis: 100%;
+  }
+  .wspan + .wspan {
+    border-top: 1px dashed var(--line);
+  }
+  .wspan {
+    gap: 2px 10px;
+    padding: 6px 0;
+  }
+  .wlegend {
+    gap: 4px 10px;
+  }
+}
+#view-wh:not(.annual247) #wyear247,
+#view-wh.annual247 #wm,
+#view-wh.annual247 [data-w='template'],
+#view-wh.annual247 .page-head .vat-help217 {
+  display: none !important;
+}
+#view-wh #wyear247 {
+  width: auto;
+  min-width: 95px;
+}
+#wsaved247 {
+  color: var(--brand);
+  font-weight: 600;
+}
+#wsaved247:empty {
+  display: none;
+}
+#view-wh.annual247 .page-head > .wx {
+  flex: 1;
+}
+#view-wh .page-head > .wx {
+  display: flex;
+  align-items: center;
+}
+#view-wh #wtools247 select {
+  height: 38px;
+  padding-block: 4px;
+}
+@media (max-width: 680px) {
+  #view-wh.annual247 .page-head {
+    gap: 6px;
+    margin-bottom: 6px;
+  }
+  #view-wh.annual247 .page-head .btn {
+    padding: 6px 8px;
+    min-height: 32px;
+    font-size: 13px;
+  }
+  #view-wh.annual247 .page-head > .wx {
+    flex: 1 0 100%;
+  }
+  #view-wh.annual247 .wtools {
+    margin: 8px 0;
+  }
+  #view-wh.annual247 .wtools #wquery {
+    flex: 1 1 125px !important;
+  }
+  #view-wh.annual247 .wtools span {
+    font-size: 12px;
+  }
+  #view-wh.annual247 .wmeta {
+    font-size: 12px;
+  }
+  #view-wh.annual247 .waudit h3 {
+    padding: 10px;
+  }
+  #view-wh.annual247 #wtools247 .wx {
+    gap: 5px;
+  }
+  #view-wh.annual247 .wlegend {
+    font-size: 12px;
+    margin-top: 8px;
+  }
+  #view-wh.annual247 #wtools247 {
+    margin-bottom: 6px;
+  }
+  #view-wh.annual247 #wtools247 .wissue {
+    padding: 3px 0;
+  }
+}
 </style>
 <!-- VAT_WORKSPACE_STYLE_END -->
 </head>
@@ -2825,7 +3138,7 @@ body:has(#modalRoot.show .cases-modal219) #toastWrap{z-index:90;pointer-events:n
 <div class="brand-wrap">
 <div aria-hidden="true" class="brand-mark"></div>
 <div class="brand-block">
-<div class="brand">營業稅工作台 <small>v2.46.0</small></div>
+<div class="brand">營業稅工作台 <small>v2.47.0</small></div>
 <div class="brand-sub">離線單檔｜稅務待辦、通知、日曆與 PDF 匯出</div>
 </div>
 </div>
@@ -2915,9 +3228,10 @@ body:has(#modalRoot.show .cases-modal219) #toastWrap{z-index:90;pointer-events:n
 <div class="table-wrap" id="clientTable" data-review-id="vat-workbench-clientTable" data-review-name="客戶資料"></div>
 </section>
 <section class="view" id="view-wh" data-review-id="vat-workbench-view-wh" data-review-name="每月扣繳">
-<div class="page-head"><div><h1 class="page-title">每月扣繳</h1><div class="page-sub">按實際給付月份收件，個人房東依租約帶入，點合約可核對實扣。</div></div><div class="wx"><button class="btn" data-w="prev" aria-label="上個月">‹</button><input type="month" class="input" id="wm" aria-label="給付月份"><button class="btn" data-w="next" aria-label="下個月">›</button><button class="btn" data-w="now">本月</button><button class="btn" data-w="year" id="wy">全年總覽</button></div></div>
+<div class="page-head"><div><h1 class="page-title">每月扣繳</h1><div class="page-sub">按實際給付月份收件，個人房東依租約帶入，點合約可核對實扣。</div></div><div class="wx"><button class="btn" data-w="prev" aria-label="上個月">‹</button><select id="wyear247" class="select" aria-label="核對年度"></select><input type="month" class="input" id="wm" aria-label="給付月份"><button class="btn" data-w="next" aria-label="下個月">›</button><button class="btn" data-w="now">本月</button><button class="btn" data-w="year" id="wy">年度核對</button></div></div>
 <div id="wcounts"></div>
-<div class="wx wtools"><input id="wquery" class="input" placeholder="搜尋客戶名稱、代號" aria-label="搜尋客戶"><span id="winfo"></span><button class="btn" data-w="template">催件範本</button></div>
+<div class="wx wtools"><input id="wquery" class="input" placeholder="搜尋客戶名稱、代號" aria-label="搜尋客戶"><span id="winfo"></span><small id="wsaved247" role="status"></small><button class="btn" data-w="template">催件範本</button><button class="btn" data-w="links">常用連結 ↗</button></div>
+<div id="wtools247" hidden></div>
 <div id="wlist"></div>
 </section>
 <section class="view" id="view-work" data-review-id="vat-workbench-view-work" data-review-name="本期工作">
@@ -3102,7 +3416,7 @@ body:has(#modalRoot.show .cases-modal219) #toastWrap{z-index:90;pointer-events:n
 <div class="toast-wrap" id="toastWrap"></div>
 <script>
 (()=>{'use strict';
-const APP_VERSION='2.46.0', BACKUP_VERSION=12, DB_NAME='VAT_WORKBENCH_DB', DB_VERSION=8;
+const APP_VERSION='2.47.0', BACKUP_VERSION=12, DB_NAME='VAT_WORKBENCH_DB', DB_VERSION=8;
 const vatSampleTiers={small:{label:'少量',clients:6,depth:1},medium:{label:'中量',clients:30,depth:2},large:{label:'大量',clients:120,depth:3}};
 const vatSampleQuery=new URLSearchParams(location.hash.slice(1));
 const vatSampleTier=Object.hasOwn(vatSampleTiers,vatSampleQuery.get('vatSample'))?vatSampleQuery.get('vatSample'):'';
@@ -11989,6 +12303,7 @@ function mountOwnedRent244(draft){
     annual = false;
   const groups = [
     ['salary', '薪資', '薪資表', '薪資扣繳'],
+    ['pension', '薪資自提（勞退）', '薪資表、勞退計算名冊', '勞退（含自提）'],
     ['bonus', '四倍獎金', '獎金發放明細、健保投保資料', '', 1],
     ['part', '兼職薪資', '兼職給付明細', '兼職扣繳', 1],
     ['employer', '雇主補充保費', '薪資表、健保投保資料', '投保單位補充保費'],
@@ -12162,6 +12477,302 @@ function mountOwnedRent244(draft){
       ],
     };
   }
+  // A month appears in the received range only when a person has confirmed the slip.
+  const yearMonth = (year, i) => year + '-' + String(i + 1).padStart(2, '0');
+  const money247 = (n) => Number(n).toLocaleString('zh-TW');
+  const marks = ['待', '缺', '收', '繳', '免'];
+  let start = 1,
+    end = 12,
+    scope = 'bill',
+    kind = '',
+    focus = '',
+    issuesOnly = false;
+  function spanText(cells, include, lo = 1, hi = 12) {
+    const chunks = [];
+    for (let i = lo - 1; i < hi; i++) {
+      if (!include(cells[i])) continue;
+      let first = i + 1;
+      while (i + 1 < hi && include(cells[i + 1])) i++;
+      chunks.push(first === i + 1 ? String(first) : first + '–' + (i + 1));
+    }
+    return chunks.length ? chunks.join('、') + ' 月' : '—';
+  }
+  function collectYear(c, yr) {
+    const lines = new Map();
+    for (let i = 0; i < 12; i++) {
+      const m = yearMonth(yr, i);
+      for (const x of items(c, m)) {
+        if (!lines.has(x.key))
+          lines.set(x.key, { key: x.key, name: x.name, bill: x.bill, cells: Array(12).fill(null) });
+        lines.get(x.key).cells[i] = x;
+      }
+    }
+    const saved = data().audit?.[yr]?.[c.id] || {};
+    for (const k of Object.keys(saved))
+      if (!lines.has(k)) lines.set(k, { key: k, bill: true, name: k.slice(1), cells: Array(12).fill(null) });
+    return [...lines.values()].map((line) => ({ ...line, book: saved[line.key] }));
+  }
+  function totals(line, lo, hi) {
+    const active = line.cells.slice(lo - 1, hi).filter((x) => x && x.s !== 4);
+    const done = active.filter((x) => x.s === 3);
+    const entered = done.filter((x) => x.amount !== '' && x.amount != null);
+    const sum = entered.reduce((a, x) => a + Number(x.amount), 0);
+    const complete = active.length > 0 && active.length === done.length && entered.length === done.length;
+    const delta = line.book == null ? null : sum - Number(line.book);
+    return {
+      active: active.length,
+      done: done.length,
+      missing: done.length - entered.length,
+      sum,
+      complete,
+      delta,
+    };
+  }
+  function coverage(c, yr) {
+    const rows = collectYear(c, yr).filter((x) => x.bill && x.cells.some((v) => v && v.s !== 4));
+    if (!rows.length) return '';
+    return (
+      '<div class="wcoverage"><div class="whorizon"><strong>' +
+      esc(leaseYear224(yr)) +
+      ' 繳款書</strong><button data-w="client-year">逐月核對 ↗</button></div>' +
+      rows
+        .map(({ cells, name }) => {
+          const received = spanText(cells, (x) => x?.s === 2 || x?.s === 3);
+          const pending = spanText(cells, (x) => x?.s === 2),
+            missing = spanText(cells, (x) => x?.s === 1);
+          return (
+            '<div class="wspan"><b>' +
+            esc(name) +
+            '</b><span>已收 ' +
+            received +
+            '</span>' +
+            '<span class="wpaid">已繳 ' +
+            spanText(cells, (x) => x?.s === 3) +
+            '</span>' +
+            (pending === '—' ? '' : '<span class="wpending">待繳 ' + pending + '</span>') +
+            (missing === '—' ? '' : '<span class="wmissing">缺 ' + missing + '</span>') +
+            '</div>'
+          );
+        })
+        .join('') +
+      '</div>'
+    );
+  }
+  function cellHTML(line, i, yr) {
+    const x = line.cells[i],
+      m = yearMonth(yr, i);
+    if (!x) return '<td class="wblank">·</td>';
+    const label = x.s === 3 ? (line.bill ? '已繳' : '已收') : labels[x.s];
+    const description = [line.name, i + 1 + ' 月', label, x.amount ? '$' + money247(x.amount) : '', x.date, x.note]
+      .filter(Boolean)
+      .join(' · ');
+    return (
+      '<td><button data-w="annual-cell" data-m="' +
+      m +
+      '" class="wc247 ws' +
+      esc(x.s) +
+      '" title="' +
+      esc(description) +
+      '" aria-label="' +
+      esc(description) +
+      '">' +
+      (x.s === 3 && !line.bill ? '齊' : marks[x.s] || '待') +
+      '</button></td>'
+    );
+  }
+  function lineHTML(line, yr) {
+    const t = totals(line, start, end);
+    const full = start === 1 && end === 12;
+    const employee = line.cells
+      .slice(start - 1, end)
+      .filter((x) => x?.s === 3 && x.employee !== '' && x.employee != null);
+    const selfText = employee.length
+      ? '<span class="wmeta">其中自提 $' +
+        money247(employee.reduce((a, x) => a + Number(x.employee), 0)) +
+        '（' +
+        employee.length +
+        ' 個月已填）</span>'
+      : '';
+    const amount = line.bill
+      ? '<span>已繳 $' + money247(t.sum) + (t.missing ? ' · ' + t.missing + ' 筆未填金額' : '') + '</span>'
+      : '';
+    const comparison =
+      !line.bill || !full
+        ? ''
+        : line.book == null
+          ? '填帳列額'
+          : !t.complete
+            ? '帳列 $' + money247(line.book) + ' · 待補齊'
+            : t.delta === 0
+              ? '帳款相符'
+              : '差額 ' + (t.delta > 0 ? '+' : '') + money247(t.delta);
+    return (
+      '<tr data-k="' +
+      esc(line.key) +
+      '"><th scope="row">' +
+      esc(line.name) +
+      '<small>' +
+      (line.bill ? '已繳' : '收齊') +
+      ' ' +
+      t.done +
+      ' / ' +
+      t.active +
+      ' 月</small></th>' +
+      Array.from({ length: end - start + 1 }, (_, j) => cellHTML(line, start - 1 + j, yr)).join('') +
+      '<td class="wamt247">' +
+      amount +
+      selfText +
+      (comparison
+        ? '<button data-w="book" class="' +
+          (t.complete && t.delta != null ? (t.delta ? 'wmissing' : 'wpaid') : '') +
+          '">' +
+          comparison +
+          '</button>'
+        : '') +
+      (!line.bill ? spanText(line.cells, (x) => x?.s === 3, start, end) : '') +
+      '</td></tr>'
+    );
+  }
+  function yearView(clients, yr) {
+    if (scope === 'overview') issuesOnly = false;
+    const entries = clients
+      .filter((c) => !focus || c.id === focus)
+      .map((c) => ({ c, lines: collectYear(c, yr).filter((x) => (scope === 'bill' ? x.bill : !x.bill)) }));
+    const options = [...new Set(entries.flatMap((r) => r.lines.map((l) => l.name)))].sort((a, b) =>
+      a.localeCompare(b, 'zh-TW'),
+    );
+    if (!options.includes(kind)) kind = '';
+    const months = Array.from({ length: end - start + 1 }, (_, i) => start + i);
+    const rangeOptions = (n) =>
+      Array.from(
+        { length: 12 },
+        (_, i) =>
+          '<option value="' + (i + 1) + '" ' + (n === i + 1 ? 'selected' : '') + '>' + (i + 1) + ' 月</option>',
+      ).join('');
+    const full = start === 1 && end === 12;
+    const visible = entries
+      .map(({ c, lines }) => ({
+        c,
+        lines: lines.filter((l) => {
+          if (kind && kind !== l.name) return false;
+          const t = totals(l, start, end);
+          if (!issuesOnly) return l.cells.slice(start - 1, end).some(Boolean) || (full && l.book != null);
+          return (
+            t.active > t.done ||
+            !!(l.bill && (t.missing || (full && l.book != null && (!t.complete || t.delta !== 0))))
+          );
+        }),
+      }))
+      .filter((x) => x.lines.length);
+    $('#winfo').textContent = leaseYear224(yr) + ' · ' + visible.length + ' 家 · 點月份可直接登記';
+    $('#wtools247').innerHTML =
+      '<div class="wx"><div class="wseg">' +
+      ['bill', 'document', 'overview']
+        .map(
+          (t, i) =>
+            '<button data-w="scope" data-scope="' +
+            t +
+            '" aria-pressed="' +
+            (scope === t) +
+            '">' +
+            ['繳款書', '對應單據', '客戶總覽'][i] +
+            '</button>',
+        )
+        .join('') +
+      '</div>' +
+      (focus ? '<button class="btn" data-w="all-clients">顯示全部客戶</button>' : '') +
+      (scope === 'overview'
+        ? ''
+        : '<select id="wkind" aria-label="項目" class="select"><option value="">全部項目</option>' +
+          options.map((o) => '<option ' + (kind === o ? 'selected' : '') + '>' + esc(o) + '</option>').join('') +
+          '</select>' +
+          '<div class="wx"><select id="wfrom" aria-label="起月" class="select">' +
+          rangeOptions(start) +
+          '</select> 至 <select id="wto" aria-label="迄月" class="select">' +
+          rangeOptions(end) +
+          '</select></div>' +
+          '<label class="wissue"><input type="checkbox" id="wissues" ' +
+          (issuesOnly ? 'checked' : '') +
+          '> 只看未齊或差異</label>') +
+      '</div>' +
+      (scope === 'overview'
+        ? ''
+        : '<div class="wlegend"><span>待　待確認</span><span class="wmissing">缺　缺件</span>' +
+          (scope === 'bill'
+            ? '<span class="wpending">收　已收未繳</span><span class="wpaid">繳　已繳</span>'
+            : '<span class="wpaid">齊　已收</span>') +
+          '<span>免　不適用</span><span>·　無項目</span></div>');
+    if (scope === 'overview') return;
+    const heads =
+      '<tr><th scope="col">' +
+      (scope === 'bill' ? '繳款書' : '單據') +
+      '</th>' +
+      months.map((i) => '<th scope="col">' + i + '月</th>').join('') +
+      '<th scope="col">' +
+      (scope === 'bill' ? (full ? '年度核對' : '區間已繳額') : '已收月份') +
+      '</th></tr>';
+    $('#wlist').innerHTML =
+      (scope === 'bill'
+        ? '<p class="wmeta">' +
+          (full
+            ? '點「填帳列額」比對全年金額。差額為已繳合計減帳列額，未填金額不列入合計。'
+            : '區間只統計已填金額。選 1 至 12 月可比對全年帳列額。') +
+          '</p>'
+        : '') +
+      (visible
+        .map(
+          ({ c, lines }) =>
+            '<article class="waudit" data-id="' +
+            esc(c.id) +
+            '"><h3><small>' +
+            esc(c.code) +
+            '</small> ' +
+            esc(c.name) +
+            '</h3>' +
+            '<div class="wscroll" tabindex="0" role="region" aria-label="' +
+            esc(c.name) +
+            '逐月核對"><table aria-label="' +
+            esc(c.name) +
+            ' ' +
+            yr +
+            '"><thead>' +
+            heads +
+            '</thead><tbody>' +
+            lines.map((l) => lineHTML(l, yr)).join('') +
+            '</tbody></table></div></article>',
+        )
+        .join('') || '<div class="wempty">沒有符合的項目。可調整條件，或回月表設定收件類別。</div>');
+  }
+  function book(c, yr, key) {
+    const line = collectYear(c, yr).find((x) => x.key === key),
+      t = totals(line, 1, 12);
+    dialog(
+      c.name + ' · ' + line.name,
+      '<div class="wmeta">' +
+        esc(leaseYear224(yr)) +
+        ' 已繳 ' +
+        t.done +
+        ' / ' +
+        t.active +
+        ' 月，已登記 $' +
+        money247(t.sum) +
+        (t.missing ? '，另有 ' + t.missing + ' 筆未填金額' : '') +
+        '</div>' +
+        field('wbook', '全年帳列已繳金額（元，留空移除）', line.book, 'number') +
+        '<div class="wmeta">依月表所屬月份加總，不以繳款日跨年搬移。' +
+        (key === 'b勞退（含自提）' ? '請核對整張勞退繳款單，勿將自提額再加一次。' : '') +
+        '</div>',
+      () => {
+        const value = $('#wbook').value;
+        persist((d) => {
+          const a = (((d.audit ??= {})[yr] ??= {})[c.id] ??= {});
+          if (value === '') delete a[key];
+          else a[key] = value;
+        });
+      },
+    );
+  }
+
   function draw() {
     const m = month.value;
     if (!m) return;
@@ -12171,8 +12782,32 @@ function mountOwnedRent244(draft){
         .sort((a, b) => String(a.code).localeCompare(String(b.code), 'zh-TW', { numeric: true }));
     const rows = clients.map((c) => stats(c, m)),
       shown = rows.filter((x) => x.flags[filter]);
-    $('#wy').textContent = annual ? '返回月表' : '全年總覽';
+    $('#wy').textContent = annual ? '返回月表' : '年度核對';
     $('#wcounts').style.display = annual ? 'none' : '';
+    host.classList.toggle('annual247', annual);
+    host.querySelector('.page-title').textContent = annual ? '年度核對' : '每月扣繳';
+    host.querySelector('[data-w=now]').textContent = annual ? '今年' : '本月';
+    const year = +m.slice(0, 4);
+    $('#wyear247').innerHTML = annual
+      ? Array.from(
+          { length: 21 },
+          (_, i) =>
+            '<option value="' +
+            (year - 10 + i) +
+            '" ' +
+            (i === 10 ? 'selected' : '') +
+            '>' +
+            esc(leaseYear224(String(year - 10 + i))) +
+            '</option>',
+        ).join('')
+      : '';
+    $('#wtools247').hidden = !annual;
+    host.querySelector('[data-w="prev"]').setAttribute('aria-label', annual ? '上一年' : '上個月');
+    host.querySelector('[data-w="next"]').setAttribute('aria-label', annual ? '下一年' : '下個月');
+    if (annual) {
+      yearView(clients, m.slice(0, 4));
+      if (scope !== 'overview') return;
+    }
     $('#wcounts').innerHTML = filters
       .map(
         (t, i) =>
@@ -12191,7 +12826,7 @@ function mountOwnedRent244(draft){
       ? m.slice(0, 4) + ' 年 · 完成數／適用數'
       : fmt(m) + ' · ' + shown.length + ' 家 · 點項目登記，僅催收「缺件」';
     $('#wlist').innerHTML =
-      (annual ? rows : shown)
+      (annual ? rows.filter((r) => !focus || r.c.id === focus) : shown)
         .map(({ c, linked, all, n, done, flags }) => {
           const id = esc(c.id),
             head =
@@ -12246,7 +12881,7 @@ function mountOwnedRent244(draft){
                           (x.old ? '（已登記）' : '') +
                           (x.amount ? ' $' + Number(x.amount).toLocaleString() : '') +
                           '<b>' +
-                          esc(labels[x.s]) +
+                          esc(x.bill && x.s === 3 ? '已繳' : labels[x.s]) +
                           '</b></button>',
                       )
                       .join('') +
@@ -12277,6 +12912,7 @@ function mountOwnedRent244(draft){
             '</div><div>' +
             leaseLinks(linked) +
             (lines || '<span class="wmeta">本月無追蹤項目</span>') +
+            coverage(c, m.slice(0, 4)) +
             '</div><div class="wactions">' +
             (flags[2] ? '<button class="btn primary" data-w="copy">複製催件</button>' : '') +
             '<button class="btn" data-w="extra">＋ 本月</button><button class="btn" data-w="config">固定設定</button></div></article>'
@@ -12310,6 +12946,12 @@ function mountOwnedRent244(draft){
     );
   }
   async function persist(change) {
+    const offsets = new Map(
+      [...host.querySelectorAll('.waudit')].map((row) => [
+        row.dataset.id,
+        row.querySelector('.wscroll').scrollLeft,
+      ]),
+    );
     const old = state.settings.monthly246,
       d = structuredClone(old || {});
     change(d);
@@ -12332,7 +12974,12 @@ function mountOwnedRent244(draft){
       state.settings.monthly246 = d;
       state.settings.updatedAt = nowISO();
       draw();
-      toast('扣繳紀錄已儲存');
+      for (const row of host.querySelectorAll('.waudit'))
+        row.querySelector('.wscroll').scrollLeft = offsets.get(row.dataset.id) || 0;
+      const notice = $('#wsaved247');
+      notice.textContent = '已儲存';
+      clearTimeout(notice.timer247);
+      notice.timer247 = setTimeout(() => (notice.textContent = ''), 1800);
     } catch (e) {
       toast('未儲存，請確認空間或其他分頁變更後重新載入');
     }
@@ -12351,7 +12998,7 @@ function mountOwnedRent244(draft){
     '" id="' +
     id +
     '" value="' +
-    esc(v || '') +
+    esc(v ?? '') +
     '" ' +
     (type === 'number' ? 'min="0" step="1"' : '') +
     '></label>';
@@ -12404,21 +13051,36 @@ function mountOwnedRent244(draft){
       x.name + ' · ' + c.name,
       '<div class="wmeta">' +
         fmt(m) +
+        (x.key === 'b勞退（含自提）' ? ' · 整張繳款單登記一次。自提部分請對照薪資表和勞退計算名冊。' : '') +
         (x.sources ? ' · 可共用繳款書，來源為' + esc(x.sources) : '') +
         '</div><label>處理狀態<select class="select" id="wstatus">' +
         labels
           .map((s, i) =>
             !x.bill && i === 2
               ? ''
-              : '<option value="' + i + '" ' + (x.s === i ? 'selected' : '') + '>' + s + '</option>',
+              : '<option value="' +
+                i +
+                '" ' +
+                (x.s === i ? 'selected' : '') +
+                '>' +
+                (i === 3 && x.bill ? '已繳（完成）' : s) +
+                '</option>',
           )
           .join('') +
         '</select></label>' +
         (x.bill
           ? '<div class="wx">' +
-            field('wamt', '金額（選填）', x.amount, 'number') +
+            field(
+              'wamt',
+              x.key === 'b勞退（含自提）' ? '整張繳款單金額（選填）' : '金額（選填）',
+              x.amount,
+              'number',
+            ) +
             field('wdate', '繳款日（選填）', x.date, 'date') +
             '</div>' +
+            (x.key === 'b勞退（含自提）'
+              ? field('wself247', '其中員工自提額（選填，已含在總額內）', x.employee, 'number')
+              : '') +
             field('wdue', '日曆提醒日（選填）', x.due, 'date')
           : '') +
         field('wnote', '備註（選填）', x.note),
@@ -12428,6 +13090,7 @@ function mountOwnedRent244(draft){
           s: +$('#wstatus').value,
           note: $('#wnote').value,
           amount: $('#wamt')?.value,
+          employee: $('#wself247')?.value,
           date: $('#wdate')?.value,
           due: $('#wdue')?.value,
         };
@@ -12436,6 +13099,17 @@ function mountOwnedRent244(draft){
         });
       },
     );
+    if ($('#wself247')) {
+      const total = $('#wamt'),
+        part = $('#wself247');
+      const validate = () => {
+        part.setCustomValidity(
+          total.value !== '' && Number(part.value) > Number(total.value) ? '自提額不能高於整張繳款單金額' : '',
+        );
+      };
+      total.oninput = part.oninput = validate;
+      validate();
+    }
   }
   host.onclick = async (e) => {
     const b = e.target.closest('[data-w]');
@@ -12443,6 +13117,46 @@ function mountOwnedRent244(draft){
     const action = b.dataset.w,
       m = month.value,
       c = state.clients.find((x) => x.id === b.closest('[data-id]')?.dataset.id);
+    if (action === 'links')
+      return showModal(
+        '繳款書與明細 · 需連網',
+        '<div class="wform"><a class="btn" target="_blank" rel="noopener noreferrer" href="https://www.etax.nat.gov.tw/etwmain/etw144w">財政部 · 繳款書列印 ↗</a><a class="btn" target="_blank" rel="noopener noreferrer" href="https://eservice.nhi.gov.tw/2nd/">健保署 · 補充保費 ↗</a><a class="btn" target="_blank" rel="noopener noreferrer" href="https://www.bli.gov.tw/0012980.html">勞保局 · 勞退繳款單與計算名冊 ↗</a><span class="wmeta">另開官方網站，不會帶入工作台資料。</span></div>',
+        [{ text: '關閉' }],
+      );
+    if (action === 'client-year') {
+      focus = c.id;
+      annual = true;
+      scope = 'bill';
+      kind = '';
+      start = 1;
+      end = 12;
+      issuesOnly = false;
+      draw();
+      $('.main').scrollTop = 0;
+      return;
+    }
+    if (action === 'all-clients') {
+      focus = '';
+      query.value = '';
+      draw();
+      return;
+    }
+    if (action === 'scope') {
+      scope = b.dataset.scope;
+      kind = '';
+      issuesOnly = false;
+      draw();
+      return;
+    }
+    if (action === 'book') return book(c, m.slice(0, 4), b.closest('tr').dataset.k);
+    if (action === 'annual-cell') {
+      const d = b.dataset.m;
+      return detail(
+        c,
+        d,
+        items(c, d).find((x) => x.key === b.closest('tr').dataset.k),
+      );
+    }
     if (action === 'now') month.value = localDate().slice(0, 7);
     else if (!m) return toast('請選擇月份');
     else if (action === 'filter') filter = +b.dataset.i;
@@ -12450,9 +13164,17 @@ function mountOwnedRent244(draft){
       const d = new Date(m + '-01T12:00:00');
       d.setMonth(d.getMonth() + (action === 'next' ? 1 : -1) * (annual ? 12 : 1));
       month.value = localDate(d).slice(0, 7);
-    } else if (action === 'year') annual = !annual;
-    else if (action === 'jump') {
+    } else if (action === 'year') {
+      annual = !annual;
+      focus = '';
+      scope = 'bill';
+      kind = '';
+      issuesOnly = false;
+      start = 1;
+      end = 12;
+    } else if (action === 'jump') {
       annual = false;
+      focus = '';
       filter = 0;
       month.value = b.dataset.m;
     } else if (action === 'lease') return review(b.dataset.lease, m);
@@ -12497,7 +13219,28 @@ function mountOwnedRent244(draft){
     }
     draw();
   };
-  query.oninput = draw;
+  $('#wyear247').onchange = (e) => {
+    month.value = e.target.value + month.value.slice(4);
+    draw();
+  };
+  query.oninput = () => {
+    focus = '';
+    draw();
+  };
+  $('#wtools247').onchange = (e) => {
+    const el = e.target;
+    if (el.id === 'wfrom') {
+      start = +el.value;
+      end = Math.max(start, end);
+    }
+    if (el.id === 'wto') {
+      end = +el.value;
+      start = Math.min(start, end);
+    }
+    if (el.id === 'wkind') kind = el.value;
+    if (el.id === 'wissues') issuesOnly = el.checked;
+    draw();
+  };
   month.onchange = () => {
     if (!/^\d{4}-\d{2}$/.test(month.value)) month.value = localDate().slice(0, 7);
     draw();
@@ -12562,7 +13305,7 @@ boot();
 
 
 <!-- OFFLINE_REVIEW_BEGIN -->
-<script>window.OFFLINE_REVIEW_CONFIG={"appId": "vat-workbench", "appVersion": "2.46.0"};if(document.documentElement.dataset.vatSample)window.OFFLINE_REVIEW_CONFIG.appId+='-sample';</script>
+<script>window.OFFLINE_REVIEW_CONFIG={"appId": "vat-workbench", "appVersion": "2.47.0"};if(document.documentElement.dataset.vatSample)window.OFFLINE_REVIEW_CONFIG.appId+='-sample';</script>
 <script>
 /* Offline Review 1.1.0 — dependency-free, inline this file before </body>. */
 (() => {

@@ -99,6 +99,7 @@ module.exports = async function monthly(p, h) {
   assert.equal(await row.locator('[data-k="d薪資表"]').count(), 1);
   await p.click('[data-w=prev]');
   await p.click('[data-w=year]');
+  await p.click('[data-w=scope][data-scope=overview]');
   assert.equal(await p.locator('.wmonth').count(), 24);
   await p.click('[data-w=year]');
   await p.click('#wcounts [data-i="3"]');

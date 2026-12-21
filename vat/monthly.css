@@ -294,3 +294,316 @@
     min-width: 0;
   }
 }
+/* The month ledger keeps one column fixed on narrow screens. */
+#wtools247[hidden] {
+  display: none;
+}
+#wtools247 {
+  margin: 0 0 13px;
+}
+#wtools247 select {
+  max-width: 100%;
+  width: auto;
+  min-width: 0;
+}
+#wtools247 #wkind {
+  max-width: min(225px, 100%);
+}
+.wseg,
+.wissue,
+.whorizon,
+.wlegend,
+.wspan {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.wseg {
+  padding: 4px;
+  background: var(--brand-soft);
+  border-radius: 12px;
+  gap: 2px;
+}
+.wseg button,
+.whorizon button,
+.wamt247 button,
+.wc247 {
+  border: 0;
+  cursor: pointer;
+  color: inherit;
+  font: inherit;
+  background: transparent;
+  border-radius: 8px;
+}
+.wseg button {
+  padding: 7px 13px;
+  font-size: 14px;
+  font-weight: 600;
+}
+.wseg button[aria-pressed='true'] {
+  color: var(--panel);
+  background: var(--brand);
+}
+.wissue {
+  font-size: 14px;
+  padding: 6px;
+}
+.wissue input {
+  width: 16px;
+  height: 16px;
+  accent-color: var(--brand);
+}
+.wlegend {
+  font-size: 13px;
+  color: var(--muted);
+  gap: 5px 22px;
+  margin-top: 13px;
+}
+.wcoverage {
+  border-top: 1px solid var(--line);
+  margin-top: 12px;
+  padding-top: 9px;
+  font-size: 13px;
+}
+.whorizon {
+  justify-content: space-between;
+  color: var(--brand);
+  margin-bottom: 5px;
+}
+.whorizon button,
+.wamt247 button {
+  color: var(--brand);
+  font-weight: 600;
+  padding: 5px 8px;
+  background: var(--brand-soft);
+}
+.wspan {
+  gap: 4px 15px;
+  padding: 4px 0;
+  line-height: 1.45;
+  font-variant-numeric: tabular-nums;
+}
+.wspan b {
+  flex: 0 1 140px;
+  overflow-wrap: anywhere;
+}
+#view-wh .wpaid {
+  color: var(--green);
+}
+#view-wh .wpending {
+  color: var(--orange);
+}
+#view-wh .wmissing {
+  color: var(--red);
+}
+.waudit {
+  border: 1px solid var(--line);
+  border-radius: 15px;
+  margin: 12px 0;
+  background: var(--panel);
+  overflow: hidden;
+  min-width: 0;
+}
+.waudit h3 {
+  font-size: 16px;
+  padding: 15px 16px;
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+.waudit h3 small {
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+  font-weight: 500;
+  margin-right: 10px;
+}
+.wscroll {
+  overflow: auto;
+  max-width: 100%;
+  scrollbar-width: thin;
+}
+#view-wh .waudit table {
+  width: 100%;
+  min-width: 0;
+  table-layout: auto;
+  border-collapse: separate;
+  border-spacing: 0;
+  font-variant-numeric: tabular-nums;
+}
+#view-wh .waudit :is(th, td) {
+  position: static;
+  background: var(--panel);
+  text-align: center;
+  padding: 8px 3px;
+  min-width: 39px;
+  white-space: nowrap;
+  font-size: 13px;
+  color: var(--text);
+  border: 0;
+  border-top: 1px solid var(--line);
+}
+#view-wh .waudit thead th {
+  background: color-mix(in srgb, var(--brand) 6%, var(--panel));
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 600;
+}
+#view-wh .waudit th:first-child {
+  position: sticky;
+  left: 0;
+  z-index: 1;
+  white-space: normal;
+  min-width: 134px;
+  width: 17%;
+  text-align: left;
+  padding: 10px 11px;
+  border-right: 1px solid var(--line);
+  overflow-wrap: anywhere;
+}
+.waudit th small {
+  display: block;
+  font-size: 12px;
+  color: var(--muted);
+  font-weight: 400;
+  margin-top: 4px;
+}
+#view-wh .waudit .wamt247 {
+  min-width: 128px;
+  text-align: right;
+  padding-right: 12px;
+  width: 16%;
+}
+.wamt247 span {
+  display: block;
+  margin: 3px 0;
+  font-size: 13px;
+}
+#view-wh .waudit .wblank {
+  color: var(--muted);
+}
+#view-wh .wc247 {
+  height: 34px;
+  width: 100%;
+  max-width: 56px;
+  font-weight: 650;
+  background: color-mix(in srgb, currentColor 10%, var(--panel));
+  color: var(--muted);
+}
+#view-wh .wc247.ws1 {
+  color: var(--red);
+}
+#view-wh .wc247.ws2 {
+  color: var(--orange);
+}
+#view-wh .wc247.ws3 {
+  color: var(--green);
+  background: color-mix(in srgb, var(--green) 15%, var(--panel));
+}
+#view-wh .wc247.ws4 {
+  background: transparent;
+  border: 1px dashed var(--line);
+}
+#view-wh :is(.wc247, .wamt247 button, .whorizon button, .wseg button):hover {
+  box-shadow: inset 0 0 0 1px var(--brand);
+}
+#view-wh .waudit tbody tr:hover > * {
+  background: color-mix(in srgb, var(--brand) 4%, var(--panel));
+}
+@media (max-width: 680px) {
+  .wseg button {
+    padding: 8px;
+    font-size: 13px;
+  }
+  .wtools #wquery {
+    flex: 1 0 100% !important;
+  }
+  #view-wh .waudit th:first-child {
+    min-width: 94px;
+    max-width: 110px;
+    font-size: 12px;
+    padding: 8px;
+  }
+  .wspan b {
+    flex-basis: 100%;
+  }
+  .wspan + .wspan {
+    border-top: 1px dashed var(--line);
+  }
+  .wspan {
+    gap: 2px 10px;
+    padding: 6px 0;
+  }
+  .wlegend {
+    gap: 4px 10px;
+  }
+}
+#view-wh:not(.annual247) #wyear247,
+#view-wh.annual247 #wm,
+#view-wh.annual247 [data-w='template'],
+#view-wh.annual247 .page-head .vat-help217 {
+  display: none !important;
+}
+#view-wh #wyear247 {
+  width: auto;
+  min-width: 95px;
+}
+#wsaved247 {
+  color: var(--brand);
+  font-weight: 600;
+}
+#wsaved247:empty {
+  display: none;
+}
+#view-wh.annual247 .page-head > .wx {
+  flex: 1;
+}
+#view-wh .page-head > .wx {
+  display: flex;
+  align-items: center;
+}
+#view-wh #wtools247 select {
+  height: 38px;
+  padding-block: 4px;
+}
+@media (max-width: 680px) {
+  #view-wh.annual247 .page-head {
+    gap: 6px;
+    margin-bottom: 6px;
+  }
+  #view-wh.annual247 .page-head .btn {
+    padding: 6px 8px;
+    min-height: 32px;
+    font-size: 13px;
+  }
+  #view-wh.annual247 .page-head > .wx {
+    flex: 1 0 100%;
+  }
+  #view-wh.annual247 .wtools {
+    margin: 8px 0;
+  }
+  #view-wh.annual247 .wtools #wquery {
+    flex: 1 1 125px !important;
+  }
+  #view-wh.annual247 .wtools span {
+    font-size: 12px;
+  }
+  #view-wh.annual247 .wmeta {
+    font-size: 12px;
+  }
+  #view-wh.annual247 .waudit h3 {
+    padding: 10px;
+  }
+  #view-wh.annual247 #wtools247 .wx {
+    gap: 5px;
+  }
+  #view-wh.annual247 .wlegend {
+    font-size: 12px;
+    margin-top: 8px;
+  }
+  #view-wh.annual247 #wtools247 {
+    margin-bottom: 6px;
+  }
+  #view-wh.annual247 #wtools247 .wissue {
+    padding: 3px 0;
+  }
+}

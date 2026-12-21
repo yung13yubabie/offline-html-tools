@@ -1,0 +1,85 @@
+'use strict';
+const assert = require('node:assert/strict');
+module.exports = async function annual(p, h) {
+  const row = p.locator('.wrow[data-id="synthetic-a"]');
+  const save = async () => {
+    await p.click('#modalRoot [data-modal-value="1"]');
+    await p.waitForTimeout(110);
+  };
+  await p.click('.nav-btn[data-view="wh"]');
+  await p.fill('#wm', '2026-01');
+  await row.locator('[data-w=config]').click();
+  for (const key of ['salary', 'bonus', 'pension', 'employer']) await p.check('.wform [value="' + key + '"]');
+  await save();
+  assert.equal(await row.locator('[data-k="d薪資表"]').count(), 1);
+  assert.equal(await row.locator('[data-k="d勞退計算名冊"]').count(), 1);
+  await row.locator('[data-w=client-year]').click();
+  const name = 'b勞退（含自提）',
+    line = p.locator('tr[data-k="' + name + '"]');
+  async function set(target, i, s, amount) {
+    const m = '2026-' + String(i).padStart(2, '0');
+    await target.locator('[data-m="' + m + '"]').click();
+    await p.selectOption('#wstatus', String(s));
+    if (amount != null) await p.fill('#wamt', String(amount));
+    await save();
+  }
+  for (const i of [1, 2, 3, 5]) await set(line, i, 3, 1000);
+  await set(line, 4, 1);
+  await set(line, 6, 2, 500);
+  await line.locator('[data-m="2026-01"]').click();
+  await p.fill('#wself247', '1100');
+  await p.click('#modalRoot [data-modal-value="1"]');
+  assert(await p.locator('#wself247').isVisible());
+  await p.fill('#wself247', '350');
+  await save();
+  assert.match(await line.innerText(), /其中自提 \$350/);
+  const salary = p.locator('tr[data-k="b薪資扣繳"]');
+  for (const i of [1, 2, 3, 4, 5]) await set(salary, i, 3, 2200);
+  await set(salary, 6, 2, 2200);
+  await set(p.locator('tr[data-k="b投保單位補充保費"]'), 1, 3, 380);
+  await p.click('[data-w=year]');
+  const coverage = row.locator('.wspan').filter({ hasText: '勞退（含自提）' });
+  assert.match(await coverage.innerText(), /已收 1–3、5–6 月/);
+  assert.match(await coverage.innerText(), /已繳 1–3、5 月/);
+  assert.match(await coverage.innerText(), /缺 4 月/);
+  await h.screenshot(p, 'monthly-wh-home');
+  await row.locator('[data-w=client-year]').click();
+  assert.match(await line.innerText(), /4,000/);
+  await line.locator('[data-w=book]').click();
+  await p.fill('#wbook', '5100');
+  await save();
+  assert.match(await line.innerText(), /待補齊/);
+  for (const width of [1440, 390, 320]) {
+    await p.setViewportSize({ width, height: 850 });
+    await p.waitForTimeout(420);
+    const delta = await p.locator('.main').evaluate((el) => el.scrollWidth - el.clientWidth);
+    assert(delta <= 1, 'overflow ' + delta + ' at ' + width);
+    if (width !== 320) await h.screenshot(p, 'annual-wh-' + width);
+  }
+  await p.setViewportSize({ width: 1440, height: 920 });
+  await p.selectOption('#wfrom', '2');
+  await p.selectOption('#wto', '5');
+  assert.match(await line.innerText(), /3,000/);
+  assert.equal(await line.locator('button[data-w=annual-cell]').count(), 4);
+  await p.selectOption('#wfrom', '1');
+  await p.selectOption('#wto', '12');
+  await set(line, 4, 3, 600);
+  await set(line, 6, 3, 500);
+  for (let i = 7; i <= 12; i++) await set(line, i, 4);
+  assert.match(await line.innerText(), /帳款相符/);
+  await p.check('#wissues');
+  assert.equal(await line.count(), 0);
+  await p.uncheck('#wissues');
+  await set(line, 6, 3, 400);
+  assert.match(await line.innerText(), /差額 -100/);
+  await set(line, 6, 3, '');
+  assert.match(await line.innerText(), /未填金額/);
+  assert.match(await line.innerText(), /待補齊/);
+  await p.click('[data-w=scope][data-scope=document]');
+  assert.equal(await p.locator('tr[data-k="d勞退計算名冊"]').count(), 1);
+  await p.click('[data-w=next]');
+  await p.click('[data-w=scope][data-scope=bill]');
+  assert.match(await line.innerText(), /填帳列額/);
+  const b = await h.backup(p);
+  assert.equal(b.data.settings[0].monthly246.audit['2026']['synthetic-a'][name], '5100');
+};
