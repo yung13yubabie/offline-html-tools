@@ -557,6 +557,7 @@ async function vatPreviewPaperGeometry(p){
  for(const [name,flow] of Object.entries({...vatCrossAdversarial,...vatAccountingLinksUI,...vatPaymentLinks,...vatInvoiceLinks}))await check('vat cross-period '+name,()=>vatRevisionContext(p=>flow(p,vatNoticeHelpers)));
  await check('vat monthly receipts and personal leases',()=>vatRevisionContext(p=>require('./vat-monthly.browser.js')(p,vatNoticeHelpers)));
  await check('vat annual slip reconciliation',()=>vatRevisionContext(p=>require('./vat-annual.browser.js')(p,vatNoticeHelpers)));
+ await check('vat checklist copy, annual selection and output',()=>vatRevisionContext(p=>require('./vat-checklist.browser.js')(p,vatNoticeHelpers)));
  for(const [name,flow] of Object.entries(vatLeases))await check('vat lease and timeline '+name,()=>vatRevisionContext(p=>flow(p,vatNoticeHelpers)));
  for(const [name,flow] of Object.entries(vatContracts))await check('vat contracts '+name,()=>vatRevisionContext(p=>flow(p,vatNoticeHelpers)));
  for(const [name,flow] of Object.entries(require("./vat-settings.browser.js")))await check("vat settings "+name,()=>vatRevisionContext(p=>flow(p,vatNoticeHelpers)));
