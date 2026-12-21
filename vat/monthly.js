@@ -348,9 +348,13 @@
       '<details class="wdup248"><summary>複製到其他月份</summary><div class="wbatch248"><p class="wmeta">複製狀態，保留各月原有的繳款日、提醒日和備註。已完成及不適用月份不變。「新增」只新增這個項目。</p><button id="wrest248" type="button" class="btn small">勾選其餘月份</button><div>' +
       cells +
       '</div></div>' +
-      (x.bill
-        ? '<label class="wcheck"><input type="checkbox" id="wcopyamt248">同額月份一併填入金額，只填空白欄位</label>'
-        : '') +
+      (x.key === 'b勞退（含自提）'
+        ? '<label class="wcheck"><input type="checkbox" id="wcopyamt248">複製繳款單總額，只填空白欄位</label>' +
+          '<label class="wcheck"><input type="checkbox" id="wcopyself248">另複製員工自提額，只填空白欄位</label>' +
+          '<p class="wmeta">自提額已含在總額內。請逐月確認自提額相同，且目的月份有足夠的繳款單總額。</p>'
+        : x.bill
+          ? '<label class="wcheck"><input type="checkbox" id="wcopyamt248">同額月份一併填入金額，只填空白欄位</label>'
+          : '') +
       '<div class="wsummary248" id="wcopyinfo248" role="status"></div></details>'
     );
   }
@@ -358,16 +362,24 @@
     const list = [...document.querySelectorAll('.wdup248 .wbatch248 input:checked:not(:disabled)')].map(
       (b) => b.value,
     );
+    // Empty inputs have no value. Both numeric and string zero are intentional entries.
+    const blank = (value) => value == null || value === '';
     const amount = $('#wamt')?.value,
       employee = $('#wself247')?.value;
+    const copyAmount = $('#wcopyamt248')?.checked && !blank(amount);
+    const copyEmployee = x.key === 'b勞退（含自提）' && $('#wcopyself248')?.checked && !blank(employee);
     return list.map((d) => {
       const before = record(c, d).items?.[x.key] || {};
       const v = { ...before, s: +$('#wstatus').value, name: x.name };
-      if ($('#wcopyamt248')?.checked && amount && !v.amount && Number(v.employee || 0) <= Number(amount)) {
-        v.amount = amount;
-        if (employee && !v.employee) v.employee = employee;
-      }
-      return { d, v, filled: !before.amount && !!v.amount };
+      const filled =
+        copyAmount &&
+        blank(before.amount) &&
+        (blank(before.employee) || Number(before.employee) <= Number(amount));
+      if (filled) v.amount = amount;
+      const selfFilled =
+        copyEmployee && blank(before.employee) && !blank(v.amount) && Number(employee) <= Number(v.amount);
+      if (selfFilled) v.employee = employee;
+      return { d, v, filled, selfFilled };
     });
   }
   function wireCopy(c, m, x) {
@@ -375,15 +387,27 @@
     const preview = () => {
       const plan = copyPlan(c, m, x),
         s = +$('#wstatus').value;
-      const targets = plan.map((t) => Number(t.d.slice(-2))).join('、');
-      $('#wcopyinfo248').textContent = plan.length
-        ? '另將 ' +
-          targets +
-          ' 月設為「' +
-          (x.bill && s === 3 ? '已繳' : labels[s]) +
-          '」' +
-          (x.bill ? '，填入 ' + plan.filter((t) => t.filled).length + ' 筆金額。' : '。')
-        : '';
+      const months = (rows) => rows.map((t) => Number(t.d.slice(-2))).join('、') + ' 月';
+      const lines = [];
+      if (plan.length) {
+        lines.push('另將 ' + months(plan) + '設為「' + (x.bill && s === 3 ? '已繳' : labels[s]) + '」');
+        if (x.key === 'b勞退（含自提）') {
+          for (const [label, flag, field, box] of [
+            ['總額', 'filled', '#wamt', '#wcopyamt248'],
+            ['員工自提', 'selfFilled', '#wself247', '#wcopyself248'],
+          ]) {
+            const changed = plan.filter((t) => t[flag]);
+            const skipped = plan.filter((t) => !t[flag]);
+            if (!$(box).checked) lines.push(label + '不複製');
+            else if (!$(field).value) lines.push(label + '未填，不複製');
+            else {
+              if (changed.length) lines.push(label + ' $' + money247($(field).value) + ' → ' + months(changed));
+              if (skipped.length) lines.push(label + '略過 ' + months(skipped) + '（已有值或總額不符）');
+            }
+          }
+        } else if (x.bill) lines.push('填入 ' + plan.filter((t) => t.filled).length + ' 筆金額');
+      }
+      $('#wcopyinfo248').textContent = lines.join('\n');
       $('#modalRoot [data-modal-value="1"]').textContent = plan.length
         ? '儲存 ' + (plan.length + 1) + ' 個月'
         : '儲存';

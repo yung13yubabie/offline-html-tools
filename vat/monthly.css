@@ -867,6 +867,11 @@
 #modalRoot .modal:has(.wform) :is(.modal-head, .modal-foot) {
   flex-shrink: 0;
 }
+#wcopyinfo248 {
+  white-space: pre-line;
+  max-height: 22vh;
+  overflow-y: auto;
+}
 #modalRoot .modal-foot .wsummary248 {
   flex: 1 1 195px;
   margin-right: auto;

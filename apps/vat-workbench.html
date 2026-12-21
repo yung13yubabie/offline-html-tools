@@ -4,7 +4,7 @@
 <head>
 <meta charset="utf-8"/>
 <meta content="width=device-width, initial-scale=1" name="viewport"/>
-<title>營業稅工作台 v2.48.0</title>
+<title>營業稅工作台 v2.48.1</title>
 <style>
 :root{
   --bg:#f4f7fb;--panel:#ffffff;--panel2:#f8fbff;--text:#1f2a3a;--muted:#66758a;--line:#dbe4ee;
@@ -3389,6 +3389,11 @@ body:has(#modalRoot.show .cases-modal219) #toastWrap{z-index:90;pointer-events:n
 #modalRoot .modal:has(.wform) :is(.modal-head, .modal-foot) {
   flex-shrink: 0;
 }
+#wcopyinfo248 {
+  white-space: pre-line;
+  max-height: 22vh;
+  overflow-y: auto;
+}
 #modalRoot .modal-foot .wsummary248 {
   flex: 1 1 195px;
   margin-right: auto;
@@ -3463,7 +3468,7 @@ body:has(#modalRoot.show .cases-modal219) #toastWrap{z-index:90;pointer-events:n
 <div class="brand-wrap">
 <div aria-hidden="true" class="brand-mark"></div>
 <div class="brand-block">
-<div class="brand">營業稅工作台 <small>v2.48.0</small></div>
+<div class="brand">營業稅工作台 <small>v2.48.1</small></div>
 <div class="brand-sub">離線單檔｜稅務待辦、通知、日曆與 PDF 匯出</div>
 </div>
 </div>
@@ -3747,7 +3752,7 @@ body:has(#modalRoot.show .cases-modal219) #toastWrap{z-index:90;pointer-events:n
 <div class="toast-wrap" id="toastWrap"></div>
 <script>
 (()=>{'use strict';
-const APP_VERSION='2.48.0', BACKUP_VERSION=12, DB_NAME='VAT_WORKBENCH_DB', DB_VERSION=8;
+const APP_VERSION='2.48.1', BACKUP_VERSION=12, DB_NAME='VAT_WORKBENCH_DB', DB_VERSION=8;
 const vatSampleTiers={small:{label:'少量',clients:6,depth:1},medium:{label:'中量',clients:30,depth:2},large:{label:'大量',clients:120,depth:3}};
 const vatSampleQuery=new URLSearchParams(location.hash.slice(1));
 const vatSampleTier=Object.hasOwn(vatSampleTiers,vatSampleQuery.get('vatSample'))?vatSampleQuery.get('vatSample'):'';
@@ -12975,9 +12980,13 @@ function mountOwnedRent244(draft){
       '<details class="wdup248"><summary>複製到其他月份</summary><div class="wbatch248"><p class="wmeta">複製狀態，保留各月原有的繳款日、提醒日和備註。已完成及不適用月份不變。「新增」只新增這個項目。</p><button id="wrest248" type="button" class="btn small">勾選其餘月份</button><div>' +
       cells +
       '</div></div>' +
-      (x.bill
-        ? '<label class="wcheck"><input type="checkbox" id="wcopyamt248">同額月份一併填入金額，只填空白欄位</label>'
-        : '') +
+      (x.key === 'b勞退（含自提）'
+        ? '<label class="wcheck"><input type="checkbox" id="wcopyamt248">複製繳款單總額，只填空白欄位</label>' +
+          '<label class="wcheck"><input type="checkbox" id="wcopyself248">另複製員工自提額，只填空白欄位</label>' +
+          '<p class="wmeta">自提額已含在總額內。請逐月確認自提額相同，且目的月份有足夠的繳款單總額。</p>'
+        : x.bill
+          ? '<label class="wcheck"><input type="checkbox" id="wcopyamt248">同額月份一併填入金額，只填空白欄位</label>'
+          : '') +
       '<div class="wsummary248" id="wcopyinfo248" role="status"></div></details>'
     );
   }
@@ -12985,16 +12994,24 @@ function mountOwnedRent244(draft){
     const list = [...document.querySelectorAll('.wdup248 .wbatch248 input:checked:not(:disabled)')].map(
       (b) => b.value,
     );
+    // Empty inputs have no value. Both numeric and string zero are intentional entries.
+    const blank = (value) => value == null || value === '';
     const amount = $('#wamt')?.value,
       employee = $('#wself247')?.value;
+    const copyAmount = $('#wcopyamt248')?.checked && !blank(amount);
+    const copyEmployee = x.key === 'b勞退（含自提）' && $('#wcopyself248')?.checked && !blank(employee);
     return list.map((d) => {
       const before = record(c, d).items?.[x.key] || {};
       const v = { ...before, s: +$('#wstatus').value, name: x.name };
-      if ($('#wcopyamt248')?.checked && amount && !v.amount && Number(v.employee || 0) <= Number(amount)) {
-        v.amount = amount;
-        if (employee && !v.employee) v.employee = employee;
-      }
-      return { d, v, filled: !before.amount && !!v.amount };
+      const filled =
+        copyAmount &&
+        blank(before.amount) &&
+        (blank(before.employee) || Number(before.employee) <= Number(amount));
+      if (filled) v.amount = amount;
+      const selfFilled =
+        copyEmployee && blank(before.employee) && !blank(v.amount) && Number(employee) <= Number(v.amount);
+      if (selfFilled) v.employee = employee;
+      return { d, v, filled, selfFilled };
     });
   }
   function wireCopy(c, m, x) {
@@ -13002,15 +13019,27 @@ function mountOwnedRent244(draft){
     const preview = () => {
       const plan = copyPlan(c, m, x),
         s = +$('#wstatus').value;
-      const targets = plan.map((t) => Number(t.d.slice(-2))).join('、');
-      $('#wcopyinfo248').textContent = plan.length
-        ? '另將 ' +
-          targets +
-          ' 月設為「' +
-          (x.bill && s === 3 ? '已繳' : labels[s]) +
-          '」' +
-          (x.bill ? '，填入 ' + plan.filter((t) => t.filled).length + ' 筆金額。' : '。')
-        : '';
+      const months = (rows) => rows.map((t) => Number(t.d.slice(-2))).join('、') + ' 月';
+      const lines = [];
+      if (plan.length) {
+        lines.push('另將 ' + months(plan) + '設為「' + (x.bill && s === 3 ? '已繳' : labels[s]) + '」');
+        if (x.key === 'b勞退（含自提）') {
+          for (const [label, flag, field, box] of [
+            ['總額', 'filled', '#wamt', '#wcopyamt248'],
+            ['員工自提', 'selfFilled', '#wself247', '#wcopyself248'],
+          ]) {
+            const changed = plan.filter((t) => t[flag]);
+            const skipped = plan.filter((t) => !t[flag]);
+            if (!$(box).checked) lines.push(label + '不複製');
+            else if (!$(field).value) lines.push(label + '未填，不複製');
+            else {
+              if (changed.length) lines.push(label + ' $' + money247($(field).value) + ' → ' + months(changed));
+              if (skipped.length) lines.push(label + '略過 ' + months(skipped) + '（已有值或總額不符）');
+            }
+          }
+        } else if (x.bill) lines.push('填入 ' + plan.filter((t) => t.filled).length + ' 筆金額');
+      }
+      $('#wcopyinfo248').textContent = lines.join('\n');
       $('#modalRoot [data-modal-value="1"]').textContent = plan.length
         ? '儲存 ' + (plan.length + 1) + ' 個月'
         : '儲存';
@@ -14019,7 +14048,7 @@ boot();
 
 
 <!-- OFFLINE_REVIEW_BEGIN -->
-<script>window.OFFLINE_REVIEW_CONFIG={"appId": "vat-workbench", "appVersion": "2.48.0"};if(document.documentElement.dataset.vatSample)window.OFFLINE_REVIEW_CONFIG.appId+='-sample';</script>
+<script>window.OFFLINE_REVIEW_CONFIG={"appId": "vat-workbench", "appVersion": "2.48.1"};if(document.documentElement.dataset.vatSample)window.OFFLINE_REVIEW_CONFIG.appId+='-sample';</script>
 <script>
 /* Offline Review 1.1.0 — dependency-free, inline this file before </body>. */
 (() => {
