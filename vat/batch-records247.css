@@ -1,0 +1,52 @@
+/* VAT 2.47 record batches: menus, picker and the cross-contract rent review. */
+@media screen {
+ .batch247-menu{position:relative}
+ .batch247-menu>summary{list-style:none;cursor:pointer}
+ .batch247-menu>summary::-webkit-details-marker{display:none}
+ .batch247-menu>summary::after{content:"▾";margin-left:6px;font-size:.8em}
+ .batch247-menu-list{position:absolute;z-index:30;left:0;top:calc(100% + 4px);display:grid;gap:2px;min-width:15rem;max-width:min(22rem,calc(100vw - 24px));padding:6px;background:var(--panel,#fff);border:1px solid var(--line);border-radius:8px;box-shadow:0 8px 24px rgb(0 0 0 / .12)}
+ .batch247-menu.to-left247 .batch247-menu-list{left:auto;right:0}
+ .page-head>.actions>.batch247-menu>summary.btn{min-height:var(--ws-control241,36px);padding:5px 9px;line-height:1.35}
+ .batch247-menu-list .btn{justify-content:flex-start;text-align:left;white-space:normal;min-height:40px}
+ .batch247-menu-list .btn:disabled{opacity:.55}
+ .pick247,.batch247-form,.rr247-body{min-width:0;overflow-wrap:anywhere}
+ .pick247{margin-top:12px}
+ .pick247 [hidden],.batch247-form [hidden],.rr247-body [hidden],#cb247FilingCustomField[hidden],#cm247NameField[hidden],#cc247NameField[hidden],#cc247ToField[hidden]{display:none!important}
+ .pick247-tools{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;margin-bottom:8px}
+ .pick247-tools .input{flex:1 1 14rem;min-width:0}
+ .pick247-all{display:flex;align-items:center;gap:6px}
+ .pick247-list{max-height:min(38vh,360px);overflow:auto;border:1px solid var(--line);border-radius:8px}
+ .pick247-row{display:flex;align-items:center;gap:10px;min-height:44px;padding:8px 12px;border-bottom:1px solid var(--line);cursor:pointer}
+ .pick247-row:last-of-type{border-bottom:0}
+ .pick247-row:hover{background:var(--panel2)}
+ .pick247-row:has(:checked){background:var(--brand-soft)}
+ .pick247-row.is-off247{cursor:default;opacity:.7}
+ .pick247-row>span{flex:1;min-width:0;display:grid;gap:2px}
+ .pick247-row small{color:var(--muted);font-variant-numeric:tabular-nums}
+ :is(.pick247,.rr247-modal,.batch247-form) input[type=checkbox]{width:18px;height:18px;accent-color:var(--brand);flex-shrink:0}
+ .batch247-form{display:grid;gap:12px}
+ .batch247-form fieldset{border:1px solid var(--line);border-radius:8px;padding:10px 12px;margin:0;min-width:0}
+ .batch247-form legend{font-weight:600;padding:0 4px}
+ .batch247-form .check-row{display:flex;align-items:center;gap:8px;margin:6px 0}
+ .batch247-pickbar{margin-top:12px}
+ .batch247-cats{list-style:none;margin:0 0 12px;padding:0;border:1px solid var(--line);border-radius:8px}
+ .batch247-cats li{display:flex;justify-content:space-between;gap:10px;padding:8px 12px;border-bottom:1px solid var(--line)}
+ .batch247-cats li:last-child{border-bottom:0}
+ .batch247-cats span{color:var(--muted);font-variant-numeric:tabular-nums}
+ .rr247-tools{display:flex;flex-wrap:wrap;align-items:end;gap:10px 14px}
+ .rr247-tools .field{min-width:min(12rem,100%)}
+ .rr247-tools output{color:var(--muted)}
+ .rr247-actions{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:12px 0}
+ .rr247-actions span{color:var(--muted);margin-right:auto}
+ .rr247-body{display:grid;gap:10px;max-height:min(52vh,520px);overflow:auto}
+ .rr247-group{border:1px solid var(--line);border-radius:8px}
+ .rr247-group header{display:flex;flex-wrap:wrap;gap:4px 10px;align-items:baseline;padding:8px 12px;background:var(--panel2);border-radius:8px 8px 0 0}
+ .rr247-group header small{color:var(--muted)}
+ .rr247-row{display:grid;grid-template-columns:auto minmax(4.5rem,auto) 1fr 1fr auto;align-items:center;gap:6px 12px;min-height:44px;padding:6px 12px;border-top:1px solid var(--line);cursor:pointer;font-variant-numeric:tabular-nums}
+ .rr247-row:has(:checked){background:var(--brand-soft)}
+ .rr247-row:has(:disabled){cursor:default}
+ @media (max-width:560px){
+  .rr247-row{grid-template-columns:auto 1fr auto}
+  .rr247-row>span{grid-column:2/4}
+ }
+}
