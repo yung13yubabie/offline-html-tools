@@ -28,6 +28,15 @@ function saveExpiryGroup242({client,records,content,days},rows,clients,categorie
   return contractEngine220.save({current,baseline,draft,clients,categories,at});
  });
 }
+// Shared by the single-customer composer and the cross-customer batch (batch-misc247.js).
+function expiryNoticeText242(client,person,picked){
+ const names=c=>[c.name,c.title].filter(Boolean).join(' ');
+ const greeting=[client.name,person&&names(person)].filter(Boolean).join(' ');
+ const details=picked.map((row,i)=>[`${i+1}. ${row.title}`,row.rental?.address&&'地址：'+row.rental.address,
+  (row.startDate?'期間：':'')+expiryPeriod242(row)].filter(Boolean).join('\n'));
+ return picked.length?[greeting+' 您好，',client.address&&'客戶地址：'+client.address,
+  '以下合約即將到期，請協助確認是否續約。\n',details.join('\n\n'),'\n如已完成續約，請提供新合約，謝謝。'].filter(Boolean).join('\n'):'';
+}
 function mountExpiry242(root,client,rows,record){
  const contacts=(client.contacts||[]).filter(c=>c.name||c.title||c.contact);
  const names=c=>[c.name,c.title].filter(Boolean).join(' ');
@@ -69,11 +78,7 @@ function mountExpiry242(root,client,rows,record){
   const picked=selected(),person=contacts[Number(who?.value)];
   if(all){all.checked=picked.length===rows.length;all.indeterminate=!!picked.length&&!all.checked;}
   el('output').textContent='已選 '+picked.length+'／'+rows.length+' 份';
-  const greeting=[client.name,person&&names(person)].filter(Boolean).join(' ');
-  const details=picked.map((row,i)=>[`${i+1}. ${row.title}`,row.rental?.address&&'地址：'+row.rental.address,
-   (row.startDate?'期間：':'')+expiryPeriod242(row)].filter(Boolean).join('\n'));
-  editor.value=picked.length?[greeting+' 您好，',client.address&&'客戶地址：'+client.address,
-   '以下合約即將到期，請協助確認是否續約。\n',details.join('\n\n'),'\n如已完成續約，請提供新合約，謝謝。'].filter(Boolean).join('\n'):'';
+  editor.value=expiryNoticeText242(client,person,picked);
   editor.disabled=!picked.length;
   sync();
  }
