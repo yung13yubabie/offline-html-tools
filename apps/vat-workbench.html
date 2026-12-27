@@ -2616,6 +2616,139 @@ body:has(#modalRoot.show .cases-modal219) #toastWrap{z-index:90;pointer-events:n
 @media (prefers-reduced-motion: no-preference) {
  .choices247 label{transition:background-color .12s ease}
 }
+/* VAT 2.47 UI refresh: one token layer, purposeful motion, consistent controls.
+ * Appended LAST so it wins over earlier layers without changing ids, classes or behaviour.
+ * Screen only: paper/print styles stay untouched. No web fonts, no network resources.
+ * Technique sources (rewritten here, nothing copied verbatim):
+ *  - Easing/duration tokens follow Material Design 3 motion tokens (material-components/material-web, Apache-2.0).
+ *  - Elevation steps and focus halo follow Primer primitives (primer/primitives, MIT).
+ *  - Toast/menu enter-exit pattern after Radix Themes (radix-ui/themes, MIT).
+ *  - Skeleton shimmer after Pico CSS aria-busy loader idea (picocss/pico, MIT). */
+@media screen{
+ :root{
+  --uir-bg:#f1f4f5;--uir-surface:#fff;--uir-surface-2:#f6f8f9;--uir-surface-3:#e7edef;
+  --uir-border:#d2dcdf;--uir-border-strong:#7f9298;--uir-text:#15282d;--uir-text-muted:#4b5e64;
+  --uir-brand:#086864;--uir-brand-hover:#06504d;--uir-brand-soft:#e1f1ee;--uir-on-brand:#fff;
+  --uir-danger:#a52639;--uir-danger-soft:#fdedf0;--uir-focus:#0b7a75;
+  --uir-hover-tint:rgb(8 104 100 / .06);--uir-select-tint:rgb(8 104 100 / .10);--uir-scrim:rgb(8 26 32 / .52);
+  --uir-shadow-1:0 1px 2px rgb(16 40 46 / .06),0 1px 1px rgb(16 40 46 / .03);
+  --uir-shadow-2:0 4px 12px rgb(16 40 46 / .08),0 1px 3px rgb(16 40 46 / .06);
+  --uir-shadow-3:0 12px 28px rgb(10 32 38 / .14),0 2px 6px rgb(10 32 38 / .08);
+  --uir-shadow-4:0 24px 64px rgb(6 22 28 / .26),0 4px 14px rgb(6 22 28 / .10);
+  --uir-radius-sm:6px;--uir-radius-md:8px;--uir-radius-lg:12px;
+  --uir-space-1:4px;--uir-space-2:8px;--uir-space-3:12px;--uir-space-4:16px;--uir-space-5:20px;--uir-space-6:24px;--uir-space-8:32px;
+  --uir-font:"Microsoft JhengHei UI","Microsoft JhengHei","Noto Sans TC","PingFang TC",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --uir-font-mono:ui-monospace,"Cascadia Mono",Consolas,"Noto Sans Mono CJK TC",monospace;
+  --uir-text-xs:12px;--uir-text-sm:13px;--uir-text-base:14px;--uir-text-md:15px;--uir-text-lg:17px;--uir-text-xl:20px;--uir-text-2xl:23px;
+  --uir-leading:1.65;--uir-leading-tight:1.4;
+  --uir-dur-1:120ms;--uir-dur-2:180ms;--uir-dur-3:240ms;
+  --uir-ease:cubic-bezier(.2,0,0,1);--uir-ease-out:cubic-bezier(.05,.7,.1,1);--uir-ease-in:cubic-bezier(.3,0,.8,.15);
+  /* Existing names keep working; they now point at the token layer. */
+  --bg:var(--uir-bg);--panel:var(--uir-surface);--panel2:var(--uir-surface-2);--panel3:var(--uir-surface-3);
+  --line:var(--uir-border);--text:var(--uir-text);--muted:var(--uir-text-muted);
+  --brand:var(--uir-brand);--brand-soft:var(--uir-brand-soft);--red:var(--uir-danger);--red-soft:var(--uir-danger-soft);
+  --vat-focus:0 0 0 4px rgb(11 122 117 / .22);
+  --motion-fast211:var(--uir-dur-1);--motion-base211:var(--uir-dur-2);--motion-slow211:var(--uir-dur-3);--motion-ease211:var(--uir-ease);
+  color-scheme:light
+ }
+ [data-theme="dark"]{
+  --uir-bg:#0f1b20;--uir-surface:#172830;--uir-surface-2:#1d323a;--uir-surface-3:#273f47;
+  --uir-border:#3e5963;--uir-border-strong:#6a8994;--uir-text:#e7f0f1;--uir-text-muted:#a9bfc5;
+  --uir-brand:#86d6c8;--uir-brand-hover:#a4e3d8;--uir-brand-soft:#1d3e3b;--uir-on-brand:#fff;
+  --uir-danger:#ffadb8;--uir-danger-soft:#47262f;--uir-focus:#86d6c8;
+  --uir-hover-tint:rgb(134 214 200 / .07);--uir-select-tint:rgb(134 214 200 / .13);--uir-scrim:rgb(0 0 0 / .6);
+  --uir-shadow-1:0 1px 2px rgb(0 0 0 / .35);--uir-shadow-2:0 4px 14px rgb(0 0 0 / .38);
+  --uir-shadow-3:0 12px 30px rgb(0 0 0 / .45);--uir-shadow-4:0 24px 70px rgb(0 0 0 / .6);
+  --vat-focus:0 0 0 4px rgb(134 214 200 / .25);
+  color-scheme:dark
+ }
+ /* Typography tuned for Traditional Chinese: no negative tracking, generous leading, tabular figures. */
+ body{font-family:var(--uir-font);-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}
+ .app,.modal-backdrop,dialog{font-family:var(--uir-font)}
+ .app .page-title,.modal-title,.app .card-h,.app .section-title{letter-spacing:0;text-wrap:balance}
+ .app .page-sub,.app .notice,.app .empty{text-wrap:pretty}
+ .app :is(td,th,.stat-num,.money,.amount){font-variant-numeric:tabular-nums}
+ code,kbd,.mono{font-family:var(--uir-font-mono)}
+ /* Surfaces and elevation */
+ .app :is(.card,.section-card,.accounting-section,.table-wrap){box-shadow:var(--uir-shadow-1);border-color:var(--line)}
+ .app :is(.card,.section-card,.accounting-section,.modal) .table-wrap{box-shadow:none}
+ .app .card-h{border-bottom-color:var(--line)}
+ /* Button hierarchy: default = secondary, .primary = filled, .ghost = quiet, .danger = destructive. */
+ .app .btn,.modal .btn,dialog .btn{transition:background-color var(--uir-dur-1) var(--uir-ease),border-color var(--uir-dur-1) var(--uir-ease),color var(--uir-dur-1) var(--uir-ease),box-shadow var(--uir-dur-1) var(--uir-ease)}
+ :is(.app,.modal,dialog) :where(.btn:not(.primary):not(.ghost):not(:disabled)):hover{border-color:var(--uir-border-strong)}
+ :is(.app,.modal,dialog) :where(.btn:not(:disabled)):active{transform:translateY(1px)}
+ :root .app .btn.primary,:root .modal .btn.primary,:root dialog .btn.primary{background:#086864;border-color:#086864;color:#fff;box-shadow:var(--uir-shadow-1)}
+ :root .app .btn.primary:not(:disabled):hover,:root .modal .btn.primary:not(:disabled):hover,:root dialog .btn.primary:not(:disabled):hover{background:#06504d;border-color:#06504d;box-shadow:var(--uir-shadow-2)}
+ :is(.app,.modal,dialog) :where(.btn.ghost){background:transparent;border-color:transparent;box-shadow:none}
+ :is(.app,.modal,dialog) :where(.btn.ghost:not(:disabled)):hover{background:var(--uir-hover-tint)}
+ :is(.app,.modal,dialog) :where(.btn.danger:not(.primary):not(.ghost)){border-color:color-mix(in srgb,var(--uir-danger) 38%,var(--line))}
+ :is(.app,.modal,dialog) .btn.danger:not(.primary):not(:disabled):hover{background:var(--uir-danger-soft);border-color:var(--uir-danger);color:var(--uir-danger)}
+ .btn:disabled,.btn[aria-disabled=true]{opacity:.5;cursor:not-allowed;box-shadow:none}
+ /* Fields */
+ .app :is(.input,.select,.textarea),.modal :is(.input,.select,.textarea),dialog :is(.input,.select,.textarea){transition:border-color var(--uir-dur-1) var(--uir-ease),box-shadow var(--uir-dur-1) var(--uir-ease)}
+ .app :is(.input,.select,.textarea):not(:disabled):hover,.modal :is(.input,.select,.textarea):not(:disabled):hover{border-color:var(--uir-border-strong)}
+ .app :is(.input,.select,.textarea):focus,.modal :is(.input,.select,.textarea):focus,dialog :is(.input,.select,.textarea):focus{border-color:var(--uir-focus)}
+ :where(button,[role="button"],a,input,select,textarea,summary,[tabindex]):focus-visible{outline-color:var(--uir-focus)!important}
+ /* Navigation */
+ .app .sidebar .nav-btn{transition:background-color var(--uir-dur-1) var(--uir-ease),color var(--uir-dur-1) var(--uir-ease),box-shadow var(--uir-dur-2) var(--uir-ease)}
+ .app .tab,.app .subtab{transition:color var(--uir-dur-1) var(--uir-ease),background-color var(--uir-dur-1) var(--uir-ease)}
+ .app .tab:not(.active):hover,.app .subtab:not(.active):hover{color:var(--text);background:var(--uir-hover-tint)}
+ /* Lists: hover and selection feedback without changing layout. */
+ .app :is(.client-card,.accounting-client-card,.record-item220,.todo-item,.template-card,.type-item){transition:background-color var(--uir-dur-1) var(--uir-ease),border-color var(--uir-dur-1) var(--uir-ease),box-shadow var(--uir-dur-2) var(--uir-ease)}
+ .app :is(.client-card,.accounting-client-card):not(.active):hover{border-color:var(--uir-border-strong);background:var(--panel2)}
+ .app .table-wrap tbody tr>td{transition:box-shadow var(--uir-dur-1) var(--uir-ease)}
+ .app .table-wrap tbody tr:hover>td{box-shadow:inset 0 0 0 100vmax var(--uir-hover-tint)}
+ /* A closed <details> skips rendering of its content, which freezes any transition still running there
+  * (the original layers already set transition:none on menu items for this reason). Keep it that way. */
+ details :is(.btn,.tab,.subtab,.client-card,.accounting-client-card,.record-item220,.todo-item,.template-card,.type-item,.input,.select,.textarea,td){transition:none!important}
+ /* Empty states share one quiet pattern. */
+ .app .empty{border:1px dashed var(--line);border-radius:var(--uir-radius-md);background:var(--panel2);color:var(--muted);line-height:1.75}
+ /* Menus built on <details> (批次作業, 相關作業, 操作) */
+ :is(.work-batch-items229,.ws-related241>div,.operations-menu>:not(summary)){border-radius:var(--uir-radius-md);box-shadow:var(--uir-shadow-3);transform-origin:top right}
+ .work-batch-items229>.btn:not(:disabled):hover{background:var(--uir-hover-tint);border-color:transparent}
+ :is(.work-batch229,.ws-related241,.operations-menu)>summary{transition:background-color var(--uir-dur-1) var(--uir-ease),border-color var(--uir-dur-1) var(--uir-ease)}
+ :is(.work-batch229,.ws-related241,.operations-menu)[open]>summary{border-color:var(--uir-focus)}
+ /* Overlays: solid scrim (no blur repaint cost), larger radius, highest elevation. */
+ .modal-backdrop{backdrop-filter:none!important;background:var(--uir-scrim)}
+ .modal-backdrop .modal,dialog{border-radius:var(--uir-radius-lg);box-shadow:var(--uir-shadow-4)}
+ .modal-backdrop.show .modal{animation:none}
+ dialog::backdrop{background:var(--uir-scrim)}
+ dialog[open]{animation:uirDialogIn247 var(--uir-dur-2) var(--uir-ease-out)}
+ dialog[open]::backdrop{animation:uirFade247 var(--uir-dur-2) var(--uir-ease)}
+ .toast{border-radius:var(--uir-radius-md);box-shadow:var(--uir-shadow-3);animation:uirToastIn247 var(--uir-dur-3) var(--uir-ease-out);transition:opacity var(--uir-dur-2) var(--uir-ease-in),transform var(--uir-dur-2) var(--uir-ease-in)}
+ .toast.uir-leaving247{opacity:0;transform:translateY(6px) scale(.98)}
+ /* Help disclosure grows smoothly where the browser supports animating to auto height. */
+ @supports selector(::details-content){
+  :is(.vat-help217,.client-history229){interpolate-size:allow-keywords}
+  :is(.vat-help217,.client-history229)::details-content{block-size:0;overflow:clip;transition:block-size var(--uir-dur-2) var(--uir-ease),content-visibility var(--uir-dur-2) allow-discrete}
+  :is(.vat-help217,.client-history229)[open]::details-content{block-size:auto}
+ }
+ /* Scrollbars: thin, themed, stable gutter where already requested. */
+ .app :is(.main,.client-list,.accounting-client-list,.table-wrap,.sidebar),.modal-body{scrollbar-width:thin;scrollbar-color:var(--uir-border-strong) transparent}
+ /* Loading skeleton, only while the first IndexedDB load is slower than 300 ms. */
+ .uir-boot247{position:fixed;z-index:40;inset:var(--top,64px) 0 0 var(--nav,184px);padding:24px 28px;display:grid;align-content:start;gap:14px;background:var(--bg);pointer-events:none;opacity:0;animation:uirFade247 var(--uir-dur-2) var(--uir-ease) 300ms forwards}
+ .uir-boot247>i{display:block;height:44px;border-radius:var(--uir-radius-md);background:linear-gradient(90deg,var(--panel3) 0%,var(--panel2) 50%,var(--panel3) 100%) 0 0/300% 100%;animation:uirShimmer247 1.4s linear infinite}
+ .uir-boot247>i:first-child{height:30px;width:min(320px,60%)}
+ .uir-boot247>i:nth-child(2){height:40px;width:min(640px,90%)}
+ @keyframes uirFade247{from{opacity:0}to{opacity:1}}
+ @keyframes uirDialogIn247{from{opacity:0;transform:translateY(4px) scale(.97)}to{opacity:1;transform:none}}
+ @keyframes uirToastIn247{from{opacity:0;transform:translateY(10px) scale(.98)}to{opacity:1;transform:none}}
+ @keyframes uirShimmer247{from{background-position:100% 0}to{background-position:0 0}}
+}
+@media screen and (max-width:799px){.uir-boot247{padding:16px 12px}}
+/* Reduced motion: system preference or the in-app 「減少動態」 setting (data-motion=reduce). */
+@media screen and (prefers-reduced-motion:reduce){
+ dialog[open],dialog[open]::backdrop,.toast,.uir-boot247,.uir-boot247>i{animation:none!important;transition:none!important}
+ .uir-boot247{opacity:1}
+ :is(.vat-help217,.client-history229)::details-content{transition:none!important}
+ :is(.app,.modal,dialog) .btn:active{transform:none!important}
+}
+@media screen{
+ html[data-motion="reduce"] :is(dialog[open],.toast,.uir-boot247,.uir-boot247>i),html[data-motion="reduce"] dialog[open]::backdrop{animation:none!important;transition:none!important}
+ html[data-motion="reduce"] .uir-boot247{opacity:1}
+ html[data-motion="reduce"] :is(.vat-help217,.client-history229)::details-content{transition:none!important}
+ html[data-motion="reduce"] :is(.app,.modal,dialog) .btn:active{transform:none!important}
+}
 </style>
 <!-- VAT_WORKSPACE_STYLE_END -->
 </head>
@@ -13833,6 +13966,238 @@ if(typeof module!=='undefined'&&module.exports)module.exports={createVATBatchMis
  const wireBefore247=wire;
  wire=function(...args){const result=wireBefore247.apply(this,args);hookReceiptRemoval247();mountLaw247();return result;};
 })();
+
+/* VAT 2.47 UI refresh: motion, focus and re-render smoothness. Presentation only:
+ * no data writes, no new storage keys except the first-run theme seed below, no network.
+ * Motion obeys prefers-reduced-motion and the existing in-app 「減少動態」 (data-motion=reduce,
+ * saved by applyMotion211 through vatPrefs 'vatMotion211'). Pure helpers live in uiRefresh247.pure
+ * so tests/vat-ui-refresh.cjs can run them under node. */
+const uiRefresh247=(()=>{
+ const pure={
+  // Keep only scroll containers that were replaced by a re-render and came back at the top.
+  scrollRestorePlan(before,after){
+   const plan=[];
+   for(const b of before||[]){const a=(after||[]).find(x=>x.id===b.id);if(!a||a.same)continue;if(a.top===0&&a.left===0&&(b.top>0||b.left>0))plan.push({id:b.id,top:b.top,left:b.left});}
+   return plan;
+  },
+  // Focus goes back only when the old element vanished and nothing else took focus.
+  shouldRestoreFocus({hadId,oldConnected,activeIsBody,newExists,newVisible}){return !!(hadId&&!oldConnected&&activeIsBody&&newExists&&newVisible);},
+  // First field a person would type into; buttons are never auto-focused (Enter must not confirm by accident).
+  firstFieldIndex(fields){
+   return (fields||[]).findIndex(f=>f&&!f.disabled&&!f.readOnly&&f.visible&&(f.tag==='textarea'||f.tag==='select'||(f.tag==='input'&&!['hidden','checkbox','radio','button','submit','reset','file','image','range','color'].includes(f.type||'text'))));
+  },
+  // Tab / Shift+Tab inside a dialog wraps instead of escaping to the page behind it.
+  trapIndex(count,current,shift){if(count<=0)return -1;if(current<0)return shift?count-1:0;if(shift&&current===0)return count-1;if(!shift&&current===count-1)return 0;return -2;},
+  wasHidden(oldClass,oldHiddenAttr){return !!oldHiddenAttr||/(^|\s)hidden(\s|$)/.test(oldClass||'');},
+  initialTheme(stored,prefersDark){return stored==='dark'||stored==='light'?null:(prefersDark?'dark':null);}
+ };
+ if(typeof document==='undefined')return {pure};
+
+ const reduced=()=>document.documentElement.dataset.motion==='reduce'||matchMedia('(prefers-reduced-motion: reduce)').matches;
+ const EASE='cubic-bezier(.2,0,0,1)',EASE_OUT='cubic-bezier(.05,.7,.1,1)',EASE_IN='cubic-bezier(.3,0,.8,.15)';
+ // Every animation is also finished by a timer: content that becomes hidden mid-way (a <details> closing)
+ // stops being rendered and its animation would otherwise never settle.
+ const settle=(a,ms)=>{setTimeout(()=>{try{if(a.playState==='running'||a.playState==='paused')a.finish()}catch{}},ms+120);return a};
+ const animate=(el,frames,opts)=>{if(!el||reduced()||!el.animate)return null;try{const a=el.animate(frames,opts);a.id='workbench-reveal211';return settle(a,opts.duration||0)}catch{return null}};
+ const visible=el=>!!(el&&el.isConnected&&el.getClientRects().length&&getComputedStyle(el).visibility!=='hidden');
+ const FOCUSABLE='a[href],button:not([disabled]),input:not([disabled]):not([type=hidden]),select:not([disabled]),textarea:not([disabled]),summary,[tabindex]:not([tabindex="-1"])';
+
+ /* First run only: no saved theme anywhere yet -> follow the system dark preference once.
+  * Afterwards the existing 🌙 toggle and settings record stay the single source of truth. */
+ try{if(typeof vatPrefs!=='undefined'){const seed=pure.initialTheme(vatPrefs.getItem('vatTheme'),matchMedia('(prefers-color-scheme: dark)').matches);if(seed)vatPrefs.setItem('vatTheme',seed);}}catch{}
+
+ /* View switch: same WAAPI id as reveal211 so applyMotion211 can cancel it; standard easing. */
+ if(typeof reveal211==='function'){
+  reveal211=function(el){if(!el||reduced())return;el.getAnimations?.().forEach(a=>{if(a.id==='workbench-reveal211')a.cancel()});animate(el,[{opacity:0,transform:'translateY(4px)'},{opacity:1,transform:'none'}],{duration:200,easing:EASE_OUT});};
+ }
+
+ /* Re-render smoothness: keep scroll offsets of replaced lists and the caret of a replaced field. */
+ const SCROLLERS='.client-list,.accounting-client-list,.table-wrap,.task-table-scroll210,.modal-body,[data-uir-scroll]';
+ let depth=0;
+ function capture(){
+  const active=document.activeElement,scope=document.querySelector('.view.active');
+  const scrolls=[];
+  if(scope)for(const el of scope.querySelectorAll(SCROLLERS)){if(el.id&&(el.scrollTop||el.scrollLeft))scrolls.push({id:el.id,el,top:el.scrollTop,left:el.scrollLeft});}
+  let focus=null;
+  if(active&&active!==document.body&&active.id&&active.closest?.('.main')){
+   focus={el:active,id:active.id,start:null,end:null};
+   try{if(typeof active.selectionStart==='number'){focus.start=active.selectionStart;focus.end=active.selectionEnd}}catch{}
+  }
+  return {scrolls,focus};
+ }
+ function restore(snap){
+  if(snap.scrolls.length){
+   const after=snap.scrolls.map(s=>{const n=document.getElementById(s.id);return n?{id:s.id,same:n===s.el,top:n.scrollTop,left:n.scrollLeft}:null}).filter(Boolean);
+   for(const step of pure.scrollRestorePlan(snap.scrolls,after)){const n=document.getElementById(step.id);if(n){n.scrollTop=step.top;n.scrollLeft=step.left}}
+  }
+  const f=snap.focus;if(!f)return;
+  const n=document.getElementById(f.id),activeIsBody=!document.activeElement||document.activeElement===document.body;
+  if(pure.shouldRestoreFocus({hadId:!!f.id,oldConnected:f.el.isConnected,activeIsBody,newExists:!!n,newVisible:visible(n)})){
+   try{n.focus({preventScroll:true});if(f.start!=null&&typeof n.setSelectionRange==='function'&&n.value!=null)n.setSelectionRange(Math.min(f.start,n.value.length),Math.min(f.end,n.value.length))}catch{}
+  }
+ }
+ // The workbench script is one strict IIFE, so render functions are wrapped by name, not via window.
+ function wrapRender(before){
+  if(typeof before!=='function')return before;
+  return function(){
+   if(depth>0)return before.apply(this,arguments);
+   let snap=null;try{snap=capture()}catch{}
+   depth++;
+   try{return before.apply(this,arguments)}
+   finally{depth--;if(snap)try{restore(snap)}catch{}}
+  };
+ }
+ try{renderAll=wrapRender(renderAll)}catch{}
+ try{renderWork=wrapRender(renderWork)}catch{}
+ try{renderClients=wrapRender(renderClients)}catch{}
+ try{renderAccounting=wrapRender(renderAccounting)}catch{}
+ try{renderToday=wrapRender(renderToday)}catch{}
+ try{renderCalendar=wrapRender(renderCalendar)}catch{}
+ try{if(typeof renderCases219==='function')renderCases219=wrapRender(renderCases219)}catch{}
+ try{if(typeof renderContracts220==='function')renderContracts220=wrapRender(renderContracts220)}catch{}
+ try{if(typeof renderOffice244==='function')renderOffice244=wrapRender(renderOffice244)}catch{}
+ try{if(typeof renderWorkTasks210==='function')renderWorkTasks210=wrapRender(renderWorkTasks210)}catch{}
+ try{if(typeof renderPreShipping==='function')renderPreShipping=wrapRender(renderPreShipping)}catch{}
+ try{if(typeof renderFeeSearch211==='function')renderFeeSearch211=wrapRender(renderFeeSearch211)}catch{}
+
+ /* Chinese IME: don't re-render a list on every bopomofo keystroke; render once on commit. */
+ const IME_SEARCH=new Set(['clientSearch','workSearch','calendarSearch','casesSearch219','contractSearch220','globalSearch','gpSearch214','bulkModuleSearch216','bulkBillingSearch246','bulkSearch215','acctSearch245','pickSearch244','officeFind244','txtClientSearch','variableSearch']);
+ document.addEventListener('input',e=>{if(e.isComposing&&e.target&&IME_SEARCH.has(e.target.id))e.stopImmediatePropagation()},true);
+ document.addEventListener('compositionend',e=>{const t=e.target;if(t&&IME_SEARCH.has(t.id))setTimeout(()=>{if(t.isConnected)t.dispatchEvent(new Event('input',{bubbles:true}))},0)},true);
+
+ /* Modal (#modalRoot): enter animation, dialog semantics, focus in/trap/return, exit ghost. */
+ const root=document.getElementById('modalRoot');
+ let opener=null,ghostSheet=null;
+ function buildGhostSheet(){
+  if(ghostSheet!==null||typeof CSSStyleSheet!=='function')return;
+  try{
+   const parts=[];
+   for(const sheet of document.styleSheets){let rules;try{rules=sheet.cssRules}catch{continue}for(const r of rules){if(r.type===3)continue;const m=r.media?.mediaText||'';if(/print/.test(m)&&!/screen/.test(m))continue;parts.push(r.cssText)}}
+   const s=new CSSStyleSheet();s.replaceSync(parts.join('\n'));const lock=new CSSStyleSheet();lock.replaceSync('*,*::before,*::after{pointer-events:none!important;caret-color:transparent}');ghostSheet=[s,lock];
+  }catch{ghostSheet=false}
+ }
+ function copyValues(from,to){
+  const a=from.querySelectorAll('input,select,textarea'),b=to.querySelectorAll('input,select,textarea');
+  for(let i=0;i<a.length&&i<b.length;i++){try{if(a[i].type==='checkbox'||a[i].type==='radio')b[i].checked=a[i].checked;else if(a[i].type!=='file')b[i].value=a[i].value}catch{}}
+ }
+ // The leaving dialog is drawn as an inert copy in a closed shadow root: its ids, classes and
+ // data-* hooks are invisible to document queries, tests and the review tool, and it takes no input.
+ function exitGhost(modal){
+  if(!modal||reduced()||!document.body)return;
+  const host=document.createElement('div');host.setAttribute('aria-hidden','true');host.inert=true;host.dataset.uirGhost247='';
+  host.style.cssText='position:fixed;inset:0;z-index:99;pointer-events:none;contain:strict';
+  let shadow;try{shadow=host.attachShadow({mode:'closed'})}catch{return}
+  const scrim=document.createElement('div');scrim.className='modal-backdrop show';scrim.id='modalRoot';
+  scrim.style.cssText='display:flex;position:fixed;inset:0;pointer-events:none';
+  if(ghostSheet){shadow.adoptedStyleSheets=ghostSheet;const copy=modal.cloneNode(true);copyValues(modal,copy);copy.querySelectorAll('iframe,object,embed,video,audio,script').forEach(n=>n.remove());copy.style.animation='none';scrim.appendChild(copy)}
+  else scrim.style.background=getComputedStyle(root).backgroundColor;
+  shadow.appendChild(scrim);document.body.appendChild(host);
+  const done=()=>host.remove();
+  const a=settle(scrim.animate([{opacity:1},{opacity:0}],{duration:170,easing:EASE_IN,fill:'forwards'}),170);
+  const b=scrim.firstElementChild?.animate([{transform:'none'},{transform:'translateY(4px) scale(.97)'}],{duration:170,easing:EASE_IN,fill:'forwards'});if(b)settle(b,170);
+  a.onfinish=done;a.oncancel=done;setTimeout(done,400);
+ }
+ function labelModal(modal){
+  modal.setAttribute('role','dialog');modal.setAttribute('aria-modal','true');
+  const title=modal.querySelector('.modal-title');
+  if(title&&!modal.hasAttribute('aria-labelledby')){if(!title.id)title.id='uirModalTitle247';modal.setAttribute('aria-labelledby',title.id)}
+  if(!modal.hasAttribute('tabindex'))modal.tabIndex=-1;
+ }
+ function focusInto(modal){
+  if(modal.contains(document.activeElement))return;
+  if(matchMedia('(pointer: coarse)').matches){modal.focus({preventScroll:true});return}
+  const fields=[...modal.querySelectorAll('.modal-body input,.modal-body select,.modal-body textarea')];
+  const auto=modal.querySelector('[autofocus]');
+  const i=pure.firstFieldIndex(fields.map(f=>({tag:f.tagName.toLowerCase(),type:(f.getAttribute('type')||'text').toLowerCase(),disabled:f.disabled,readOnly:f.readOnly,visible:visible(f)})));
+  const target=auto&&visible(auto)?auto:i>=0?fields[i]:modal;
+  try{target.focus({preventScroll:true})}catch{}
+ }
+ function onOpen(){
+  const modal=root.querySelector(':scope>.modal');if(!modal)return;
+  labelModal(modal);
+  animate(root,[{opacity:0},{opacity:1}],{duration:180,easing:EASE});
+  animate(modal,[{opacity:0,transform:'translateY(4px) scale(.97)'},{opacity:1,transform:'none'}],{duration:200,easing:EASE_OUT});
+  focusInto(modal);
+ }
+ function onClose(modal){
+  exitGhost(modal);
+  const back=opener;opener=null;
+  const activeIsBody=!document.activeElement||document.activeElement===document.body||!document.activeElement.isConnected;
+  if(!activeIsBody)return;
+  let target=back&&back.isConnected?back:back?.id?document.getElementById(back.id):null;
+  if(target&&visible(target))try{target.focus({preventScroll:true})}catch{}
+ }
+ if(root){
+  // Remember who opened the dialog before any click handler builds it.
+  document.addEventListener('pointerdown',e=>{if(!root.classList.contains('show')&&!root.contains(e.target))opener=e.target.closest?.(FOCUSABLE)||null},true);
+  document.addEventListener('keydown',e=>{if(!root.classList.contains('show')&&(e.key==='Enter'||e.key===' ')&&!root.contains(e.target))opener=document.activeElement},true);
+  let shown=root.classList.contains('show'),lastModal=null,lastFocusId=null;
+  root.addEventListener('focusin',e=>{lastFocusId=e.target.id||null});
+  new MutationObserver(records=>{
+   for(const r of records)if(r.type==='childList')for(const n of r.removedNodes)if(n.nodeType===1&&n.classList?.contains('modal'))lastModal=n;
+   const now=root.classList.contains('show'),current=root.querySelector(':scope>.modal');
+   if(now&&!shown){const a=document.activeElement;if(a&&a!==document.body&&!root.contains(a))opener=a;else if(opener&&root.contains(opener))opener=null;onOpen()}
+   else if(now&&current&&!current.hasAttribute('role')){labelModal(current);const a=document.activeElement;if(!a||a===document.body||!a.isConnected){const same=lastFocusId&&current.querySelector('#'+CSS.escape(lastFocusId));try{(same&&visible(same)?same:current).focus({preventScroll:true})}catch{}}}
+   else if(!now&&shown)onClose(current||lastModal);
+   if(now&&current)lastModal=current;
+   shown=now;
+  }).observe(root,{attributes:true,attributeFilter:['class'],childList:true});
+  document.addEventListener('keydown',e=>{
+   if(e.key!=='Tab'||!root.classList.contains('show'))return;
+   const modal=root.querySelector(':scope>.modal');if(!modal)return;
+   const active=document.activeElement;
+   if(active&&active!==document.body&&!modal.contains(active))return; // e.g. the review tool's own panel
+   const items=[...modal.querySelectorAll(FOCUSABLE)].filter(visible);
+   const idx=pure.trapIndex(items.length,items.indexOf(active),e.shiftKey);
+   if(idx>=0){e.preventDefault();items[idx].focus()}
+  });
+ }
+
+ /* Toasts leave with a short fade before the existing 3.2 s removal. */
+ const toastWrap=document.getElementById('toastWrap');
+ if(toastWrap)new MutationObserver(records=>{for(const r of records)for(const n of r.addedNodes)if(n.nodeType===1&&n.classList.contains('toast'))setTimeout(()=>n.classList.add('uir-leaving247'),2980)}).observe(toastWrap,{childList:true});
+
+ /* Menus and disclosures: animate only when a person opened them (not when a render recreates them open). */
+ const POPUP='.work-batch229,.ws-related241,.operations-menu,.calendar-tools230';
+ let userToggled=null;
+ document.addEventListener('click',e=>{const s=e.target.closest?.('summary');userToggled=s?s.parentElement:null},true);
+ document.addEventListener('toggle',e=>{
+  const d=e.target;if(!(d instanceof HTMLDetailsElement))return;
+  if(!d.open){for(const a of d.getAnimations?.({subtree:true})||[])if(a.id==='workbench-reveal211')try{a.finish()}catch{}return}
+  if(d!==userToggled)return;userToggled=null;
+  if(d.matches(POPUP)){const menu=[...d.children].find(c=>c.tagName!=='SUMMARY');animate(menu,[{opacity:0,transform:'translateY(-4px) scale(.98)'},{opacity:1,transform:'none'}],{duration:160,easing:EASE_OUT});return}
+  let n=0;for(const c of d.children){if(c.tagName==='SUMMARY')continue;if(++n>12)break;animate(c,[{opacity:0},{opacity:1}],{duration:180,easing:EASE})}
+ },true);
+
+ /* Tab panes (Pane/Panel ids, role=tabpanel) fade in when a tab reveals them. */
+ const app=document.querySelector('.app');
+ if(app)new MutationObserver(records=>{
+  if(reduced())return;
+  for(const r of records){
+   const t=r.target;if(t.nodeType!==1||!(t.id&&/(Pane|Panel)\d*$/.test(t.id)||t.getAttribute('role')==='tabpanel'))continue;
+   const oldHidden=r.attributeName==='hidden'?r.oldValue!==null:t.hasAttribute('hidden');
+   const oldClass=r.attributeName==='class'?r.oldValue:t.className;
+   if(pure.wasHidden(oldClass,oldHidden)&&!t.hidden&&!t.classList.contains('hidden'))animate(t,[{opacity:0},{opacity:1}],{duration:180,easing:EASE});
+  }
+ }).observe(app,{subtree:true,attributes:true,attributeFilter:['class','hidden'],attributeOldValue:true});
+
+ /* Skeleton while the first load is slow (CSS shows it only after 300 ms). */
+ if(typeof boot==='function'){
+  const bootBefore=boot;
+  boot=function(){
+   let sample=false;try{sample=!!vatSampleTier}catch{}
+   let sk=null;
+   if(!sample&&document.body){sk=document.createElement('div');sk.className='uir-boot247';sk.setAttribute('aria-hidden','true');sk.innerHTML='<i></i><i></i><i></i><i></i><i></i><i></i>';document.body.appendChild(sk)}
+   if(sk)setTimeout(()=>sk.remove(),8000);
+   const end=()=>{sk?.remove();const idle=window.requestIdleCallback||(f=>setTimeout(f,1200));idle(buildGhostSheet,{timeout:4000})};
+   let out;try{out=bootBefore.apply(this,arguments)}catch(e){end();throw e}
+   Promise.resolve(out).then(end,end);
+   return out;
+  };
+ }
+ return {pure,reduced};
+})();
+if(typeof module==='object'&&module.exports)module.exports=uiRefresh247;
 /* VAT_WORKSPACE_SCRIPT_END */
 
 boot();
