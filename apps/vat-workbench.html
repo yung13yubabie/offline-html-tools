@@ -5077,7 +5077,7 @@ function mountWorkFlow229(){
  const bulk=vatElement214('details','work-batch229');
  bulk.id='bulkWork215';
  bulk.innerHTML='<summary class="btn">批次作業 <span aria-hidden="true">▾</span></summary><div class="work-batch-items229">'+
-  [['receipt','收發票'],['date','建立日期'],['tax','稅額登記'],['carry','跨期事項'],['paid','繳納'],['payment','客戶付款'],['notes','補充事項']]
+  [['receipt','收發票'],['date','建立日期'],['tax','稅額登記'],['billing','本期款項'],['carry','跨期事項'],['paid','繳納'],['schedule','期限／不適用'],['payment','客戶付款'],['notes','補充事項']]
    .map(([key,label])=>`<button type="button" class="btn ghost" data-bulk-work215="${key}">${label}</button>`).join('')+'</div>';
  tabs.append(bulk);
  document.addEventListener('click',event=>{if(bulk.open&&!bulk.contains(event.target))bulk.open=false;});
@@ -5182,34 +5182,88 @@ function createVATBulkPolicy215(){
   const payment=filters.payment==='unpaid'?due&&!pc.taxPaid:filters.payment==='paid'?due&&!!pc.taxPaid:filters.payment==='none'?tax&&!due:true;
   return payment&&(filters.date==='set'?date:filters.date==='missing'?!date:true)&&(filters.tax==='set'?tax:filters.tax==='missing'?!tax:true);
  }
- function eligible(pc,action){return !pc.notApplicable&&(action!=='paid'||hasTax(pc)&&amount(pc.taxAmount)>0&&!pc.taxPaid)}
+ function eligible(pc,action){if(action==='na')return true;return !pc.notApplicable&&(action!=='paid'||hasTax(pc)&&amount(pc.taxAmount)>0&&!pc.taxPaid)}
  function priorCarry(pc,data){const ordered=data.periods.slice().sort((a,b)=>Number(a.year)-Number(b.year)||Number(a.slot)-Number(b.slot)),index=ordered.findIndex(p=>p.id===pc.periodId);if(pc.priorCarrySourcePCId218){const source=data.periodClients.find(x=>x.id===pc.priorCarrySourcePCId218),sourceIndex=ordered.findIndex(p=>p.id===source?.periodId);return !!source&&source.clientId===pc.clientId&&sourceIndex>=0&&sourceIndex<index&&!!source.carryInvoiceForward}const previous=ordered[index-1],candidates=previous?data.periodClients.filter(x=>x.periodId===previous.id&&x.clientId===pc.clientId):[];return candidates.length===1&&!!candidates[0].carryInvoiceForward}
  function boolean(value){if(value===true||value==='true')return true;if(value===false||value==='false')return false;throw new Error('請明確選擇是或否')}
  function text(value,max=12000){if(typeof value!=='string'||value.length>max)throw new Error('文字格式錯誤或超過 '+max+' 字');return value;}
  function noteValue(old,value,mode){if(mode==='clear')return '';const next=text(value);if(!next.trim())throw new Error('請輸入內容；需要清空時請選清空原文');if(mode==='append')return text(String(old||'')+(old?'\n':'')+next);if(mode==='replace')return next;throw new Error('請選擇追加、取代或清空');}
+ const actions=['date','tax','paid','receipt','carry','payment','notes','revenue','bookkeeping','feeAdd','feeEdit','confirm','due','na','law','taxpay'],moneyActions=['tax','payment','bookkeeping','feeAdd','feeEdit'];
+ const blank=value=>value==null||String(value).trim()==='';
+ function nonNegative(raw,label){const value=amount(raw,label);if(value<0)throw new Error(label+'不可為負數');return value}
+ function feeId(value){if(typeof value!=='string'||!value||value.length>300||/[<>"'\x00-\x1f]/.test(value))throw new Error('費用識別碼無效');return value}
+ function sameAmount(a,b){if(blank(a)||blank(b))return blank(a)&&blank(b);try{return amount(a)===amount(b)}catch{return false}}
+ function lawValue(raw){
+  if(!raw||typeof raw!=='object'||Array.isArray(raw))throw new Error('法規參數格式錯誤');const out={};
+  for(const key of ['lateEveryDays','latePct','lateMaxPct','latePeriodDays']){const n=Number(raw[key]);if(typeof raw[key]!=='number'||!Number.isFinite(n)||n<0)throw new Error('法規參數格式錯誤');out[key]=n}
+  const rates=raw.interestRates;if(!rates||typeof rates!=='object'||Array.isArray(rates))throw new Error('法規利率格式錯誤');out.interestRates={};
+  for(const [year,rate] of Object.entries(rates)){if(!/^\d{4}$/.test(year)||typeof rate!=='number'||!Number.isFinite(rate)||rate<0)throw new Error('法規利率格式錯誤');out.interestRates[year]=rate}
+  if(raw.capturedAt!==undefined){if(typeof raw.capturedAt!=='string'||raw.capturedAt.length>40)throw new Error('法規參數格式錯誤');out.capturedAt=raw.capturedAt}
+  return out;
+ }
+ function lawKey(law){if(!law||typeof law!=='object')return '';const {capturedAt,...rest}=law;return JSON.stringify(rest,Object.keys(rest).sort())+JSON.stringify(rest.interestRates||{})}
  function plan(input,data,at){
   const period=data.periods.find(p=>p.id===input.periodId);if(!period)throw new Error('期別已不存在');if(period.status==='已結束'&&!period.unlocked)throw new Error('此期已結束，請先解鎖');
-  if(!['date','tax','paid','receipt','carry','payment','notes'].includes(input.action))throw new Error('未知批次操作');
+  if(!actions.includes(input.action))throw new Error('未知批次操作');
   const fields={receipt:['receiptStatusId','appointmentDate','dispatchLeadDaysOverride','receiptNote'],carry:['carryInvoiceForward','priorCarryInvoiceHandled'],notes:['notes','caseClosed']};
   if(fields[input.action]&&!fields[input.action].includes(input.field))throw new Error('不支援的批次欄位');
   if(input.action==='date'&&!dateFields.includes(input.dateField))throw new Error('不支援的日期欄位');
   if(input.action==='paid'&&!validDate(input.date))throw new Error('請填寫有效的實際繳納日期');
+  if(input.action==='confirm'&&data.billingMode!=='manual')throw new Error('目前設定為依應付金額自動判斷，無需手動確認款項');
+  let feeName='',feeNote='';if(input.action==='feeAdd'){feeName=text(String(input.feeName??''),200).trim();feeNote=text(String(input.feeNote??''),4000).trim();if(!feeName)throw new Error('請填寫費用項目名稱');if(feeName==='記帳費')throw new Error('記帳費請改用「記帳費」批次欄位');}
   if(!Array.isArray(input.entries)||!input.entries.length)throw new Error('請至少勾選一位客戶');
-  const rows=copy(data.periodClients),seen=new Set(),changes=[];
+  const rows=copy(data.periodClients),seen=new Set(),changes=[],warnings=[];
   for(const entry of input.entries){
    if(seen.has(entry.pcId))throw new Error('每位客戶只能勾選一次');seen.add(entry.pcId);
    const next=rows.find(pc=>pc.id===entry.pcId),old=data.periodClients.find(pc=>pc.id===entry.pcId);
    if(!next||next.periodId!==period.id)throw new Error('請只選擇目前期別客戶');if(!eligible(next,input.action))throw new Error((next.snapshot?.name||'此客戶')+' 本期不適用、已繳納或沒有正數應繳稅額');
    try{if(input.action==='date'){
-    if(!validDate(entry.value))throw new Error((next.snapshot?.name||'此客戶')+' 請填寫有效日期');
-    if(next[input.dateField]===entry.value)continue;
-    if(input.dateField==='appointmentDate'&&next.appointmentDate)next.scheduleHistory=(next.scheduleHistory||[]).concat({oldDate:next.appointmentDate,newDate:entry.value,changedAt:at,reason:'批次登記'});
+    const clear=input.allowBlank===true&&entry.value==='';if(!clear&&!validDate(entry.value))throw new Error((next.snapshot?.name||'此客戶')+' 請填寫有效日期');
+    if((next[input.dateField]||'')===entry.value)continue;
+    if(input.dateField==='appointmentDate'&&next.appointmentDate&&entry.value)next.scheduleHistory=(next.scheduleHistory||[]).concat({oldDate:next.appointmentDate,newDate:entry.value,changedAt:at,reason:'批次登記'});
     next[input.dateField]=entry.value;
    }else if(input.action==='tax'){
-    const value=amount(entry.value);if(hasTax(next)&&amount(next.taxAmount)===value)continue;
+    const value=input.allowBlank===true&&blank(entry.value)?'':amount(entry.value);if(value===''?!hasTax(next):hasTax(next)&&amount(next.taxAmount)===value)continue;
     if(next.taxPaid)throw new Error((next.snapshot?.name||'此客戶')+' 已繳稅，請在個別明細核對繳納紀錄後調整稅額');
     next.taxAmount=value;
-   }else if(input.action==='paid'){next.taxPaid=true;next.taxPaidDate=input.date;next.taxPaidAmount=amount(next.taxAmount);}
+   }else if(input.action==='paid'){
+    const paidAmount=blank(entry.amount)?amount(next.taxAmount):amount(entry.amount,'繳稅金額');if(paidAmount<=0)throw new Error((next.snapshot?.name||'此客戶')+' 繳稅金額必須大於零');
+    if(validDate(entry.dueDate)&&input.date>entry.dueDate)warnings.push({pcId:entry.pcId,type:'paidAfterDue',dueDate:entry.dueDate});
+    next.taxPaid=true;next.taxPaidDate=input.date;next.taxPaidAmount=paidAmount;
+   }else if(input.action==='revenue'){
+    const value=blank(entry.value)?'':nonNegative(entry.value,'銷售額');if(sameAmount(next.salesRevenue214,value))continue;next.salesRevenue214=value;
+   }else if(input.action==='bookkeeping'){
+    const value=blank(entry.value)?'':nonNegative(entry.value,'記帳費'),fees=next.fees||[],books=fees.filter(f=>f.name==='記帳費'),others=fees.filter(f=>f.name!=='記帳費');
+    if(value===''?!books.length:books.length===1&&Number(books[0].amount||0)===value)continue;
+    const oldBook=books[0],book=value===''?null:{...(oldBook||{}),id:oldBook?.id||feeId(entry.feeId),name:'記帳費',amount:value,note:oldBook?.note||'',createdAt:oldBook?.createdAt||at,updatedAt:at};
+    next.fees=[...(book?[book]:[]),...others];
+   }else if(input.action==='feeAdd'){
+    const value=nonNegative(entry.value,'費用金額'),id=feeId(entry.feeId);if(rows.some(pc=>(pc.fees||[]).some(f=>f.id===id)))throw new Error('費用識別碼重複或無效');
+    const linked=(data.linkedFeeTypes||[]).includes(feeName);next.fees=(next.fees||[]).concat({id,name:feeName,amount:value,note:feeNote,payableLinkType:linked?feeName:'',createdAt:at,updatedAt:at});
+   }else if(input.action==='feeEdit'){
+    const fee=(next.fees||[]).find(f=>f.id===entry.feeId);if(!fee)throw new Error((next.snapshot?.name||'此客戶')+' 找不到這筆其他費用');if(fee.name==='記帳費')throw new Error('記帳費請改用「記帳費」欄位');
+    const hasAmount=Object.prototype.hasOwnProperty.call(entry,'amount'),hasNote=Object.prototype.hasOwnProperty.call(entry,'note');if(!hasAmount&&!hasNote)throw new Error('請指定要修改的費用金額或備註');
+    const value=hasAmount?(blank(entry.amount)?0:nonNegative(entry.amount,'費用金額')):fee.amount,note=hasNote?text(String(entry.note??''),4000).trim():fee.note;
+    if(Number(fee.amount||0)===Number(value)&&(fee.note||'')===(note||''))continue;fee.amount=value;fee.note=note||'';fee.updatedAt=at;
+   }else if(input.action==='confirm'){
+    const value=boolean(entry.value);if(!!next.billingConfirmed===value)continue;next.billingConfirmed=value;
+   }else if(input.action==='due'){
+    const value=String(entry.value??'');if(value!==''&&!validDate(value))throw new Error((next.snapshot?.name||'此客戶')+' 法定繳款日格式錯誤');if((next.dueDateOverride||'')===value)continue;next.dueDateOverride=value;
+   }else if(input.action==='na'){
+    const value=boolean(entry.value),reason=value?text(String(entry.reason??''),4000).trim():'';if(!value&&!blank(entry.reason))throw new Error((next.snapshot?.name||'此客戶')+' 本期適用時不能填寫不適用原因');
+    if(!!next.notApplicable===value&&(next.notApplicableReason||'')===reason)continue;next.notApplicable=value;next.notApplicableReason=reason;
+   }else if(input.action==='law'){
+    const value=lawValue(entry.value);if(lawKey(next.lawSnapshot)===lawKey(value))continue;next.lawSnapshot=value;
+   }else if(input.action==='taxpay'){
+    const keys=['taxPaid','taxPaidDate','taxPaidAmount'].filter(key=>Object.prototype.hasOwnProperty.call(entry,key));if(!keys.length)throw new Error('請指定繳納欄位');
+    const paid=keys.includes('taxPaid')?boolean(entry.taxPaid):!!next.taxPaid,name=next.snapshot?.name||'此客戶';
+    let date=keys.includes('taxPaidDate')?String(entry.taxPaidDate??''):next.taxPaidDate||'',paidAmount=keys.includes('taxPaidAmount')?entry.taxPaidAmount:next.taxPaidAmount;
+    if(!paid){if(keys.includes('taxPaidDate')&&date!==''||keys.includes('taxPaidAmount')&&!blank(paidAmount))throw new Error(name+' 未繳納時不能填寫繳稅日或繳稅金額');date='';paidAmount='';}
+    else{
+     if(!(hasTax(next)&&amount(next.taxAmount)>0))throw new Error(name+' 沒有正數應繳稅額，不能登記繳納');if(!validDate(date))throw new Error(name+' 請填寫有效繳稅日');
+     paidAmount=blank(paidAmount)?(keys.includes('taxPaidAmount')||next.taxPaid?'':amount(next.taxAmount)):nonNegative(paidAmount,'繳稅金額');
+    }
+    if(!!next.taxPaid===paid&&(next.taxPaidDate||'')===date&&sameAmount(next.taxPaidAmount,paidAmount))continue;next.taxPaid=paid;next.taxPaidDate=date;next.taxPaidAmount=paidAmount;
+   }
    else if(input.action==='receipt'){
     const field=input.field;let value;
     if(field==='receiptStatusId'){
@@ -5236,9 +5290,17 @@ function createVATBulkPolicy215(){
    next.updatedAt=at;changes.push({old:copy(old),next});
    }catch(error){error.pcId=entry.pcId;throw error;}
   }
-  return {periodClients:rows,changes};
+  return {periodClients:rows,changes,warnings};
  }
- return {validDate,amount,hasTax,matches,eligible,plan,dateFields,priorCarry,boolean,noteValue};
+ // Several actions for one period, applied in order to the same working copy; one atomic commit stores the result.
+ function planChain(input,data,at){
+  if(!input||!Array.isArray(input.steps)||!input.steps.length||input.steps.length>200)throw new Error('請至少指定一項變更');
+  let rows=data.periodClients;const touched=new Map(),warnings=[];
+  input.steps.forEach((step,index)=>{if(!step||typeof step!=='object'||step.steps)throw new Error('變更步驟格式錯誤');let result;try{result=plan({...step,periodId:input.periodId},{...data,periodClients:rows},at)}catch(error){error.step=index;throw error}rows=result.periodClients;warnings.push(...result.warnings);for(const change of result.changes)touched.set(change.next.id,true);});
+  const changes=[];for(const id of touched.keys()){const old=data.periodClients.find(pc=>pc.id===id),next=rows.find(pc=>pc.id===id);if(JSON.stringify({...old,updatedAt:null})!==JSON.stringify({...next,updatedAt:null}))changes.push({old:copy(old),next});}
+  return {periodClients:rows,changes,warnings};
+ }
+ return {validDate,amount,hasTax,matches,eligible,plan,planChain,dateFields,priorCarry,boolean,noteValue,actions:actions.slice(),moneyActions:moneyActions.slice(),lawValue,sameAmount};
 }
 if(typeof module!=='undefined'&&module.exports)module.exports={createVATBulkPolicy215};
 
@@ -5314,6 +5376,91 @@ function openBulkModule216(action,{policy,commitBulk}){
  render();baseline=snapshot();$('#bulkModuleSearch216').focus();
 }
 
+/* VAT_BULK_BILLING246_START — batch editors for fields the single editor already owns: revenue, fees, confirmation, due date, not-applicable and late-fee rules. */
+function openBulkBilling246(group,{policy,commitBulk}){
+ if(!allowPeriodEntry214())return;
+ const period=currentPeriod();if(!period){toast('請先選擇期別');return}if(period.status==='已結束'&&!period.unlocked){toast('此期已結束，請先解鎖再批次登記');return}
+ const manual=state.settings.billingCompleteMode==='manual',linkedFeeTypes=typeof V25_LINKED_FEE_TYPES!=='undefined'?V25_LINKED_FEE_TYPES:[];
+ const data=clone({periodClients:state.periodClients,periods:state.periods,receiptStatuses:state.settings.receiptStatuses}),initialRows=data.periodClients.filter(pc=>pc.periodId===period.id),initialPeriod=clone(period);
+ data.billingMode=state.settings.billingCompleteMode;data.linkedFeeTypes=linkedFeeTypes;
+ const names={billing:'本期款項',schedule:'繳款期限／本期不適用'},fields={
+  billing:{salesRevenue214:{label:'銷售額',type:'money',action:'revenue'},bookkeepingFee:{label:'記帳費',type:'money',action:'bookkeeping'},feeAdd:{label:'新增其他費用',type:'feeAdd',action:'feeAdd'},billingConfirmed:{label:'款項已確認',type:'boolean',action:'confirm',disabled:!manual}},
+  schedule:{dueDateOverride:{label:'法定繳款日',type:'date',action:'due'},notApplicable:{label:'本期不適用',type:'na',action:'na'},lawSnapshot:{label:'依目前規則重新計算滯納金',type:'law',action:'law'}}
+ }[group];
+ let field=Object.keys(fields).find(key=>!fields[key].disabled),busy=false,baseline='';
+ const meta=()=>fields[field],root=$('#modalRoot'),title='批次'+names[group];
+ const bookOf=pc=>{const books=(pc.fees||[]).filter(f=>f.name==='記帳費');return books.length?books.reduce((a,f)=>a+Number(f.amount||0),0):''};
+ const dueOf=pc=>effectiveDueDate(pc,period),lawText=law=>law?`每 ${law.lateEveryDays} 日加徵 ${law.latePct}%，上限 ${law.lateMaxPct}%；逾 ${law.latePeriodDays} 日起計息 ${Object.entries(law.interestRates||{}).map(([y,r])=>y+' 年 '+r+'%').join('、')||'—'}`:'尚未保存規則';
+ const valueOf=pc=>({salesRevenue214:pc.salesRevenue214??'',bookkeepingFee:bookOf(pc),billingConfirmed:!!pc.billingConfirmed,dueDateOverride:pc.dueDateOverride||'',notApplicable:!!pc.notApplicable})[field];
+ showModal(title,`<div id="bulkBillingForm246" data-review-id="vat-workbench-bulkBillingForm246" data-review-name="本期款項批次編輯"><p class="bulk-work-period215">${esc(periodLabel(period))}</p><div class="bulk-work-controls215"><div class="field"><label for="bulkBillingField246">登記項目</label><select id="bulkBillingField246" class="select">${Object.entries(fields).map(([id,m])=>`<option value="${id}" ${m.disabled?'disabled':''}>${esc(m.label)}${m.disabled?'（設定為手動確認時可用）':''}</option>`).join('')}</select></div><div id="bulkBillingCommon246" class="bulk-billing-common246"></div><div class="field"><label for="bulkBillingSearch246">搜尋客戶</label><input id="bulkBillingSearch246" type="search" class="input" placeholder="代號、名稱、聯絡人"></div><div class="field"><label for="bulkBillingFilter246">顯示客戶</label><select id="bulkBillingFilter246" class="select"><option value="all">全部</option><option value="missing">尚未填寫／否</option><option value="set">已填寫／是</option></select></div></div><div class="bulk-work-selection215"><button type="button" id="bulkBillingSelect246" class="btn small">勾選符合客戶</button><button type="button" id="bulkBillingClear246" class="btn small">清除勾選</button><strong id="bulkBillingCount246" role="status"></strong></div><div class="bulk-work-table215"><table><thead><tr><th>選取</th><th>客戶</th><th>目前資料</th><th id="bulkBillingHeading246">本次登記</th></tr></thead><tbody id="bulkBillingRows246"></tbody></table><p id="bulkBillingEmpty246" class="empty" hidden>沒有符合客戶</p></div><p id="bulkBillingHelp246" class="bulk-work-help215"></p><p id="bulkBillingError246" class="notice warn" role="alert" hidden></p></div>`,[{text:'取消',value:false},{text:'儲存勾選客戶',value:true,cls:'primary'}],()=>{});
+ const dialog=root.querySelector('.modal');dialog.classList.add('bulk-work-modal215','bulk-module-modal216');dialog.setAttribute('role','dialog');dialog.setAttribute('aria-modal','true');dialog.setAttribute('aria-label',title);
+ const save=dialog.querySelector('.modal-foot button:last-child'),error=$('#bulkBillingError246'),rows=()=>$$('#bulkBillingRows246 tr'),selected=()=>rows().filter(row=>row.querySelector('.billing-choice246').checked);
+ const snapshot=()=>JSON.stringify([...dialog.querySelectorAll('.billing-choice246,.billing-value246,#bulkBillingField246,.billing-common246')].map(el=>el.type==='checkbox'?el.checked:el.value));
+ function close(){if(busy)return false;if(snapshot()!==baseline&&!confirm('批次登記尚未儲存，確定捨棄這次變更？'))return false;root.classList.remove('show');root.innerHTML='';return true}
+ root.querySelector('[data-close]').onclick=close;dialog.querySelector('.modal-foot button').onclick=close;root.onclick=event=>{if(event.target===root)close()};
+ dialog.addEventListener('keydown',event=>{if(event.key==='Escape'){event.preventDefault();event.stopPropagation();close()}else if(event.key==='Tab'){const nodes=[...dialog.querySelectorAll('button,input,select,textarea,summary')].filter(el=>!el.disabled&&el.getClientRects().length);if(event.shiftKey&&document.activeElement===nodes[0]){event.preventDefault();nodes.at(-1)?.focus()}else if(!event.shiftKey&&document.activeElement===nodes.at(-1)){event.preventDefault();nodes[0]?.focus()}}});
+ const canEdit=pc=>field==='notApplicable'||!pc.notApplicable&&!meta().disabled;
+ function current(pc){
+  const type=meta().type;if(field==='salesRevenue214')return salesRevenueText214(pc);
+  if(field==='bookkeepingFee'){const v=bookOf(pc);return v===''?'未設定記帳費':money(v)+' 元'}
+  if(type==='feeAdd'){const others=otherFeesOf(pc);return others.length?others.map(f=>`${f.name||'其他費用'} ${money(f.amount)} 元`).join('、'):'沒有其他費用'}
+  if(type==='boolean')return pc.billingConfirmed?'已確認':'尚未確認';
+  if(type==='date')return pc.dueDateOverride?fmtDate(pc.dueDateOverride)+'（個別設定）':'沿用期別 '+fmtDate(dueOf(pc));
+  if(type==='na')return pc.notApplicable?'本期不適用'+(pc.notApplicableReason?'：'+pc.notApplicableReason:''):'本期適用';
+  return lawText(pc.lawSnapshot);
+ }
+ function editor(pc){
+  const c=pc.snapshot||{},label=esc((c.name||c.code||'客戶')+' '+meta().label),type=meta().type,value=valueOf(pc);
+  if(type==='money')return `<input class="input billing-value246" data-billing246="value" inputmode="decimal" maxlength="22" placeholder="空白＝清除" aria-label="${label}" value="${esc(value)}">`;
+  if(type==='feeAdd')return `<input class="input billing-value246" data-billing246="value" inputmode="decimal" maxlength="22" placeholder="本次金額" aria-label="${label}金額" value=""><span class="badge b-yellow billing-dup246" hidden>已有同名費用</span>`;
+  if(type==='boolean')return `<select class="select billing-value246" data-billing246="value" aria-label="${label}"><option value="false" ${value?'':'selected'}>尚未確認</option><option value="true" ${value?'selected':''}>已確認</option></select>`;
+  if(type==='date')return `<input class="input billing-value246" data-billing246="value" type="date" aria-label="${label}" value="${esc(value)}"><span class="small muted">空白＝沿用期別</span>`;
+  if(type==='na')return `<select class="select billing-value246" data-billing246="value" aria-label="${label}"><option value="false" ${value?'':'selected'}>本期適用</option><option value="true" ${value?'selected':''}>本期不適用</option></select><input class="input billing-value246" data-billing246="reason" maxlength="4000" placeholder="不適用原因（選填）" aria-label="${label}原因" value="${esc(pc.notApplicableReason||'')}">`;
+  return `<span class="small">改為：${esc(lawText(lawSnapshotFor(dueOf(pc))))}</span>`;
+ }
+ function common(){
+  const type=meta().type,box=$('#bulkBillingCommon246');
+  const apply='<button type="button" id="bulkBillingApply246" class="btn">套用至已勾選</button>';
+  if(type==='money')box.innerHTML=`<div class="field"><label for="bulkBillingCommonValue246">共用${esc(meta().label)}</label><input id="bulkBillingCommonValue246" class="input billing-common246" inputmode="decimal" maxlength="22" placeholder="空白＝清除"></div>${apply}`;
+  else if(type==='feeAdd')box.innerHTML=`<div class="field"><label for="bulkBillingFeeName246">費用項目</label><input id="bulkBillingFeeName246" class="input billing-common246" maxlength="200" list="bulkBillingFeeTypes246" placeholder="例如 登記規費"><datalist id="bulkBillingFeeTypes246">${linkedFeeTypes.map(x=>`<option value="${esc(x)}">`).join('')}</datalist></div><div class="field"><label for="bulkBillingCommonValue246">共用金額</label><input id="bulkBillingCommonValue246" class="input billing-common246" inputmode="decimal" maxlength="22"></div><div class="field"><label for="bulkBillingFeeNote246">備註（選填）</label><input id="bulkBillingFeeNote246" class="input billing-common246" maxlength="4000"></div>${apply}`;
+  else if(type==='boolean')box.innerHTML=`<div class="field"><label for="bulkBillingCommonValue246">共用設定</label><select id="bulkBillingCommonValue246" class="select billing-common246"><option value="true">已確認</option><option value="false">尚未確認</option></select></div>${apply}`;
+  else if(type==='date')box.innerHTML=`<div class="field"><label for="bulkBillingCommonValue246">共用法定繳款日</label><input id="bulkBillingCommonValue246" class="input billing-common246" type="date"></div>${apply}`;
+  else if(type==='na')box.innerHTML=`<div class="field"><label for="bulkBillingCommonValue246">共用設定</label><select id="bulkBillingCommonValue246" class="select billing-common246"><option value="true">本期不適用</option><option value="false">本期適用</option></select></div><div class="field"><label for="bulkBillingCommonReason246">共用原因（選填）</label><input id="bulkBillingCommonReason246" class="input billing-common246" maxlength="4000"></div>${apply}`;
+  else box.innerHTML=`<p class="small">目前規則：依各客戶繳款期限所屬年度的法規設定重新保存；其他期別與未勾選客戶不受影響。</p>`;
+  const button=$('#bulkBillingApply246');if(button)button.onclick=()=>{const value=$('#bulkBillingCommonValue246').value;if(type==='money'||type==='feeAdd'){try{if(value.trim()!==''||type==='feeAdd')policy.amount(value,meta().label)}catch(e){error.textContent=e.message;error.hidden=false;return}}for(const row of selected()){const control=row.querySelector('[data-billing246="value"]');if(control){control.value=value;control.dataset.userEdited='1';control.removeAttribute('aria-invalid')}if(type==='na'){const reason=row.querySelector('[data-billing246="reason"]');reason.value=value==='true'?$('#bulkBillingCommonReason246').value:'';reason.dataset.userEdited='1'}}error.hidden=true;};
+  if(type==='feeAdd')$('#bulkBillingFeeName246').oninput=duplicates;
+ }
+ const help={salesRevenue214:'銷售額只供通知與報表使用，不加入應收款；空白表示清除，0 為已填寫。',bookkeepingFee:'修改本期記帳費，會重新核對沖銷與後期承接餘額；空白表示移除本期記帳費。已被付款沖抵的費用若會衝突，整批不儲存。',feeAdd:'為勾選客戶各新增一筆相同項目的其他費用，金額可逐家調整。項目為暫繳稅款或營所稅時，會同步到繳納清單。',billingConfirmed:'只在設定為手動確認款項時使用，與個別明細的「本期款項資料已確認完成」相同。',dueDateOverride:'個別法定繳款日會影響逾期與滯納金試算；空白表示沿用期別設定。',notApplicable:'與個別明細「設為本期不適用」相同；恢復適用時清除原因。本期不適用的客戶不會出現在其他批次作業。',lawSnapshot:'與個別明細「依目前規則重新計算」相同，只更新勾選客戶保存的法規參數；滯納金不計入應收款。'};
+ function duplicates(){const name=$('#bulkBillingFeeName246')?.value.trim()||'';for(const row of rows()){const badge=row.querySelector('.billing-dup246');if(badge)badge.hidden=!name||!otherFeesOf(initialRows.find(x=>x.id===row.dataset.pcid)).some(f=>f.name===name)}}
+ function render(){
+  common();$('#bulkBillingHeading246').textContent=meta().label;$('#bulkBillingHelp246').textContent=help[field];
+  $('#bulkBillingRows246').innerHTML=initialRows.map(pc=>{const c=pc.snapshot||{},editable=canEdit(pc);return `<tr data-pcid="${esc(pc.id)}"><td><label class="bulk-choice-hit215"><input type="checkbox" class="bulk-choice215 billing-choice246" aria-label="勾選 ${esc(c.code||'')} ${esc(c.name||'')}" ${editable?'':'disabled'}></label></td><td><div class="bulk-client-name215">${esc(c.name||'未命名客戶')}</div><div class="bulk-client-code215">${esc(c.code||'無代號')}</div><div class="bulk-client-contact215">${esc(contactSummary(c)||'未填聯絡人')}</div>${pc.notApplicable?'<span class="badge b-gray">本期不適用</span>':''}</td><td>${esc(current(pc))}</td><td>${editor(pc)}</td></tr>`}).join('');
+  for(const row of rows()){const pc=initialRows.find(x=>x.id===row.dataset.pcid),choice=row.querySelector('.billing-choice246');for(const control of row.querySelectorAll('.billing-value246')){control.disabled=!canEdit(pc);for(const type of ['input','change'])control.addEventListener(type,()=>{control.dataset.userEdited='1';choice.checked=true;control.removeAttribute('aria-invalid');count()})}choice.onchange=()=>{if(choice.checked)applyDefault(row);count()};}
+  filter();
+ }
+ function applyDefault(row){const type=meta().type,control=row.querySelector('[data-billing246="value"]');if(!control||control.dataset.userEdited)return;const value=$('#bulkBillingCommonValue246')?.value??'';if(type==='feeAdd'&&!control.value)control.value=value;else if((type==='boolean'||type==='na')&&value)control.value=value;else if(type==='date'&&!control.value&&value)control.value=value;if(type==='na'){const reason=row.querySelector('[data-billing246="reason"]');if(!reason.dataset.userEdited&&control.value==='true'&&!reason.value)reason.value=$('#bulkBillingCommonReason246')?.value||''}}
+ function count(){const all=rows(),chosen=selected(),visible=all.filter(row=>!row.hidden);$('#bulkBillingCount246').textContent=`已勾選 ${chosen.length} 家｜目前顯示 ${visible.length} 家${chosen.some(row=>row.hidden)?'（含搜尋外的勾選）':''}`;$('#bulkBillingEmpty246').hidden=visible.length>0;save.disabled=!chosen.length;}
+ function filter(){const query=$('#bulkBillingSearch246').value.trim().toLowerCase(),which=$('#bulkBillingFilter246').value;for(const row of rows()){const pc=initialRows.find(x=>x.id===row.dataset.pcid),value=field==='feeAdd'?otherFeesOf(pc).length>0:field==='lawSnapshot'?!!pc.lawSnapshot:valueOf(pc),set=typeof value==='boolean'?value:String(value??'').trim()!=='';row.hidden=!!query&&![pc.snapshot?.code,pc.snapshot?.name,contactSummary(pc.snapshot||{})].join(' ').toLowerCase().includes(query)||which==='set'&&!set||which==='missing'&&set;}count()}
+ $('#bulkBillingSearch246').oninput=filter;$('#bulkBillingFilter246').onchange=filter;
+ $('#bulkBillingSelect246').onclick=()=>{for(const row of rows())if(!row.hidden&&!row.querySelector('.billing-choice246').disabled){row.querySelector('.billing-choice246').checked=true;applyDefault(row)}count()};
+ $('#bulkBillingClear246').onclick=()=>{for(const row of rows())row.querySelector('.billing-choice246').checked=false;count()};
+ $('#bulkBillingField246').onchange=event=>{const next=event.target.value;event.target.value=field;if(snapshot()!==baseline&&!confirm('切換登記項目會清空本次批次草稿，是否繼續？'))return;field=next;event.target.value=field;render();baseline=snapshot();};
+ function request(){
+  const type=meta().type,entries=selected().map(row=>{const pc=initialRows.find(x=>x.id===row.dataset.pcid),value=row.querySelector('[data-billing246="value"]')?.value;if(type==='na')return {pcId:pc.id,value,reason:value==='true'?row.querySelector('[data-billing246="reason"]').value:''};if(type==='law')return {pcId:pc.id,value:lawSnapshotFor(dueOf(pc))};return {pcId:pc.id,value}});
+  return {periodId:period.id,action:meta().action,entries,...type==='feeAdd'?{feeName:$('#bulkBillingFeeName246').value,feeNote:$('#bulkBillingFeeNote246').value}:{}};
+ }
+ save.onclick=async()=>{
+  if(busy)return;const input=request();error.hidden=true;
+  try{policy.plan({...input,entries:input.entries.map(entry=>({...entry,feeId:uid('preview')}))},data,nowISO());}catch(e){const row=rows().find(row=>row.dataset.pcid===e.pcId),control=row?.querySelector('[data-billing246="value"]');if(control){control.setAttribute('aria-invalid','true');control.focus()}error.textContent=(row?row.querySelector('.bulk-client-name215').textContent+'：':'')+e.message;error.hidden=false;return}
+  busy=true;const controls=[...dialog.querySelectorAll('input,select,textarea,button')].map(el=>[el,el.disabled]);controls.forEach(([el])=>el.disabled=true);
+  try{const changed=await commitBulk(input,initialRows,initialPeriod);let refreshed=true;try{await loadAll()}catch{refreshed=false}baseline=snapshot();root.classList.remove('show');root.innerHTML='';toast(`已儲存 ${changed} 家客戶的${meta().label}${refreshed?'':'；畫面更新失敗，請重新整理，勿重複登記'}`);}
+  catch(e){error.textContent=e.message==='選取的資料與原資料相同，無需儲存'&&field==='lawSnapshot'?'勾選客戶已使用目前規則，無需重新計算':e.message||'整批尚未儲存，請保留輸入後再試';error.hidden=false}
+  finally{busy=false;for(const [el,disabled]of controls)if(el.isConnected)el.disabled=disabled;}
+ };
+ render();baseline=snapshot();$('#bulkBillingSearch246').focus();
+}
+/* VAT_BULK_BILLING246_END */
+
 /* VAT_BULK_WORK215_START — atomic per-period edits and notification filters. */
 (()=>{
  'use strict';
@@ -5323,19 +5470,22 @@ function openBulkModule216(action,{policy,commitBulk}){
  function taxText(pc){if(!policy.hasTax(pc))return '未登記稅額';const value=policy.amount(pc.taxAmount);return value<0?'留底 '+money(-value)+' 元':money(value)+' 元';}
  function completedRecord(pc,p,type,result,at){const event={稅款已繳:'taxUnpaid',收件完成:'unreceived',本期工作完成:'today'}[type]||'unpaid';return {id:uid('done'),periodId:p.id,periodClientId:pc.id,clientName:pc.snapshot?.name||'',periodLabel:periodLabel(p),type,priority:PRIORITY_LABELS[priorityOf(event,p)]||'今天要處理',completedAt:at,result,createdAt:at,updatedAt:at};}
  function commitBulk(input,initialRows,initialPeriod){return new Promise((resolve,reject)=>{
-  const needsSettings=input.action==='receipt',tr=db.transaction(['periodClients','periods','completed',...needsSettings?['settings']:[]],'readwrite'),store=tr.objectStore('periodClients'),periodStore=tr.objectStore('periods');let rows,periods,settingsRows,result,failed=false;
+  const steps=input.steps||[input],actions=new Set(steps.map(step=>step.action)),allEntries=steps.flatMap(step=>step.entries||[]),entryIds=[...new Set(allEntries.map(entry=>entry.pcId))];
+  const needsSettings=actions.has('receipt')||actions.has('confirm'),moneyChange=policy.moneyActions.some(action=>actions.has(action)),feeActions=actions.has('bookkeeping')||actions.has('feeAdd')||actions.has('feeEdit'),tr=db.transaction(['periodClients','periods','completed',...needsSettings?['settings']:[]],'readwrite'),store=tr.objectStore('periodClients'),periodStore=tr.objectStore('periods');let rows,periods,settingsRows,result,failed=false;
   const abort=error=>{failed=true;try{tr.abort()}catch{}reject(error)};
   const build=()=>{
    if(!rows||!periods||needsSettings&&!settingsRows||failed)return;const oldRows=state.periodClients,oldPeriods=state.periods,oldSettings=state.settings;
    try{
     const period=periods.find(p=>p.id===input.periodId);if(!period||JSON.stringify(period)!==JSON.stringify(initialPeriod))throw new Error('期別資料已更新，請關閉後重新開啟批次登記');
-    for(const entry of input.entries){const current=rows.find(pc=>pc.id===entry.pcId),initial=initialRows.find(pc=>pc.id===entry.pcId);if(!current||JSON.stringify(current)!==JSON.stringify(initial))throw new Error((initial?.snapshot?.name||'客戶')+' 的資料已更新，請關閉後重新開啟，避免覆蓋其他變更');}
-    const at=nowISO(),request={...input,entries:input.entries.map(entry=>({...entry,...input.action==='payment'?{paymentId:uid('pay')}:input.action==='receipt'?{historyId:uid('rsh')}:{}}))};
+    for(const pcId of entryIds){const current=rows.find(pc=>pc.id===pcId),initial=initialRows.find(pc=>pc.id===pcId);if(!current||JSON.stringify(current)!==JSON.stringify(initial))throw new Error((initial?.snapshot?.name||'客戶')+' 的資料已更新，請關閉後重新開啟，避免覆蓋其他變更');}
+    const at=nowISO(),enrich=step=>({...step,entries:step.entries.map(entry=>({...entry,...step.action==='payment'?{paymentId:uid('pay')}:step.action==='receipt'?{historyId:uid('rsh')}:step.action==='feeAdd'||step.action==='bookkeeping'?{feeId:uid('fee')}:{}}))}),request=input.steps?{...input,steps:input.steps.map(enrich)}:enrich(input),requestEntries=(request.steps||[request]).filter(step=>step.action==='payment').flatMap(step=>step.entries);
     if(needsSettings){const settings=settingsRows[0];if(!settings)throw new Error('設定已不存在，請重新整理');state.settings=settings;}
-    result=policy.plan(request,{periodClients:rows,periods,receiptStatuses:state.settings.receiptStatuses},at);if(!result.changes.length)throw new Error('選取的資料與原資料相同，無需儲存');
+    const planData={periodClients:rows,periods,receiptStatuses:state.settings.receiptStatuses,billingMode:state.settings.billingCompleteMode,linkedFeeTypes:typeof V25_LINKED_FEE_TYPES!=='undefined'?V25_LINKED_FEE_TYPES:[]};
+    result=request.steps?policy.planChain(request,planData,at):policy.plan(request,planData,at);if(!result.changes.length)throw new Error('選取的資料與原資料相同，無需儲存');
+    if(feeActions)for(const {next}of result.changes)syncFeeLinkedPayablesV25(next,true);
     const changed=new Set(result.changes.map(x=>x.next.id)),affectedPeriods=new Set([period.id]),completions=[];
     state.periods=periods;
-    if(input.action==='tax'||input.action==='payment'){
+    if(moneyChange){
      const clientIds=new Set(result.changes.map(x=>x.next.clientId)),beforeLedgers=new Map();state.periodClients=clone(rows);
      for(const clientId of clientIds)beforeLedgers.set(clientId,computeClientLedgerV19(clientId));
      state.periodClients=result.periodClients;
@@ -5348,16 +5498,16 @@ function openBulkModule216(action,{policy,commitBulk}){
         const p=periods.find(x=>x.id===pc.periodId);if(p?.status==='已結束'&&!p.unlocked&&p.id!==period.id)throw new Error('本次變更會影響已結束後期的承接餘額，請先解鎖該期');
         pc.openingSnapshot210=clone(snapshot.openingItems);changed.add(pc.id);affectedPeriods.add(pc.periodId);
        }
-       if(input.action==='payment')for(const pay of pc.payments||[])if(request.entries.some(entry=>entry.paymentId===pay.id)){const saved=snapshot.paymentSnapshots.find(item=>item.paymentId===pay.id);if(!saved)throw new Error('找不到本次付款的沖款預覽，整批尚未儲存');pay.allocationRecord={version:1,fingerprint:paymentFingerprint210(pay),confirmedAt:at,legacyBaseline:false,allocations:clone(saved.allocations),itemsBefore:clone(saved.itemsBefore),itemsAfter:clone(saved.itemsAfter),unapplied:saved.unapplied};}
+       if(actions.has('payment'))for(const pay of pc.payments||[])if(requestEntries.some(entry=>entry.paymentId===pay.id)){const saved=snapshot.paymentSnapshots.find(item=>item.paymentId===pay.id);if(!saved)throw new Error('找不到本次付款的沖款預覽，整批尚未儲存');pay.allocationRecord={version:1,fingerprint:paymentFingerprint210(pay),confirmedAt:at,legacyBaseline:false,allocations:clone(saved.allocations),itemsBefore:clone(saved.itemsBefore),itemsAfter:clone(saved.itemsAfter),unapplied:saved.unapplied};}
        if(result.changes.some(x=>x.next.id===pc.id)&&(beforeLedgers.get(clientId).get(pc.id)?.currentRemaining||0)>0&&snapshot.currentRemaining===0&&totalDue(pc)>0)completions.push(completedRecord(pc,period,'本期款項收齊','本期應收已沖清',at));
       }
      }
     }
     const linked=planPeriodLinks218(rows,result.periodClients,periods,[...changed],at,{baselineRows:rows.map(pc=>initialRows.find(x=>x.id===pc.id)||pc)});result.periodClients=linked.periodClients;for(const id of linked.changedIds)changed.add(id);
     state.periodClients=result.periodClients;
-    for(const {old,next}of result.changes){if(input.action==='receipt'&&!isReceiptComplete(old)&&isReceiptComplete(next))completions.push(completedRecord(next,period,'收件完成',receiptStatusName(next),at));if(input.action==='notes'&&!old.caseClosed&&next.caseClosed)completions.push(completedRecord(next,period,'本期工作完成',debt(next)>0?'本期工作已完成；尚欠持續跨期追蹤 '+money(debt(next))+' 元':'已完成',at));}
+    for(const {old,next}of result.changes){if(actions.has('receipt')&&!isReceiptComplete(old)&&isReceiptComplete(next))completions.push(completedRecord(next,period,'收件完成',receiptStatusName(next),at));if(!old.caseClosed&&next.caseClosed)completions.push(completedRecord(next,period,'本期工作完成',debt(next)>0?'本期工作已完成；尚欠持續跨期追蹤 '+money(debt(next))+' 元':'已完成',at));}
     for(const id of changed){const next=result.periodClients.find(pc=>pc.id===id),old=rows.find(pc=>pc.id===id);groups.assertUnchanged(old,next);next.updatedAt=at;store.put(preparedPC210(next,old));}
-    if(input.action==='paid')for(const {next}of result.changes)completions.push(completedRecord(next,period,'稅款已繳',money(next.taxPaidAmount)+' 元',at));
+    for(const {old,next}of result.changes)if(!old.taxPaid&&next.taxPaid)completions.push(completedRecord(next,period,'稅款已繳',money(next.taxPaidAmount||next.taxAmount)+' 元',at));
     for(const record of completions)tr.objectStore('completed').put(record);
     for(const p of periods)if(affectedPeriods.has(p.id)&&p.status==='已結束'&&p.unlocked){const next=clone(p);next.unlocked=false;next.relockedAt=at;const last=next.unlockHistory?.at(-1);if(last&&!last.relockedAt)last.relockedAt=at;periodStore.put(next);}
    }catch(error){abort(error)}finally{state.periodClients=oldRows;state.periods=oldPeriods;state.settings=oldSettings}
@@ -5370,34 +5520,39 @@ function openBulkModule216(action,{policy,commitBulk}){
   if(!allowPeriodEntry214())return;const p=currentPeriod();if(!p){toast('請先選擇期別');return}if(p.status==='已結束'&&!p.unlocked){toast('此期已結束，請先解鎖再批次登記');return}
   const initialRows=clone(pcForPeriod()),initialPeriod=clone(p),root=$('#modalRoot');let field='appointmentDate',busy=false;
   const title={date:'批次建立日期',tax:'批次稅額登記',paid:'批次登記繳納'}[action];
-  showModal(title,`<div id="bulkWorkForm215" data-review-id="vat-workbench-bulkWorkForm215" data-review-name="批次客戶登記"><p class="bulk-work-period215">${esc(periodLabel(p))}</p><div class="bulk-work-controls215">${action==='date'?`<div class="field"><label for="bulkDateField215">日期欄位</label><select id="bulkDateField215" class="select">${Object.entries(dateFields).map(([value,label])=>`<option value="${value}">${label}</option>`).join('')}</select></div>`:''}${action!=='tax'?`<div class="field"><label for="bulkDate215">${action==='paid'?'實際繳納日期':'共用日期'}</label><input id="bulkDate215" class="input" type="date" value="${localDate()}"></div>${action==='date'?'<button type="button" id="bulkApplyDate215" class="btn">套用至已勾選</button>':''}`:''}<div class="field"><label for="bulkSearch215">搜尋客戶</label><input id="bulkSearch215" type="search" class="input" placeholder="代號、名稱、聯絡人"></div><div class="field"><label for="bulkState215">顯示資料</label><select id="bulkState215" class="select"><option value="all">全部</option><option value="missing">${action==='paid'?'尚未繳納':action==='tax'?'未登記稅額':'未建立日期'}</option><option value="set">${action==='paid'?'已繳納':action==='tax'?'已登記稅額':'已建立日期'}</option></select></div></div><div class="bulk-work-selection215"><button type="button" id="bulkSelectVisible215" class="btn small">勾選符合客戶</button><button type="button" id="bulkClearSelection215" class="btn small">清除勾選</button><strong id="bulkCount215" role="status"></strong></div><div class="bulk-work-table215"><table><thead><tr><th>選取</th><th>客戶</th><th>目前資料</th>${action!=='paid'?`<th>${action==='tax'?'本期稅額':'登記日期'}</th>`:''}</tr></thead><tbody id="bulkRows215"></tbody></table><p id="bulkEmpty215" class="empty" hidden>沒有符合客戶</p></div><p class="bulk-work-help215">${action==='paid'?'只登記已完成繳納；每家依本期稅額記錄，不新增客戶匯款。只有正數應繳且尚未繳納的客戶可勾選。':action==='tax'?'逐家填寫稅額；0 是已登記，負數為留底。已繳納的稅額請回個別明細調整。':'可使用共用日期，或逐家調整；只儲存已勾選客戶。'}</p><p id="bulkError215" class="notice warn" role="alert" hidden></p></div>`,[{text:'取消',value:false},{text:'儲存勾選客戶',value:true,cls:'primary'}],()=>{});
+  showModal(title,`<div id="bulkWorkForm215" data-review-id="vat-workbench-bulkWorkForm215" data-review-name="批次客戶登記"><p class="bulk-work-period215">${esc(periodLabel(p))}</p><div class="bulk-work-controls215">${action==='date'?`<div class="field"><label for="bulkDateField215">日期欄位</label><select id="bulkDateField215" class="select">${Object.entries(dateFields).map(([value,label])=>`<option value="${value}">${label}</option>`).join('')}</select></div>`:''}${action!=='tax'?`<div class="field"><label for="bulkDate215">${action==='paid'?'實際繳納日期':'共用日期'}</label><input id="bulkDate215" class="input" type="date" value="${localDate()}"></div>${action==='date'?'<button type="button" id="bulkApplyDate215" class="btn">套用至已勾選</button>':''}`:''}<div class="field"><label for="bulkSearch215">搜尋客戶</label><input id="bulkSearch215" type="search" class="input" placeholder="代號、名稱、聯絡人"></div><div class="field"><label for="bulkState215">顯示資料</label><select id="bulkState215" class="select"><option value="all">全部</option><option value="missing">${action==='paid'?'尚未繳納':action==='tax'?'未登記稅額':'未建立日期'}</option><option value="set">${action==='paid'?'已繳納':action==='tax'?'已登記稅額':'已建立日期'}</option></select></div></div><div class="bulk-work-selection215"><button type="button" id="bulkSelectVisible215" class="btn small">勾選符合客戶</button><button type="button" id="bulkClearSelection215" class="btn small">清除勾選</button><strong id="bulkCount215" role="status"></strong></div><div class="bulk-work-table215"><table><thead><tr><th>選取</th><th>客戶</th><th>目前資料</th>${action!=='paid'?`<th>${action==='tax'?'本期稅額':'登記日期'}</th>`:'<th>繳稅金額</th><th>繳款期限</th>'}</tr></thead><tbody id="bulkRows215"></tbody></table><p id="bulkEmpty215" class="empty" hidden>沒有符合客戶</p></div><p class="bulk-work-help215">${action==='paid'?'只登記已完成繳納；繳稅金額預設為本期稅額，可逐家調整，不新增客戶匯款。實際繳納日期晚於該客戶繳款期限時會標示提醒。只有正數應繳且尚未繳納的客戶可勾選。':action==='tax'?'逐家填寫稅額；0 是已登記，負數為留底。已繳納的稅額請回個別明細調整。':'可使用共用日期，或逐家調整；只儲存已勾選客戶。'}</p><p id="bulkError215" class="notice warn" role="alert" hidden></p></div>`,[{text:'取消',value:false},{text:'儲存勾選客戶',value:true,cls:'primary'}],()=>{});
   const dialog=root.querySelector('.modal');dialog.classList.add('bulk-work-modal215');dialog.setAttribute('role','dialog');dialog.setAttribute('aria-modal','true');dialog.setAttribute('aria-label',title);
   const save=root.querySelector('.modal-foot button:last-child'),error=$('#bulkError215');
-  const snapshot=()=>JSON.stringify([...dialog.querySelectorAll('.bulk-choice215,.bulk-value215,#bulkDate215,#bulkDateField215')].map(el=>el.type==='checkbox'?el.checked:el.value));let baseline;
+  const snapshot=()=>JSON.stringify([...dialog.querySelectorAll('.bulk-choice215,.bulk-value215,.bulk-paid-amount246,#bulkDate215,#bulkDateField215')].map(el=>el.type==='checkbox'?el.checked:el.value));let baseline;
   const close=()=>{if(busy)return;if(snapshot()!==baseline&&!confirm('批次登記尚未儲存，確定捨棄這次變更？'))return;root.classList.remove('show');root.innerHTML=''};
   root.querySelector('[data-close]').onclick=close;root.querySelector('.modal-foot button').onclick=close;root.onclick=e=>{if(e.target===root)close()};
   dialog.addEventListener('keydown',e=>{if(e.key==='Escape'){e.preventDefault();e.stopPropagation();close();}else if(e.key==='Tab'){const nodes=[...dialog.querySelectorAll('input,select,button')].filter(el=>!el.disabled&&el.getClientRects().length);if(e.shiftKey&&document.activeElement===nodes[0]){e.preventDefault();nodes.at(-1)?.focus()}else if(!e.shiftKey&&document.activeElement===nodes.at(-1)){e.preventDefault();nodes[0]?.focus()}}});
   function rowEditable(pc){return policy.eligible(pc,action)&&!(action==='tax'&&pc.taxPaid)}
   function renderRows(){
    $('#bulkRows215').innerHTML=initialRows.map(pc=>{const c=pc.snapshot||{},editable=rowEditable(pc),current=action==='date'?(policy.validDate(pc[field])?fmtDate(pc[field]):'尚未建立'):action==='paid'?(pc.taxPaid?'已繳 '+fmtDate(pc.taxPaidDate):'未繳')+'｜'+taxText(pc):taxText(pc),value=action==='date'?pc[field]||'':policy.hasTax(pc)?pc.taxAmount:'';
-    return `<tr data-pcid="${esc(pc.id)}"><td><label class="bulk-choice-hit215"><input class="bulk-choice215" type="checkbox" aria-label="勾選 ${esc(c.code||'')} ${esc(c.name||'')}" ${editable?'':'disabled'}></label></td><td><div class="bulk-client-name215">${esc(c.name||'未命名客戶')}</div><div class="bulk-client-code215">${esc(c.code||'無代號')}</div><div class="bulk-client-contact215">${esc(contactSummary(c)||'未填聯絡人')}</div>${pc.notApplicable?'<span class="badge b-gray">本期不適用</span>':''}${action==='tax'&&pc.taxPaid?'<span class="badge b-gray">已繳，請至明細調整</span>':''}</td><td>${esc(current)}</td>${action!=='paid'?`<td><input class="input bulk-value215" ${action==='date'?'type="date"':'inputmode="decimal" maxlength="22"'} value="${esc(value)}" aria-label="${esc(c.name||c.code||'客戶')} ${action==='tax'?'稅額':dateFields[field]}" ${editable?'':'disabled'}></label></td>`:''}</tr>`}).join('');
-   for(const row of $$('#bulkRows215 tr')){const choice=row.querySelector('.bulk-choice215'),value=row.querySelector('.bulk-value215');choice.onchange=()=>{if(action==='date'&&choice.checked&&!value.value)value.value=$('#bulkDate215').value;updateCount()};if(value)value.oninput=()=>{choice.checked=true;value.removeAttribute('aria-invalid');updateCount()};}
-   filterRows();
+    return `<tr data-pcid="${esc(pc.id)}"><td><label class="bulk-choice-hit215"><input class="bulk-choice215" type="checkbox" aria-label="勾選 ${esc(c.code||'')} ${esc(c.name||'')}" ${editable?'':'disabled'}></label></td><td><div class="bulk-client-name215">${esc(c.name||'未命名客戶')}</div><div class="bulk-client-code215">${esc(c.code||'無代號')}</div><div class="bulk-client-contact215">${esc(contactSummary(c)||'未填聯絡人')}</div>${pc.notApplicable?'<span class="badge b-gray">本期不適用</span>':''}${action==='tax'&&pc.taxPaid?'<span class="badge b-gray">已繳，請至明細調整</span>':''}</td><td>${esc(current)}</td>${action!=='paid'?`<td><input class="input bulk-value215" ${action==='date'?'type="date"':'inputmode="decimal" maxlength="22"'} value="${esc(value)}" aria-label="${esc(c.name||c.code||'客戶')} ${action==='tax'?'稅額':dateFields[field]}" ${editable?'':'disabled'}></label></td>`:`<td><input class="input bulk-paid-amount246" inputmode="decimal" maxlength="22" value="${esc(policy.hasTax(pc)&&policy.amount(pc.taxAmount)>0?pc.taxAmount:'')}" aria-label="${esc(c.name||c.code||'客戶')} 繳稅金額" ${editable?'':'disabled'}></td><td class="bulk-paid-due246"><span>${esc(fmtDate(effectiveDueDate(pc,p)))}</span><span class="badge b-yellow bulk-paid-late246" hidden>晚於期限</span></td>`}</tr>`}).join('');
+   for(const row of $$('#bulkRows215 tr')){const choice=row.querySelector('.bulk-choice215'),value=row.querySelector('.bulk-value215'),paidAmount=row.querySelector('.bulk-paid-amount246');choice.onchange=()=>{if(action==='date'&&choice.checked&&!value.value)value.value=$('#bulkDate215').value;updateCount()};if(value)value.oninput=()=>{choice.checked=true;value.removeAttribute('aria-invalid');updateCount()};if(paidAmount)paidAmount.oninput=()=>{choice.checked=true;paidAmount.removeAttribute('aria-invalid');updateCount()};}
+   filterRows();paidWarnings();
   }
   function filterRows(){const q=$('#bulkSearch215').value.trim().toLowerCase(),status=$('#bulkState215').value;for(const row of $$('#bulkRows215 tr')){const pc=initialRows.find(x=>x.id===row.dataset.pcid),set=action==='date'?policy.validDate(pc[field]):action==='tax'?policy.hasTax(pc):!!pc.taxPaid,search=[pc.snapshot?.code,pc.snapshot?.name,contactSummary(pc.snapshot||{})].join(' ').toLowerCase();row.hidden=!!q&&!search.includes(q)||status==='set'&&!set||status==='missing'&&set;}updateCount();}
+  function lateRows(){const date=$('#bulkDate215')?.value;if(action!=='paid'||!policy.validDate(date))return [];return initialRows.filter(pc=>{const due=effectiveDueDate(pc,p);return policy.validDate(due)&&date>due})}
+  function paidWarnings(){if(action!=='paid')return;const late=new Set(lateRows().map(pc=>pc.id));for(const row of $$('#bulkRows215 tr'))row.querySelector('.bulk-paid-late246').hidden=!late.has(row.dataset.pcid);}
   function updateCount(){const rows=$$('#bulkRows215 tr'),selected=rows.filter(row=>row.querySelector('.bulk-choice215').checked),visible=rows.filter(row=>!row.hidden);$('#bulkCount215').textContent=`已勾選 ${selected.length} 家｜目前顯示 ${visible.length} 家${selected.some(row=>row.hidden)?'（含搜尋外的勾選）':''}`;$('#bulkEmpty215').hidden=visible.length>0;save.disabled=!selected.length;}
+  if(action==='paid')$('#bulkDate215').addEventListener('input',paidWarnings);
   $('#bulkSearch215').oninput=filterRows;$('#bulkState215').onchange=filterRows;$('#bulkSelectVisible215').onclick=()=>{for(const row of $$('#bulkRows215 tr'))if(!row.hidden){const choice=row.querySelector('.bulk-choice215');if(!choice.disabled){choice.checked=true;const value=row.querySelector('.bulk-value215');if(action==='date'&&!value.value)value.value=$('#bulkDate215').value;}}updateCount()};$('#bulkClearSelection215').onclick=()=>{$$('.bulk-choice215').forEach(el=>el.checked=false);updateCount()};
   if(action==='date'){$('#bulkApplyDate215').onclick=()=>{const value=$('#bulkDate215').value;if(!policy.validDate(value)){error.textContent='請先填寫有效共用日期';error.hidden=false;return}for(const row of $$('#bulkRows215 tr'))if(row.querySelector('.bulk-choice215').checked)row.querySelector('.bulk-value215').value=value;error.hidden=true;};$('#bulkDateField215').onchange=event=>{const next=event.target.value;event.target.value=field;if(snapshot()!==baseline&&!confirm('切換日期欄位會清空本次批次草稿，是否繼續？'))return;field=next;event.target.value=field;renderRows();baseline=snapshot();};}
   renderRows();baseline=snapshot();
   save.onclick=async()=>{
    if(busy)return;const entries=[];
-   for(const row of $$('#bulkRows215 tr'))if(row.querySelector('.bulk-choice215').checked){const input=row.querySelector('.bulk-value215');if(input){try{if(action==='tax')policy.amount(input.value);else if(!policy.validDate(input.value))throw new Error('請填寫有效日期')}catch(e){input.setAttribute('aria-invalid','true');input.focus();error.textContent=row.querySelector('.bulk-client-name215').textContent+'：'+e.message;error.hidden=false;return}}entries.push({pcId:row.dataset.pcid,value:input?.value});}
+   for(const row of $$('#bulkRows215 tr'))if(row.querySelector('.bulk-choice215').checked){const input=row.querySelector('.bulk-value215');if(input){try{if(action==='tax')policy.amount(input.value);else if(!policy.validDate(input.value))throw new Error('請填寫有效日期')}catch(e){input.setAttribute('aria-invalid','true');input.focus();error.textContent=row.querySelector('.bulk-client-name215').textContent+'：'+e.message;error.hidden=false;return}}const paidAmount=row.querySelector('.bulk-paid-amount246');if(paidAmount){try{if(policy.amount(paidAmount.value,'繳稅金額')<=0)throw new Error('繳稅金額必須大於零')}catch(e){paidAmount.setAttribute('aria-invalid','true');paidAmount.focus();error.textContent=row.querySelector('.bulk-client-name215').textContent+'：'+e.message;error.hidden=false;return}}const pc=initialRows.find(x=>x.id===row.dataset.pcid);entries.push({pcId:row.dataset.pcid,value:input?.value,...paidAmount?{amount:paidAmount.value,dueDate:effectiveDueDate(pc,p)}:{}});}
+   if(action==='paid'){const late=lateRows().filter(pc=>entries.some(entry=>entry.pcId===pc.id));if(late.length&&!confirm(`有 ${late.length} 家的實際繳納日期晚於繳款期限（${late.slice(0,5).map(pc=>pc.snapshot?.name||pc.snapshot?.code||'客戶').join('、')}${late.length>5?' 等':''}），可能產生滯納金。仍要登記繳納？`))return;}
    const request={periodId:p.id,action,dateField:field,date:$('#bulkDate215')?.value,entries};busy=true;error.hidden=true;const controls=[...dialog.querySelectorAll('input,select,button')].map(el=>[el,el.disabled]);controls.forEach(([el])=>el.disabled=true);
    try{const count=await commitBulk(request,initialRows,initialPeriod);let refreshed=true;try{await loadAll()}catch{refreshed=false}baseline=snapshot();root.classList.remove('show');root.innerHTML='';toast(`已儲存 ${count} 家客戶的${action==='date'?dateFields[field]:action==='tax'?'本期稅額':'繳納紀錄'}${refreshed?'':'；畫面更新失敗，請重新整理，勿重複登記'}`)}catch(e){error.textContent=e.message||'整批尚未儲存，請保留輸入後再試';error.hidden=false}finally{busy=false;controls.forEach(([el,disabled])=>{if(el.isConnected)el.disabled=disabled});}
   };
   dialog.querySelector('#bulkSearch215').focus();
  }
- document.addEventListener('click',event=>{const button=event.target.closest('[data-bulk-work215]');if(!button)return;const action=button.dataset.bulkWork215;const menu=button.closest('details');if(menu){menu.open=false;menu.querySelector('summary').focus();}if(['receipt','carry','payment','notes'].includes(action))openBulkModule216(action,{policy,commitBulk});else openBulk(action);});
+ document.addEventListener('click',event=>{const button=event.target.closest('[data-bulk-work215]');if(!button)return;const action=button.dataset.bulkWork215;const menu=button.closest('details');if(menu){menu.open=false;menu.querySelector('summary').focus();}if(['receipt','carry','payment','notes'].includes(action))openBulkModule216(action,{policy,commitBulk});else if(['billing','schedule'].includes(action))openBulkBilling246(action,{policy,commitBulk});else openBulk(action);});
+ window.vatBulk246={policy,commitBulk};
  function mountExportFilters(){
   if($('#exportFilters215'))return;const search=$('#txtClientSearch');if(!search)return;const box=vatElement214('div','export-filters215');box.id='exportFilters215';
   box.innerHTML=`<div class="field"><label for="exportDateField215">日期欄位</label><select id="exportDateField215" class="select">${Object.entries(dateFields).map(([id,label])=>`<option value="${id}">${label}</option>`).join('')}</select></div><div class="field"><label for="exportDateStatus215">日期狀態</label><select id="exportDateStatus215" class="select"><option value="all">全部日期狀態</option><option value="set">已建立日期</option><option value="missing">未建立日期</option></select></div><div class="field"><label for="exportTaxStatus215">稅額狀態</label><select id="exportTaxStatus215" class="select"><option value="all">全部稅額狀態</option><option value="set">已登記稅額（含 0、留底）</option><option value="missing">未登記稅額</option></select></div><div class="field"><label for="exportTaxPayment229">繳稅狀態</label><select id="exportTaxPayment229" class="select"><option value="all">全部</option><option value="unpaid">尚未繳稅</option><option value="paid">已繳納</option><option value="none">無應繳稅額</option></select></div><div class="field"><label for="exportMissing244">缺件狀態</label><select id="exportMissing244" class="select"><option value="all">全部（缺件通知限有缺件者）</option><option value="any">有缺件（任一來源）</option><option value="accounting">帳務待補</option><option value="office">交辦未完成或進行中</option><option value="expiry">合約即將到期</option><option value="none">無缺件</option></select></div><p id="exportFilterCount215" class="small" role="status"></p>`;

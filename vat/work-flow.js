@@ -69,7 +69,7 @@ function mountWorkFlow229(){
  const bulk=vatElement214('details','work-batch229');
  bulk.id='bulkWork215';
  bulk.innerHTML='<summary class="btn">批次作業 <span aria-hidden="true">▾</span></summary><div class="work-batch-items229">'+
-  [['receipt','收發票'],['date','建立日期'],['tax','稅額登記'],['carry','跨期事項'],['paid','繳納'],['payment','客戶付款'],['notes','補充事項']]
+  [['receipt','收發票'],['date','建立日期'],['tax','稅額登記'],['billing','本期款項'],['carry','跨期事項'],['paid','繳納'],['schedule','期限／不適用'],['payment','客戶付款'],['notes','補充事項']]
    .map(([key,label])=>`<button type="button" class="btn ghost" data-bulk-work215="${key}">${label}</button>`).join('')+'</div>';
  tabs.append(bulk);
  document.addEventListener('click',event=>{if(bulk.open&&!bulk.contains(event.target))bulk.open=false;});
