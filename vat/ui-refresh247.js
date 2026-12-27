@@ -26,7 +26,10 @@ const uiRefresh247=(()=>{
 
  const reduced=()=>document.documentElement.dataset.motion==='reduce'||matchMedia('(prefers-reduced-motion: reduce)').matches;
  const EASE='cubic-bezier(.2,0,0,1)',EASE_OUT='cubic-bezier(.05,.7,.1,1)',EASE_IN='cubic-bezier(.3,0,.8,.15)';
- const animate=(el,frames,opts)=>{if(!el||reduced()||!el.animate)return null;try{const a=el.animate(frames,opts);a.id='workbench-reveal211';return a}catch{return null}};
+ // Every animation is also finished by a timer: content that becomes hidden mid-way (a <details> closing)
+ // stops being rendered and its animation would otherwise never settle.
+ const settle=(a,ms)=>{setTimeout(()=>{try{if(a.playState==='running'||a.playState==='paused')a.finish()}catch{}},ms+120);return a};
+ const animate=(el,frames,opts)=>{if(!el||reduced()||!el.animate)return null;try{const a=el.animate(frames,opts);a.id='workbench-reveal211';return settle(a,opts.duration||0)}catch{return null}};
  const visible=el=>!!(el&&el.isConnected&&el.getClientRects().length&&getComputedStyle(el).visibility!=='hidden');
  const FOCUSABLE='a[href],button:not([disabled]),input:not([disabled]):not([type=hidden]),select:not([disabled]),textarea:not([disabled]),summary,[tabindex]:not([tabindex="-1"])';
 
@@ -121,8 +124,8 @@ const uiRefresh247=(()=>{
   else scrim.style.background=getComputedStyle(root).backgroundColor;
   shadow.appendChild(scrim);document.body.appendChild(host);
   const done=()=>host.remove();
-  const a=scrim.animate([{opacity:1},{opacity:0}],{duration:170,easing:EASE_IN,fill:'forwards'});
-  scrim.firstElementChild?.animate([{transform:'none'},{transform:'translateY(4px) scale(.97)'}],{duration:170,easing:EASE_IN,fill:'forwards'});
+  const a=settle(scrim.animate([{opacity:1},{opacity:0}],{duration:170,easing:EASE_IN,fill:'forwards'}),170);
+  const b=scrim.firstElementChild?.animate([{transform:'none'},{transform:'translateY(4px) scale(.97)'}],{duration:170,easing:EASE_IN,fill:'forwards'});if(b)settle(b,170);
   a.onfinish=done;a.oncancel=done;setTimeout(done,400);
  }
  function labelModal(modal){
@@ -190,7 +193,9 @@ const uiRefresh247=(()=>{
  let userToggled=null;
  document.addEventListener('click',e=>{const s=e.target.closest?.('summary');userToggled=s?s.parentElement:null},true);
  document.addEventListener('toggle',e=>{
-  const d=e.target;if(!(d instanceof HTMLDetailsElement)||d!==userToggled||!d.open)return;userToggled=null;
+  const d=e.target;if(!(d instanceof HTMLDetailsElement))return;
+  if(!d.open){for(const a of d.getAnimations?.({subtree:true})||[])if(a.id==='workbench-reveal211')try{a.finish()}catch{}return}
+  if(d!==userToggled)return;userToggled=null;
   if(d.matches(POPUP)){const menu=[...d.children].find(c=>c.tagName!=='SUMMARY');animate(menu,[{opacity:0,transform:'translateY(-4px) scale(.98)'},{opacity:1,transform:'none'}],{duration:160,easing:EASE_OUT});return}
   let n=0;for(const c of d.children){if(c.tagName==='SUMMARY')continue;if(++n>12)break;animate(c,[{opacity:0},{opacity:1}],{duration:180,easing:EASE})}
  },true);

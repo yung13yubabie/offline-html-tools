@@ -56,7 +56,7 @@
  .app :is(.card,.section-card,.accounting-section,.modal) .table-wrap{box-shadow:none}
  .app .card-h{border-bottom-color:var(--line)}
  /* Button hierarchy: default = secondary, .primary = filled, .ghost = quiet, .danger = destructive. */
- .app .btn,.modal .btn,dialog .btn{transition:background-color var(--uir-dur-1) var(--uir-ease),border-color var(--uir-dur-1) var(--uir-ease),color var(--uir-dur-1) var(--uir-ease),box-shadow var(--uir-dur-1) var(--uir-ease),transform var(--uir-dur-1) var(--uir-ease)}
+ .app .btn,.modal .btn,dialog .btn{transition:background-color var(--uir-dur-1) var(--uir-ease),border-color var(--uir-dur-1) var(--uir-ease),color var(--uir-dur-1) var(--uir-ease),box-shadow var(--uir-dur-1) var(--uir-ease)}
  :is(.app,.modal,dialog) :where(.btn:not(.primary):not(.ghost):not(:disabled)):hover{border-color:var(--uir-border-strong)}
  :is(.app,.modal,dialog) :where(.btn:not(:disabled)):active{transform:translateY(1px)}
  :root .app .btn.primary,:root .modal .btn.primary,:root dialog .btn.primary{background:#086864;border-color:#086864;color:#fff;box-shadow:var(--uir-shadow-1)}
@@ -80,6 +80,9 @@
  .app :is(.client-card,.accounting-client-card):not(.active):hover{border-color:var(--uir-border-strong);background:var(--panel2)}
  .app .table-wrap tbody tr>td{transition:box-shadow var(--uir-dur-1) var(--uir-ease)}
  .app .table-wrap tbody tr:hover>td{box-shadow:inset 0 0 0 100vmax var(--uir-hover-tint)}
+ /* A closed <details> skips rendering of its content, which freezes any transition still running there
+  * (the original layers already set transition:none on menu items for this reason). Keep it that way. */
+ details :is(.btn,.tab,.subtab,.client-card,.accounting-client-card,.record-item220,.todo-item,.template-card,.type-item,.input,.select,.textarea,td){transition:none!important}
  /* Empty states share one quiet pattern. */
  .app .empty{border:1px dashed var(--line);border-radius:var(--uir-radius-md);background:var(--panel2);color:var(--muted);line-height:1.75}
  /* Menus built on <details> (批次作業, 相關作業, 操作) */
