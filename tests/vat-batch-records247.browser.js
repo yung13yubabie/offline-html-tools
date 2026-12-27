@@ -55,6 +55,8 @@ async function casesBatch(p,h){
 }
 
 async function clientsBatch(p,h){
+ const fee=async id=>(await readStore(p,'periodClients')).find(pc=>pc.id===id).fees.filter(f=>f.name==='記帳費').map(f=>f.amount);
+ const client=async id=>(await readStore(p,'clients')).find(c=>c.id===id);
  await nav(p,'clients');
  await menu(p,'clientBatchMenu247','clientEdit');
  await p.selectOption('#cb247ShipType','掛號');
@@ -62,20 +64,39 @@ async function clientsBatch(p,h){
  await p.selectOption('#cb247StickerMode','add');await p.fill('#cb247StickerValue','4');await p.fill('#cb247StickerReason','合成補貼紙');
  await p.check('.pick247-choice[value="synthetic-b"]');
  await h.screenshot(p,'vat247-client-batch');
- await save(p);
+ // 2026-2 is closed after 2026-1: the bulk 記帳費 ledger rule refuses, and nothing is written.
+ await p.locator('#modalRoot .modal-foot button:last-child').click();
+ await p.locator('#clientBatchError247').filter({hasText:'請先解鎖該期'}).waitFor();
+ assert.equal((await client('synthetic-b')).bookkeepingFee,2400,'customer master untouched when the period step is refused');
+ assert.deepEqual(await fee('2026-1::synthetic-b'),[2400]);
+ // Customer master only.
+ await p.uncheck('#cb247FeePeriod');await save(p);
  await toast(p,'已更新 1 位客戶資料');
- const clients=await readStore(p,'clients'),a=clients.find(c=>c.id==='synthetic-a'),b=clients.find(c=>c.id==='synthetic-b');
+ const a=await client('synthetic-a'),b=await client('synthetic-b');
  assert.equal(b.shippingPreset.type,'掛號');assert.equal(b.bookkeepingFee,3000);assert.equal(b.stickerCount,4);
  assert.equal(b.stickerHistory.at(-1).reason,'合成補貼紙');assert.equal(b.shippingSettingHistory.length,1);
  assert.equal(a.bookkeepingFee,1200);assert.notEqual(a.shippingPreset?.type,'掛號');
- const pcs=await readStore(p,'periodClients'),fee=id=>pcs.find(pc=>pc.id===id).fees.filter(f=>f.name==='記帳費').map(f=>f.amount);
- assert.deepEqual(fee('2026-1::synthetic-b'),[3000],'current period follows the bulk 記帳費 rule');
- assert.deepEqual(fee('2026-2::synthetic-b'),[2400],'closed period untouched');
- assert.deepEqual(fee('2026-1::synthetic-a'),[1200]);
+ assert.deepEqual(await fee('2026-1::synthetic-b'),[2400],'period fee only changes when asked');
+ // With the later period unlocked, the current period follows through window.vatBulk246 and the later period is relocked.
+ await p.evaluate(async()=>{
+  const db=await new Promise(resolve=>{const r=indexedDB.open('VAT_WORKBENCH_DB');r.onsuccess=()=>resolve(r.result);});
+  await new Promise((resolve,reject)=>{const tx=db.transaction('periods','readwrite'),s=tx.objectStore('periods'),q=s.get('2026-2');q.onsuccess=()=>s.put({...q.result,unlocked:true});tx.oncomplete=resolve;tx.onabort=()=>reject(tx.error);});
+  db.close();
+ });
+ await h.reload(p);await p.locator('#topPeriod').selectOption('2026-1');await nav(p,'clients');
+ await menu(p,'clientBatchMenu247','clientEdit');
+ await p.check('#cb247FeeOn');await p.fill('#cb247Fee','3500');await p.check('#cb247FeePeriod');
+ await p.check('.pick247-choice[value="synthetic-b"]');await save(p);
+ await toast(p,'本期記帳費更新 1 位');
+ assert.equal((await client('synthetic-b')).bookkeepingFee,3500);
+ assert.deepEqual(await fee('2026-1::synthetic-b'),[3500],'current period follows the bulk 記帳費 rule');
+ assert.deepEqual(await fee('2026-2::synthetic-b'),[2400],'later period fee itself untouched');
+ assert.deepEqual(await fee('2026-1::synthetic-a'),[1200]);
+ assert.equal((await readStore(p,'periods')).find(x=>x.id==='2026-2').unlocked,false,'later period relocked like the bulk path');
  // Export: a stored (uncompressed) xlsx whose sheet lists both customers.
  const raw=await h.download(p,async()=>{await p.locator('#clientBatchMenu247 > summary').click();await p.locator('#clientBatchMenu247 [data-batch247="clientExport"]').click();});
  assert.equal(raw.slice(0,2).toString('latin1'),'PK');
- const text=raw.toString('utf8');assert(text.includes('合成測試客戶甲')&&text.includes('合成測試客戶乙')&&text.includes('<v>3000</v>'));
+ const text=raw.toString('utf8');assert(text.includes('合成測試客戶甲')&&text.includes('合成測試客戶乙')&&text.includes('<v>3500</v>'));
 }
 
 async function contractsBatch(p,h){
