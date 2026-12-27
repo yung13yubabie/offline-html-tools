@@ -130,7 +130,7 @@ let count=0;const check=async(name,fn)=>{await fn();count++};
  // UI glue under a stub DOM: load-time install, renderBackup KPIs, TXT recording, merge wrappers, partial hook, print builder.
  await check('ui glue',async()=>{
   const els=new Map(),all=new Map();
-  class El{constructor(tag,id=''){this.tagName=tag;this.id=id;this.children=[];this.dataset={};this.style={};this.attrs={};this.hidden=false;this.checked=false;this.value='';this.textContent='';this.html='';this.parentElement=null;this.disabled=false;this.selectedOptions=[];this.options=[];}
+  class El{constructor(tag,id=''){this.tagName=tag;this.id=id;this.children=[];this.dataset={};this.style={};this.attrs={};this.hidden=false;this.checked=false;this.value='';this.textContent='';this.html='';this.parentElement=null;this.disabled=false;this.selectedOptions=[];this.options=[];this.classes=new Set();this.classList={toggle:(c,on)=>on?this.classes.add(c):this.classes.delete(c)};}
    get innerHTML(){return this.html}set innerHTML(v){this.html=v;for(const [,id] of String(v).matchAll(/id="([^"]+)"/g))if(!els.has('#'+id)){const e=new El('x',id);e.parentElement=this;els.set('#'+id,e)}}
    closest(){return this.parentElement||this}before(n){n.parentElement=this.parentElement;this.parentElement?.children.push(n);if(n.id)els.set('#'+n.id,n)}after(...nodes){for(const n of nodes){n.parentElement=this.parentElement;this.parentElement?.children.push(n);if(n.id)els.set('#'+n.id,n)}}
    prepend(n){this.append(n)}append(n){n.parentElement=this;this.children.push(n);if(n.id)els.set('#'+n.id,n)}setAttribute(k,v){this.attrs[k]=v}remove(){}}
@@ -176,6 +176,8 @@ let count=0;const check=async(name,fn)=>{await fn();count++};
   assert.deepEqual(copy(g.pdfLayoutBuilder212(true)),{html:'<div class="pdf-page">甲 1/2</div><div class="pdf-page">乙 2/2</div>',orientation:'portrait'});
   assert.equal(g.buildPdf(),'built');all.set('.pdf-client246:checked',[]);assert.equal(g.buildPdf(),undefined);assert.equal(toasts.at(-1),'請至少勾選一位客戶');
   assert.equal(g.pdfLayoutBuilder212(true),null);
+  g.renderPdf();const field=els.get('#pdfClient').parentElement;assert(field.classes.has('hidden'));assert.equal(els.get('#pdfClientsBox246').hidden,false);
+  els.get('#pdfClientMulti246').checked=false;g.renderPdf();assert(!field.classes.has('hidden'));assert.equal(els.get('#pdfClientsBox246').hidden,true);assert.deepEqual(copy(g.pdfLayoutBuilder212(true)),{html:'single'});
  });
 
  await check('embedded',()=>{for(const name of ['batch-ops-core.js','batch-ops-ui.js'])assert(source.includes(fs.readFileSync(path.join(root,'vat',name),'utf8').trim()),name);assert(source.includes(fs.readFileSync(path.join(root,'vat/batch-ops.css'),'utf8').trim()))});

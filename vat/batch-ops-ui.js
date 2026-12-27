@@ -181,7 +181,7 @@
  }
  function drawPdfClients246(){
   const box=$('#pdfClientsBox246');if(!box)return;const on=!!$('#pdfClientMulti246')?.checked;
-  box.hidden=!on;if(clientField)clientField.hidden=on;
+  box.hidden=!on;clientField?.classList.toggle('hidden',on);
   if(!on)return;
   const pcs=pcForPeriod($('#pdfPeriod')?.value||state.periodId),selected=new Set(ops.carrySelection(multi246.clients,pcs));
   $('#pdfClients246').innerHTML=pcs.map(pc=>`<option value="${esc(pc.id)}" data-client="${esc(pc.clientId)}">${esc(pc.snapshot?.code||'')}</option>`).join('');
