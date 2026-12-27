@@ -78,14 +78,15 @@ async function noticeRecords(p,h){
  await p.locator('#exportTemplateClearBtn').click();
  assert(plain,'synthetic data has a plain notice template');
  await p.check(`.txt-template-choice[value="${plain}"]`);await p.click('#txtSelectAllBtn');
- const before=(await readStore(p,'notifications')).length;
+ const beforeIds=new Set((await readStore(p,'notifications')).map(n=>n.id)),before=beforeIds.size;
  await h.download(p,()=>p.click('#exportTxtBtn'));
  assert.equal((await readStore(p,'notifications')).length,before,'opt-in only');
  await p.check('#txtRecordNotice246');
  await h.download(p,()=>p.click('#exportTxtBtn'));
  await p.waitForFunction(()=>[...document.querySelectorAll('.toast')].some(t=>t.textContent.includes('已發送通知')));
  const rows=await readStore(p,'notifications');
- assert(rows.length>before);assert(rows.slice(before).every(n=>n.periodId==='2026-1'&&n.merged===false&&n.templateId&&n.content));
+ // getAll returns rows in id order, so pick the new records by id rather than by position.
+ const added=rows.filter(n=>!beforeIds.has(n.id));assert(added.length>0&&rows.length===before+added.length);assert(added.every(n=>n.periodId==='2026-1'&&n.merged===false&&n.templateId&&n.content));
 }
 
 async function partialAndRestore(p,h){
@@ -101,6 +102,8 @@ async function partialAndRestore(p,h){
  await nav(p,'backup');
  await p.setInputFiles('#partialImportFile',{name:'synthetic.taxbackup',mimeType:'application/json',buffer:Buffer.from(JSON.stringify(file))});
  await p.locator('#confAllOverwrite').click();await save(p);
+ // The merge commits after the modal closes; wait for its completion toast before reading.
+ await p.waitForFunction(()=>[...document.querySelectorAll('.toast')].some(t=>t.textContent.includes('合併完成')));
  const [row]=await readStore(p,'officeRequests');
  assert.deepEqual(row.members.map(m=>[m.clientId,m.status]),[['synthetic-a','done'],['synthetic-b','done']],'other customer kept');
  assert.equal(row.revision,5);assert.equal('memberScope246' in row,false);
