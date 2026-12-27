@@ -559,6 +559,7 @@ async function vatPreviewPaperGeometry(p){
  for(const [name,flow] of Object.entries(vatContracts))await check('vat contracts '+name,()=>vatRevisionContext(p=>flow(p,vatNoticeHelpers)));
  for(const [name,flow] of Object.entries(require("./vat-settings.browser.js")))await check("vat settings "+name,()=>vatRevisionContext(p=>flow(p,vatNoticeHelpers)));
  for(const [name,flow] of Object.entries({...require("./vat-accounting-owned.browser.js"),...require("./vat-requests.browser.js")}))await check("vat requests "+name,()=>vatRevisionContext(p=>flow(p,vatNoticeHelpers)));
+ for(const [name,flow] of Object.entries(require("./vat-sumi-sync.browser.js")))await check("vat 2.46 batch billing and 墨記 import "+name,()=>vatRevisionContext(p=>flow(p,vatNoticeHelpers)));
  for(const [name,flow] of Object.entries(vatCases))await check('vat cases '+name,()=>vatRevisionContext(p=>flow(p,vatNoticeHelpers)));
  for(const [name,flow] of Object.entries(vatGlobalEditor))await check('vat global/editor '+name,()=>vatRevisionContext(p=>flow(p,vatNoticeHelpers)));
  for(const [name,flow] of Object.entries(vatOperations))await check('vat workspace '+name+' navigation and edit controls',()=>vatRevisionContext(p=>flow(p,vatNoticeHelpers)));
