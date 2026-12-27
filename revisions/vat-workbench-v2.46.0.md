@@ -31,6 +31,8 @@
 4. 本期工作的變更依期別各以一次交易儲存，經批次規則與沖銷核對，不使用合併還原或直接覆寫。每一期儲存前會重新讀取資料、再核對原值。客戶、案件與日曆記事各經原本的儲存方式：案件沿用案件引擎的版本檢查，日曆記事留下編輯紀錄。
 5. 完成後列出已套用與未套用的筆數和原因。
 
+注意：預覽只核對原值與批次規則，不重算沖銷。稅額、記帳費或其他費用的變更若會影響已結束後期的承接餘額，預覽仍顯示「可套用」，套用時該期整批不儲存，並在結果中列出原因；請先解鎖後期再匯入。
+
 可匯入的欄位：
 
 - 本期工作：`taxAmount`、`salesRevenue214`、`bookkeepingFee`（對應本期「記帳費」費用）、`fee.amount`／`fee.note`（需 `feeId`，不含記帳費）、`billingConfirmed`、`receiptStatusId`、`appointmentDate`、`receiptNote`、`plannedTaxPayDate`、`dueDateOverride`、`taxPaid`、`taxPaidDate`、`taxPaidAmount`、`carryInvoiceForward`、`priorCarryInvoiceHandled`、`notes`、`caseClosed`、`notApplicable`、`notApplicableReason`。
@@ -47,7 +49,7 @@
 - **事務所交辦**：「批次更新進度」可一次為多位客戶設定狀態及新增相同步驟（已有相同步驟不重複）。
 - **帳務**：「批次標記帳務完成」只列出無待補文件且尚未完成的客戶；已結束期別不可操作。
 - **列印**：單一客戶可改為「一次列印多位客戶」，每位客戶一頁，沿用原版面設定。
-- 測試：`tests/vat-batch-ops.cjs`（合成資料）；`tests/vat-batch-ops.browser.js` 已登錄，**尚未執行**。
+- 測試：`tests/vat-batch-ops.cjs`（合成資料）；`tests/vat-batch-ops.browser.js` 已在 GitHub Actions 的 Chromium 執行通過（見下方「資料與驗證」）。
 
 ## 資料與驗證
 
@@ -56,4 +58,6 @@
 - `python3 tools/embed-vat.py --check` 比對離線 HTML 與原始碼。
 - `tests/vat-bulk-billing.cjs` 以合成資料檢查新批次欄位、繳稅金額、期限提醒與多步驟交易。
 - `tests/vat-sumi-sync.cjs` 檢查變更檔驗證、原值核對、鎖定期別、已繳稅鎖定、本期不適用、記帳費對應、多欄位串接與惡意輸入。
-- `tests/vat-sumi-sync.browser.js` 已登錄在 `tests/browser-smoke.cjs`，本次環境沒有 Chromium，**尚未執行瀏覽器測試**，也沒有版面或視覺驗證。
+- 瀏覽器測試（合成資料）只在 GitHub Actions 的 Chromium 執行（`.github/workflows/browser-smoke.yml`）：`tests/vat-bulk-work.browser.js`（含繳納逾期確認、批次選單 9 項）、`tests/vat-sumi-sync.browser.js`（billing、paidAmounts、sumiImport）、`tests/vat-batch-ops.browser.js`（preShipBatch、accountingBatch、officeBatch、noticeRecords、partialAndRestore、printMany）與其他營業稅流程全部通過。整份 smoke 唯一失敗的是差旅工具既有的「320 寬度水平溢出」，與本版無關。
+- 第一次在 Chromium 執行時發現的問題都在測試本身：批次選單由 7 項變 9 項；繳納日期晚於期限時會先確認（測試改為接受並檢查訊息）；測試夾具的 2026-2 已結束並承接 2026-1 餘額，金額變更須先解鎖後期（測試改為先解鎖，並檢查儲存後重新鎖定）；通知模板改從 IndexedDB 讀取；通知紀錄改依 id 找新增筆；部分合併等待完成提示後再讀資料；客戶庫匯出包含夾具原有的自訂待辦。程式未因此修改。
+- 未做人工視覺檢查；截圖只由自動測試產生，未逐張檢視。
