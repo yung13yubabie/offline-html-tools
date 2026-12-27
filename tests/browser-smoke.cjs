@@ -565,6 +565,7 @@ async function vatPreviewPaperGeometry(p){
  for(const [name,flow] of Object.entries(vatOperations))await check('vat workspace '+name+' navigation and edit controls',()=>vatRevisionContext(p=>flow(p,vatNoticeHelpers)));
  for(const [name,flow] of Object.entries(require('./vat-batch-ops.browser.js')))await check('vat batch operations '+name,()=>vatRevisionContext(p=>flow(p,vatNoticeHelpers)));
  for(const [name,flow] of Object.entries(require('./vat-batch-records247.browser.js')))await check('vat 2.47 record batches '+name,()=>vatRevisionContext(p=>flow(p,vatNoticeHelpers)));
+ for(const [name,flow] of Object.entries(require('./vat-batch-misc247.browser.js')))await check('vat 2.47 batch gaps '+name,()=>vatRevisionContext(p=>flow(p,vatNoticeHelpers)));
  await check('vat today reminder layout + grouped contracts + customer jump + shared header',()=>vatRevisionContext(p=>vatToday(p,vatNoticeHelpers)));
  await check('vat candidate density, drawer and navigation',()=>vatRevisionContext(p=>vatWorkspaceCandidate(p,vatNoticeHelpers)));
  await check('vat shared workspace all 10 modules, connected routes, same-customer and draft guard',()=>vatRevisionContext(p=>vatWorkspaceSystem(p,vatNoticeHelpers)));
