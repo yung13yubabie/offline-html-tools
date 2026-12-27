@@ -1,0 +1,14 @@
+/* VAT 2.46 batch operations: the print picker stays in the page, so it must not reuse modal picker classes. */
+@media screen {
+ #pdfClientsBox246[hidden],.pdf-clients246 [hidden]{display:none!important}
+ #pdfClientsBox246{margin-top:9px;min-width:0}
+ .pdf-clients246-bar{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-block:8px}
+ .pdf-clients246{max-height:min(36vh,340px);overflow:auto;border:1px solid var(--line);border-radius:8px}
+ .pdf-clients246 label{display:flex;align-items:center;gap:10px;cursor:pointer;min-height:44px;padding:8px 12px;border-bottom:1px solid var(--line)}
+ .pdf-clients246 label:hover{background:var(--panel2)}
+ .pdf-clients246 label:has(:checked){background:var(--brand-soft)}
+ .pdf-clients246 label span{flex:1;min-width:0;overflow-wrap:anywhere}
+ .pdf-clients246 small{font-variant-numeric:tabular-nums;color:var(--muted)}
+ :is(#pdfClientsBox246,#txtRecordNotice246) input[type=checkbox],#txtRecordNotice246{width:18px;height:18px;accent-color:var(--brand);flex-shrink:0}
+ .preship-skip246{margin:6px 0 0 18px}
+}
