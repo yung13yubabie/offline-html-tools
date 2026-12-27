@@ -164,9 +164,11 @@
  const keep='__keep247';
  const keepOption='<option value="'+keep+'" selected>不變更</option>';
  const opts=pairs=>pairs.map(([v,l])=>`<option value="${esc(v)}">${esc(l)}</option>`).join('');
- actions247.clientEdit=function(){
+ actions247.clientEdit=async function(){
   if(!state.clients.length){toast('尚未建立客戶');return}
-  const baselines=clone(state.clients),period=openPeriod247(),initialRows=period?clone(pcForPeriod(period.id)):[],initialPeriod=period?clone(period):null;
+  // Baselines are the stored rows, not state.clients: loadAll reshapes clients in memory.
+  let stored;try{stored=await getAll('clients')}catch{toast('客戶資料讀取失敗，請重新整理');return}
+  const baselines=clone(stored),period=openPeriod247(),initialRows=period?clone(pcForPeriod(period.id)):[],initialPeriod=period?clone(period):null;
   const shown=new Set(shownClientIds());
   const rows=baselines.slice().sort((a,b)=>compareClient243(a.code||a.name||'',b.code||b.name||'')).map(c=>({id:c.id,title:c.name||'未命名客戶',
    sub:[c.code,c.bookkeepingFee===''||c.bookkeepingFee==null?'':'記帳費 '+money(c.bookkeepingFee),normalizeShip(c.shippingPreset||{}).type,'貼紙 '+clientStickerCount(c)].filter(Boolean).join(' · ')}));
@@ -208,7 +210,7 @@
    const patch=ops.clientPatch(raw,{couriers:state.settings.couriers||[]}),ids=picked247();
    if(!ids.length)throw Error('請至少勾選一位客戶');
    const withPeriod=patch.bookkeepingFee!==undefined&&$('#cb247FeePeriod').checked;
-   const plan=at=>clients=>ops.clientBatch({rows:clients.map(normClient247),baselines,ids,patch,at,periodId:state.periodId||'',makeId:uid,
+   const plan=at=>clients=>ops.clientBatch({rows:clients.map(normClient247),baselines:baselines.map(normClient247),ids,patch,at,periodId:state.periodId||'',makeId:uid,
     addressOf:c=>c.address||'',recipientOf:c=>contactDisplay((c.contacts||[]).find(x=>x.name||x.contact))});
    // Dry run against the stored rows first, so a stale or invalid customer stops before any period write.
    const dry=plan(nowISO())(await getAll('clients'));

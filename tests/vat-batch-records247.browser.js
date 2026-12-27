@@ -7,6 +7,10 @@ const {createLeaseEngine224}=require('../vat/lease-core.js');
 const nav=(p,id)=>p.locator('.nav-btn[data-view="'+id+'"]').click();
 async function save(p){
  await p.locator('#modalRoot .modal-foot button:last-child').click();
+ // Surface the modal's own error text instead of a bare timeout.
+ await p.waitForFunction(()=>!document.querySelector('#modalRoot .modal')||[...document.querySelectorAll('#modalRoot .notice.warn[role=alert]')].some(n=>!n.hidden&&n.textContent.trim()));
+ const error=await p.evaluate(()=>[...document.querySelectorAll('#modalRoot .notice.warn[role=alert]')].find(n=>!n.hidden&&n.textContent.trim())?.textContent||'');
+ assert.equal(error,'','batch modal error');
  await p.locator('#modalRoot .modal').waitFor({state:'detached'});
 }
 async function menu(p,id,item){
@@ -95,7 +99,6 @@ async function contractsBatch(p,h){
  // Rent review for 2026-1 (Jan–Feb): both leases, two months each.
  await menu(p,'contractBatchMenu247','rentReview');
  assert.equal(await p.locator('.rr247-choice').count(),4);
- await h.screenshot(p,'vat247-rent-review');
  await p.check('#rr247All');await p.click('[data-rr247-action="match"]');
  await toast(p,'已核對 4 月');
  stored=await readStore(p,'contracts');
