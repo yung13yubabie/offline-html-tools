@@ -53,7 +53,7 @@ function createVATBulkPolicy215(){
    try{if(input.action==='date'){
     const clear=input.allowBlank===true&&entry.value==='';if(!clear&&!validDate(entry.value))throw new Error((next.snapshot?.name||'此客戶')+' 請填寫有效日期');
     if((next[input.dateField]||'')===entry.value)continue;
-    if(input.dateField==='appointmentDate'&&next.appointmentDate&&entry.value)next.scheduleHistory=(next.scheduleHistory||[]).concat({oldDate:next.appointmentDate,newDate:entry.value,changedAt:at,reason:'批次登記'});
+    if(input.dateField==='appointmentDate'&&next.appointmentDate&&entry.value)next.scheduleHistory=(next.scheduleHistory||[]).concat({oldDate:next.appointmentDate,newDate:entry.value,changedAt:at,reason:typeof input.historyReason==='string'&&input.historyReason.length<=40?input.historyReason:'批次登記'});
     next[input.dateField]=entry.value;
    }else if(input.action==='tax'){
     const value=input.allowBlank===true&&blank(entry.value)?'':amount(entry.value);if(value===''?!hasTax(next):hasTax(next)&&amount(next.taxAmount)===value)continue;

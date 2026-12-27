@@ -82,7 +82,7 @@ function createVATSumiSync246(options){
   [...fees.entries()].forEach(([feeId,list],k)=>{const entry={pcId:pc.id,feeId};for(const r of list)entry[r.field==='fee.amount'?'amount':'note']=r.new===''&&r.field==='fee.amount'?'':String(r.new);units.push({rows:list,order:13,sig:'feeEdit#'+k,step:{action:'feeEdit',entries:[entry]}})});
   simple('billingConfirmed',{action:'confirm',entries:[{pcId:pc.id,value:by('billingConfirmed')[0]?.new}]});
   simple('receiptStatusId',{action:'receipt',field:'receiptStatusId',entries:[{pcId:pc.id,value:by('receiptStatusId')[0]?.new}]});
-  for(const f of ['appointmentDate','plannedTaxPayDate'])simple(f,{action:'date',dateField:f,allowBlank:true,entries:[{pcId:pc.id,value:by(f)[0]?.new}]});
+  for(const f of ['appointmentDate','plannedTaxPayDate'])simple(f,{action:'date',dateField:f,allowBlank:true,historyReason:'墨記匯入',entries:[{pcId:pc.id,value:by(f)[0]?.new}]});
   for(const [f,action] of [['receiptNote','receipt'],['notes','notes']])for(const r of by(f))units.push({rows:[r],order:FIELDS.periodClients[f].order,sig:f+(r.new===''?':clear':':replace'),step:{action,field:f,mode:r.new===''?'clear':'replace',entries:[{pcId:pc.id,value:r.new}]}});
   simple('dueDateOverride',{action:'due',entries:[{pcId:pc.id,value:by('dueDateOverride')[0]?.new}]});
   for(const f of ['carryInvoiceForward','priorCarryInvoiceHandled'])simple(f,{action:'carry',field:f,entries:[{pcId:pc.id,value:by(f)[0]?.new}]});
