@@ -72,7 +72,10 @@ async function officeBatch(p,h){
 async function noticeRecords(p,h){
  await nav(p,'templates');await p.click('[data-template-tab=export]');
  // A plain template: collection and missing-document notices have their own eligibility rules.
- const plain=await p.evaluate(()=>[...document.querySelectorAll('.txt-template-choice')].map(n=>n.value).find(id=>{const t=templateById(id);return t&&t.typeId!==COLLECTION_TYPE211&&t.typeId!==ACCOUNT_MISSING_TYPE}));
+ // The app's functions live inside its IIFE, so read templates from IndexedDB ('collectionTomorrow211' and 'accountingMissing' are the special types).
+ const templates=new Map((await readStore(p,'templates')).map(t=>[t.id,t]));
+ const choices=await p.locator('.txt-template-choice').evaluateAll(ns=>ns.map(n=>n.value)),plain=choices.includes('firstBilling')?'firstBilling':choices.find(id=>{const t=templates.get(id);return t&&t.typeId!=='collectionTomorrow211'&&t.typeId!=='accountingMissing'});
+ await p.locator('#exportTemplateClearBtn').click();
  assert(plain,'synthetic data has a plain notice template');
  await p.check(`.txt-template-choice[value="${plain}"]`);await p.click('#txtSelectAllBtn');
  const before=(await readStore(p,'notifications')).length;
@@ -91,7 +94,7 @@ async function partialAndRestore(p,h){
  assert.match(await p.innerText('#backupSummary'),/事務所交辦 1/);assert.match(await p.innerText('#backupSummary'),/年度利率 1/);
  await p.selectOption('#partialScope','clients');
  const raw=await h.download(p,()=>p.click('#partialExportBtn')),file=JSON.parse(raw.toString('utf8'));
- assert.equal(file.data.officeRequests[0].memberScope246,'partial');assert.deepEqual(file.data.workTasks.map(t=>t.id),['task-synthetic']);
+ assert.equal(file.data.officeRequests[0].memberScope246,'partial');assert.deepEqual(file.data.workTasks.map(t=>t.id).sort(),['synthetic-task','task-synthetic'],'both synthetic-a tasks (fixture and seeded) are exported');assert(file.data.workTasks.every(t=>file.data.clients.some(c=>c.id===t.clientId)),'only tasks of exported clients');
  // Change one member locally, then merge a partial file that only carries synthetic-a.
  file.data.officeRequests[0].members=file.data.officeRequests[0].members.filter(m=>m.clientId==='synthetic-a').map(m=>({...m,status:'done'}));
  await seed(p,h,{office:[request([{clientId:'synthetic-a',status:'doing',steps:[]},{clientId:'synthetic-b',status:'done',steps:[]}],{revision:4})]});

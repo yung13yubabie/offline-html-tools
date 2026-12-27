@@ -3,6 +3,9 @@
 const assert=require('node:assert/strict');
 const a='2026-1::synthetic-a',b='2026-1::synthetic-b';
 async function records(p,store='periodClients'){return p.evaluate(async store=>{const db=await new Promise((resolve,reject)=>{const r=indexedDB.open('VAT_WORKBENCH_DB');r.onsuccess=()=>resolve(r.result);r.onerror=()=>reject(r.error)});try{return await new Promise((resolve,reject)=>{const r=db.transaction(store).objectStore(store).getAll();r.onsuccess=()=>resolve(r.result);r.onerror=()=>reject(r.error)})}finally{db.close()}},store)}
+async function patch(p,store,changes){await p.evaluate(async({store,changes})=>{const db=await new Promise((resolve,reject)=>{const r=indexedDB.open('VAT_WORKBENCH_DB');r.onsuccess=()=>resolve(r.result);r.onerror=()=>reject(r.error)});await new Promise((resolve,reject)=>{const tx=db.transaction(store,'readwrite'),s=tx.objectStore(store);for(const change of changes){const r=s.get(change.id);r.onsuccess=()=>s.put({...r.result,...change})}tx.oncomplete=resolve;tx.onerror=()=>reject(tx.error);tx.onabort=()=>reject(tx.error)});db.close()},{store,changes})}
+// The fixture's 2026-2 is 已結束 and receives 2026-1 balances, so a money change in 2026-1 needs 2026-2 unlocked first (commitBulk relocks it).
+const unlockLater=p=>patch(p,'periods',[{id:'2026-2',unlocked:true}]);
 const record=async(p,id,store='periodClients')=>(await records(p,store)).find(x=>x.id===id);
 async function openBatch(p,action,form){await p.locator('.nav-btn[data-view="work"]').click();await p.locator('#bulkWork215 > summary').click();await p.locator('#bulkWork215 [data-bulk-work215="'+action+'"]').click();await p.locator(form).waitFor()}
 const billingRow=(p,id)=>p.locator('#bulkBillingRows246 tr[data-pcid="'+id+'"]');
@@ -15,11 +18,11 @@ async function billing(p){
  await saveBilling(p);
  assert.equal((await record(p,a)).salesRevenue214,120000);assert.equal((await record(p,b)).salesRevenue214,0,'zero is stored, not blank');
  await openBatch(p,'billing','#bulkBillingForm246');await p.locator('#bulkBillingField246').selectOption('bookkeepingFee');
- await billingRow(p,b).locator('[data-billing246="value"]').fill('2500');await saveBilling(p);
+ await billingRow(p,b).locator('[data-billing246="value"]').fill('2500');await unlockLater(p);await saveBilling(p);assert.equal((await record(p,'2026-2','periods')).unlocked,false,'later closed period relocked after the ledger refresh');
  const book=(await record(p,b)).fees.filter(f=>f.name==='記帳費');assert.equal(book.length,1);assert.equal(book[0].amount,2500);assert.equal(book[0].id,'2026-1-fee-synthetic-b','existing fee id kept');
  await openBatch(p,'billing','#bulkBillingForm246');await p.locator('#bulkBillingField246').selectOption('feeAdd');
  await p.locator('#bulkBillingFeeName246').fill('暫繳稅款');await p.locator('#bulkBillingCommonValue246').fill('2000');
- await p.locator('#bulkBillingSelect246').click();await saveBilling(p);
+ await p.locator('#bulkBillingSelect246').click();await unlockLater(p);await saveBilling(p);
  for(const id of [a,b]){const pc=await record(p,id),fee=pc.fees.at(-1);assert.equal(fee.name,'暫繳稅款');assert.equal(fee.amount,2000);assert.equal(fee.payableLinkType,'暫繳稅款');assert((pc.payableItems||[]).some(x=>x.linkedFeeId===fee.id),'linked payable created like the single editor')}
  await openBatch(p,'schedule','#bulkBillingForm246');assert.equal(await p.locator('#bulkBillingField246').inputValue(),'dueDateOverride');
  await billingRow(p,a).locator('[data-billing246="value"]').fill('2026-03-20');await saveBilling(p);assert.equal((await record(p,a)).dueDateOverride,'2026-03-20');
@@ -43,11 +46,14 @@ async function paidAmounts(p){
 }
 async function sumiImport(p,h){
  const before=await record(p,a),client=await record(p,'synthetic-a','clients');
+ // An earlier, still-locked period for the 「不可套用」 row; 2026-2 is unlocked so the 2026-1 tax change can refresh its carried balance.
+ await p.evaluate(async()=>{const db=await new Promise((resolve,reject)=>{const r=indexedDB.open('VAT_WORKBENCH_DB');r.onsuccess=()=>resolve(r.result);r.onerror=()=>reject(r.error)});await new Promise((resolve,reject)=>{const tx=db.transaction(['periods','periodClients'],'readwrite'),pcs=tx.objectStore('periodClients'),r=pcs.get('2026-1::synthetic-a');r.onsuccess=()=>{tx.objectStore('periods').put({id:'2025-6',year:2025,slot:6,status:'已結束',unlocked:false,latestRemitDate:'2026-01-10',latestDispatchDate:'',dueDate:'2026-01-15'});pcs.put({...r.result,id:'2025-6::synthetic-a',periodId:'2025-6',taxAmount:0,fees:[],payments:[],payableItems:[],accountingMissingDocs:[],accountingReturnItems:[],carryInvoiceForward:false,openingSnapshot210:[]})};tx.oncomplete=resolve;tx.onerror=()=>reject(tx.error);tx.onabort=()=>reject(tx.error)});db.close()});
+ await unlockLater(p);await h.reload(p);
  const changes=[
   {store:'periodClients',id:a,field:'taxAmount',old:500,new:650,label:'稅額'},
   {store:'periodClients',id:a,field:'notes',old:before.notes,new:'合成：墨記補充',label:'本期補充事項'},
   {store:'periodClients',id:b,field:'taxAmount',old:999,new:1,label:'稅額'},
-  {store:'periodClients',id:'2026-2::synthetic-a',field:'notes',old:before.notes,new:'鎖定期別',label:'本期補充事項'},
+  {store:'periodClients',id:'2025-6::synthetic-a',field:'notes',old:before.notes,new:'鎖定期別',label:'本期補充事項'},
   {store:'clients',id:'synthetic-a',field:'note',old:client.note||'',new:'合成客戶備註',label:'客戶備註'},
   {store:'calendarNotes',id:'synthetic-calendar',field:'content',old:'合成日曆記事',new:'合成日曆記事（墨記）',label:'記事內容'}
  ];
@@ -64,7 +70,7 @@ async function sumiImport(p,h){
  const after=await record(p,a);assert.equal(after.taxAmount,650);assert.equal(after.notes,'合成：墨記補充');assert.equal((await record(p,b)).taxAmount,500,'stale row not applied');
  assert.equal((await record(p,'synthetic-a','clients')).note,'合成客戶備註');assert.equal((await record(p,'synthetic-calendar','calendarNotes')).content,'合成日曆記事（墨記）');
  assert((await records(p,'calendarHistory')).some(x=>x.noteId==='synthetic-calendar'&&x.action==='編輯'));
- assert.deepEqual(after.openingSnapshot210!==undefined,true,'ledger snapshot refreshed through commitBulk');
+ assert.deepEqual(after.openingSnapshot210!==undefined,true,'ledger snapshot refreshed through commitBulk');assert.equal((await record(p,'2025-6::synthetic-a')).notes,before.notes,'locked period untouched');assert.equal((await record(p,'2026-2','periods')).unlocked,false,'later period relocked');
  await p.locator('#modalRoot [data-close]').click();
 }
 module.exports={billing,paidAmounts,sumiImport};
