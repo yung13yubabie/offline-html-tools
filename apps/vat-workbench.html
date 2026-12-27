@@ -12949,7 +12949,7 @@ if(typeof module!=='undefined'&&module.exports)module.exports={createVATBatchMis
  };
 
  /* 5. 法定利率: load the chosen year, list saved years, delete an older year. */
- const law247={shown:null,edited:false};
+ const law247={shown:null,edited:false,html:null};
  const lawFields247=['lawInterest','lawDays','lawPct','lawMax','lawPeriod'];
  function fillLaw247(law){
   $('#lawInterest').value=law.interest??'';$('#lawDays').value=law.lateEveryDays??3;$('#lawPct').value=law.latePct??1;
@@ -12959,9 +12959,11 @@ if(typeof module!=='undefined'&&module.exports)module.exports={createVATBatchMis
   const box=$('#lawYears247');if(!box)return;
   const year=Number($('#lawYear').value),rows=core.lawYears(state.laws,year),savedYear=rows.some(r=>r.year===year);
   $('#lawYearHint247').textContent=!year?'':savedYear?`正在編輯已儲存的 ${year} 年度`:`${year} 年度尚未儲存；儲存設定後以目前欄位新增`;
-  box.innerHTML=rows.length?`<div class="law-head247"><strong>已儲存年度</strong><small class="muted">點年度載入；最新年度與編輯中的年度不能刪除。未設定的年度會沿用最新年度。</small></div>
+  // Re-render only on change: a blur-triggered change must not replace the button being clicked.
+  const html=rows.length?`<div class="law-head247"><strong>已儲存年度</strong><small class="muted">點年度載入；最新年度與編輯中的年度不能刪除。未設定的年度會沿用最新年度。</small></div>
    <ul>${rows.map(r=>`<li><button type="button" class="btn small${r.current?' active':''}" data-law-load247="${r.year}" aria-pressed="${r.current}">${r.year}</button>
     <span>利率 ${esc(r.interest??'—')}%</span>${r.deletable?`<button type="button" class="btn small danger" data-law-delete247="${esc(r.id)}" data-law-year247="${r.year}" aria-label="刪除 ${r.year} 年度">刪除</button>`:`<small class="muted">${r.latest?'最新年度':'編輯中'}</small>`}</li>`).join('')}</ul>`:'<p class="small muted">尚未儲存任何年度。</p>';
+  if(law247.html!==html){box.innerHTML=html;law247.html=html;}
  }
  function mountLaw247(){
   const year=$('#lawYear');if(!year||year.dataset.law247)return;year.dataset.law247='1';
