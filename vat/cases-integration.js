@@ -51,8 +51,6 @@ writeBatch210=function(ops,options={}){
 };
 const deleteBeforeRecords220=del;
 del=function(store,id){return store==='clients'?writeBatch210([{store,action:'delete',id}]):deleteBeforeRecords220(store,id);};
-const clearBeforeRecords220=clearStore;
-clearStore=function(store){return recordReferenceStores220.includes(store)?writeBatch210([{store,action:'clear'}]):clearBeforeRecords220(store);};
 const backupReferencesBefore220=validateBackupReferences211;
 validateBackupReferences211=function(data){
  backupReferencesBefore220(data);
