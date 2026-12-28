@@ -1,0 +1,38 @@
+/* VAT 2.48: one slip allocated to several payments; batch contract renewal. */
+@media screen {
+ .lease-alloc248 [hidden],.renew248-table [hidden]{display:none!important}
+ .lease-alloc248{min-width:0;overflow-wrap:anywhere}
+ .lease-alloc-tools248,.renew248-tools,.renew248-defaults{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;margin:10px 0}
+ .lease-alloc-tools248 label,.renew248-tools label{display:flex;align-items:center;gap:6px}
+ :is(.lease-alloc248,.renew248-modal) input[type=checkbox]{width:18px;height:18px;accent-color:var(--brand);flex-shrink:0}
+ .lease-alloc-rows248,.renew248-table{max-height:min(46vh,420px);overflow:auto;border:1px solid var(--line);border-radius:8px}
+ .lease-alloc-row248{display:grid;grid-template-columns:28px minmax(8rem,1.4fr) minmax(5rem,.8fr) minmax(6rem,1fr) minmax(7rem,1fr);gap:8px 12px;align-items:center;padding:8px 12px;border-bottom:1px solid var(--line);font-variant-numeric:tabular-nums}
+ .lease-alloc-row248:last-child{border-bottom:0}
+ .lease-alloc-row248>div{display:grid;gap:2px;min-width:0}
+ .lease-alloc-row248 small{color:var(--muted)}
+ .lease-alloc-row248:has(:checked){background:var(--brand-soft)}
+ .lease-alloc-row248.is-locked248{opacity:.72}
+ .lease-alloc-head248{position:sticky;top:0;z-index:1;background:var(--panel2);font-size:.86em;color:var(--muted)}
+ .lease-alloc-row248 .input{width:100%;min-width:0}
+ .lease-alloc-summary248{margin:8px 0;font-variant-numeric:tabular-nums}
+ .lease-alloc-summary248[data-state248=ok]{color:var(--green,#1a7f37);font-weight:600}
+ .lease-alloc-summary248[data-state248=diff]{color:var(--muted)}
+ .renew248-defaults .field{min-width:min(12rem,100%)}
+ .renew248-defaults .input[type=search]{flex:1 1 12rem;min-width:0}
+ .renew248-row{display:grid;grid-template-columns:28px minmax(10rem,2fr) minmax(6rem,.8fr) minmax(8rem,1fr) minmax(7rem,1fr);gap:8px 12px;align-items:center;padding:8px 12px;border-bottom:1px solid var(--line);font-variant-numeric:tabular-nums}
+ .renew248-row:last-of-type{border-bottom:0}
+ .renew248-row:has(.renew248-pick:checked){background:var(--brand-soft)}
+ .renew248-row .field{margin:0;min-width:0}
+ .renew248-row .input{width:100%;min-width:0}
+ .renew248-name{display:grid;gap:2px;min-width:0}
+ .renew248-name small{color:var(--muted)}
+ .renew248-head{position:sticky;top:0;z-index:1;background:var(--panel2);font-size:.86em;color:var(--muted)}
+ .renew248-skipped{margin-top:12px}
+ .renew248-skipped ul{margin:8px 0 0;padding-left:1.2em;display:grid;gap:4px}
+ @media (max-width:720px){
+  .lease-alloc-row248,.renew248-row{grid-template-columns:28px 1fr 1fr}
+  .lease-alloc-row248>:nth-child(n+3),.renew248-row>:nth-child(n+3){grid-column:2 / -1}
+  .lease-alloc-head248,.renew248-head{display:none}
+  :is(.lease-alloc-row248,.renew248-row) [data-label248]::before{content:attr(data-label248);display:block;font-size:.8em;color:var(--muted)}
+ }
+}

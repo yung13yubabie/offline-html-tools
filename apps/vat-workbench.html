@@ -2616,6 +2616,44 @@ body:has(#modalRoot.show .cases-modal219) #toastWrap{z-index:90;pointer-events:n
 @media (prefers-reduced-motion: no-preference) {
  .choices247 label{transition:background-color .12s ease}
 }
+/* VAT 2.48: one slip allocated to several payments; batch contract renewal. */
+@media screen {
+ .lease-alloc248 [hidden],.renew248-table [hidden]{display:none!important}
+ .lease-alloc248{min-width:0;overflow-wrap:anywhere}
+ .lease-alloc-tools248,.renew248-tools,.renew248-defaults{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;margin:10px 0}
+ .lease-alloc-tools248 label,.renew248-tools label{display:flex;align-items:center;gap:6px}
+ :is(.lease-alloc248,.renew248-modal) input[type=checkbox]{width:18px;height:18px;accent-color:var(--brand);flex-shrink:0}
+ .lease-alloc-rows248,.renew248-table{max-height:min(46vh,420px);overflow:auto;border:1px solid var(--line);border-radius:8px}
+ .lease-alloc-row248{display:grid;grid-template-columns:28px minmax(8rem,1.4fr) minmax(5rem,.8fr) minmax(6rem,1fr) minmax(7rem,1fr);gap:8px 12px;align-items:center;padding:8px 12px;border-bottom:1px solid var(--line);font-variant-numeric:tabular-nums}
+ .lease-alloc-row248:last-child{border-bottom:0}
+ .lease-alloc-row248>div{display:grid;gap:2px;min-width:0}
+ .lease-alloc-row248 small{color:var(--muted)}
+ .lease-alloc-row248:has(:checked){background:var(--brand-soft)}
+ .lease-alloc-row248.is-locked248{opacity:.72}
+ .lease-alloc-head248{position:sticky;top:0;z-index:1;background:var(--panel2);font-size:.86em;color:var(--muted)}
+ .lease-alloc-row248 .input{width:100%;min-width:0}
+ .lease-alloc-summary248{margin:8px 0;font-variant-numeric:tabular-nums}
+ .lease-alloc-summary248[data-state248=ok]{color:var(--green,#1a7f37);font-weight:600}
+ .lease-alloc-summary248[data-state248=diff]{color:var(--muted)}
+ .renew248-defaults .field{min-width:min(12rem,100%)}
+ .renew248-defaults .input[type=search]{flex:1 1 12rem;min-width:0}
+ .renew248-row{display:grid;grid-template-columns:28px minmax(10rem,2fr) minmax(6rem,.8fr) minmax(8rem,1fr) minmax(7rem,1fr);gap:8px 12px;align-items:center;padding:8px 12px;border-bottom:1px solid var(--line);font-variant-numeric:tabular-nums}
+ .renew248-row:last-of-type{border-bottom:0}
+ .renew248-row:has(.renew248-pick:checked){background:var(--brand-soft)}
+ .renew248-row .field{margin:0;min-width:0}
+ .renew248-row .input{width:100%;min-width:0}
+ .renew248-name{display:grid;gap:2px;min-width:0}
+ .renew248-name small{color:var(--muted)}
+ .renew248-head{position:sticky;top:0;z-index:1;background:var(--panel2);font-size:.86em;color:var(--muted)}
+ .renew248-skipped{margin-top:12px}
+ .renew248-skipped ul{margin:8px 0 0;padding-left:1.2em;display:grid;gap:4px}
+ @media (max-width:720px){
+  .lease-alloc-row248,.renew248-row{grid-template-columns:28px 1fr 1fr}
+  .lease-alloc-row248>:nth-child(n+3),.renew248-row>:nth-child(n+3){grid-column:2 / -1}
+  .lease-alloc-head248,.renew248-head{display:none}
+  :is(.lease-alloc-row248,.renew248-row) [data-label248]::before{content:attr(data-label248);display:block;font-size:.8em;color:var(--muted)}
+ }
+}
 /* VAT 2.47 UI refresh: one token layer, purposeful motion, consistent controls.
  * Appended LAST so it wins over earlier layers without changing ids, classes or behaviour.
  * Screen only: paper/print styles stay untouched. No web fonts, no network resources.
@@ -10190,7 +10228,7 @@ function mountIndividualLease238(baseline){
   const ids=new Set([...lists[part].querySelectorAll('[data-pay-select240]:checked')].map(b=>b.dataset.paySelect240));if(!ids.size)return;
   const key=docKey(part),actual=actualKey(part);
   const eligible=rows.filter(r=>ids.has(r.id)&& (action!=='check'||r[key]?.amount!=null));
-  if(action==='check'&&!eligible.length){toast('請先逐筆輸入已核實的單據歸屬金額');return;}
+  if(action==='check'&&!eligible.length){toast('請先逐筆輸入已核實的單據歸屬金額，或用「一張單據分配」');return;}
   const message={actual:'僅補入'+partName(part)+'的空白實扣金額，須已核實；不更動另一項、不標記已繳納。',check:'確認所選 '+eligible.length+' 筆已填單據金額的紀錄？未填者略過；不代表申報繳納完成。',missing:'將所選標記為缺單，保留曾輸入的金額。',clear:'清除此項所選單據資料？保留實際給付及實扣，另一項不變。'}[action];
   if(!window.confirm(message))return;
   const idSet=new Set(eligible.map(r=>r.id));
@@ -10226,7 +10264,10 @@ function mountIndividualLease238(baseline){
    const [y,m]=localDate().split('-').map(Number);
    return {start:localDate(new Date(y,m-1,1)),end:localDate(new Date(y,m,0))};
   },
-  snapshot:()=>JSON.stringify([rows,dirtyEditor()?snapshot():'',dirtyDoc()?docSnapshot():'',!planEditor.hidden?[...planEditor.querySelectorAll('input,select')].map(n=>n.value):'']),collect};
+  snapshot:()=>JSON.stringify([rows,dirtyEditor()?snapshot():'',dirtyDoc()?docSnapshot():'',!planEditor.hidden?[...planEditor.querySelectorAll('input,select')].map(n=>n.value):'']),collect,
+  // 2.48 one-slip allocation (withholding-alloc248.js) reads and replaces the in-memory rows; saved with the contract.
+  host248:{rows:()=>clone(rows),busy:()=>!editor.hidden||!docEditor.hidden||!planEditor.hidden,selected:part=>[...selected[part]],
+   apply(next){rows=leaseWithholding238.normalize(next);clearSelections();render();}}};
 }
 
 /* Create every row under one customer in a single contract transaction. */
@@ -13965,6 +14006,445 @@ if(typeof module!=='undefined'&&module.exports)module.exports={createVATBatchMis
 
  const wireBefore247=wire;
  wire=function(...args){const result=wireBefore247.apply(this,args);hookReceiptRemoval247();mountLaw247();return result;};
+})();
+
+/* VAT 2.48: one withholding slip (扣繳繳款書) or one 二代健保 slip allocated to several payments of ONE contract.
+   Pure logic. Amounts are integer cents. Each payment gets the same document fields the single
+   "單據" editor (applyDoc in lease-withholding-ui.js) writes: {status,amount,date,reference}. */
+function createWithholdingAlloc248(){
+ const withholding=(typeof module!=='undefined'&&module.exports
+  ?require('./lease-withholding-core.js').createLeaseWithholding238:createLeaseWithholding238)();
+ const parts={tax:{key:'taxDocument',label:'租賃所得扣繳'},nhi:{key:'nhiDocument',label:'二代健保補充保費'}};
+ const maxAmount=999_999_999_999;
+ const money=value=>Number.isSafeInteger(value)&&value>=0&&value<=maxAmount;
+ const fail=message=>{throw Error(message);};
+ const part=name=>parts[name]||fail('請選擇單據種類');
+ // Expected amount for this document type, exactly as the review table shows it (calculate()[part]).
+ const expected=(row,name)=>{part(name);return withholding.calculate(row)[name];};
+ const hasDocument=(row,name)=>!!row[part(name).key];
+ // Default allocation: each payment's expected amount for this document type.
+ function defaults(rows,ids,name){
+  const byId=new Map(rows.map(row=>[row.id,row]));
+  return ids.map(id=>{const row=byId.get(id)||fail('給付已不存在，請重新選擇');return {id,amount:expected(row,name)};});
+ }
+ const sum=list=>list.reduce((n,item)=>n+item.amount,0);
+ // Difference shown under the table: slip total minus allocated sum (0 = ready to save).
+ function difference(total,allocations){
+  if(!money(total))return null;
+  if(allocations.some(item=>!money(item.amount)))return null;
+  return total-sum(allocations);
+ }
+ // Put the whole difference on one row (the last by default), refusing to go below zero.
+ function settleDifference(total,allocations,index=allocations.length-1){
+  const diff=difference(total,allocations);
+  if(diff===null)fail('請先核對單據總額與各筆分配金額');
+  if(!allocations[index])fail('沒有可調整的分配列');
+  const next=allocations.map(item=>({...item}));
+  const amount=next[index].amount+diff;
+  if(amount<0)fail('差額大於該筆分配金額，請逐筆調整');
+  next[index].amount=amount;
+  return next;
+ }
+ // Validate everything and return the next payment rows (normalized), or throw with a readable reason.
+ function plan({rows,part:name,total,date='',reference='',allocations,replace=false,status='checked'}){
+  const {key,label}=part(name);
+  if(!['pending','checked'].includes(status))fail('單據狀態無效');
+  if(!money(total)||total===0)fail('請輸入大於 0 的單據總額');
+  if(typeof date!=='string'||typeof reference!=='string')fail('單據日期或編號格式錯誤');
+  if(!Array.isArray(allocations)||allocations.length<1)fail('請至少選擇一筆給付');
+  if(allocations.length<2)fail('一張單據分配至少需要兩筆給付；單筆請使用該列的「單據」');
+  const byId=new Map(rows.map(row=>[row.id,row])),seen=new Set();
+  allocations.forEach((item,index)=>{
+   const row=byId.get(item?.id);
+   if(!row)fail('第 '+(index+1)+' 筆給付已不存在，請重新選擇');
+   if(seen.has(item.id))fail('同一筆給付不可重複分配');
+   seen.add(item.id);
+   if(!money(item.amount))fail(row.date+' 的分配金額無效');
+   if(item.amount===0)fail(row.date+' 的分配金額為 0，請取消勾選該筆');
+   if(hasDocument(row,name)&&!replace)fail(row.date+' 已有'+label+'單據紀錄；如要以這張單據取代，請勾選「取代既有單據」');
+  });
+  const allocated=sum(allocations);
+  if(allocated!==total)fail('分配合計與單據總額不符，差 '+((total-allocated)/100).toLocaleString('zh-TW',{minimumFractionDigits:0,maximumFractionDigits:2})+' 元');
+  const amounts=new Map(allocations.map(item=>[item.id,item.amount]));
+  // Same object shape as applyDoc: {status,amount,date,reference}; normalize() validates date and reference length.
+  const next=withholding.normalize(rows.map(row=>amounts.has(row.id)?{...row,[key]:{status,amount:amounts.get(row.id),date,reference}}:row));
+  return {rows:next,count:allocations.length,replaced:allocations.filter(item=>hasDocument(byId.get(item.id),name)).length};
+ }
+ return {parts,expected,hasDocument,defaults,difference,settleDifference,plan};
+}
+if(typeof module!=='undefined'&&module.exports)module.exports={createWithholdingAlloc248};
+
+/* VAT 2.48: 一張單據分配到多筆給付 inside one individual-lessor contract's 逐期扣繳核對.
+   The allocation edits the same in-memory payment rows as the per-row 單據 editor and is written
+   with the contract (one writeContract220 save), exactly like applyDoc. Only within one contract:
+   payments of other contracts (another 據點 of the same lessor) are not reachable from here. */
+(function(){
+ const alloc=createWithholdingAlloc248();
+ const money=value=>value==null?'—':leaseMoney224(value);
+ const format=value=>leaseEngine224.format(value);
+ const kindLabel={tax:'租賃所得扣繳繳款書',nhi:'二代健保補充保費繳款單'};
+ const statusLabel={pending:'待核對',checked:'已核對',missing:'缺單'};
+ function section(){
+  return `<section id="leaseAlloc248" class="lease-document-editor240 lease-alloc248" hidden aria-labelledby="leaseAllocTitle248">
+   <h4 id="leaseAllocTitle248">一張單據分配到多筆給付</h4>
+   <p class="small muted">一張繳款書或繳款單涵蓋多筆給付時使用：總額、日期與編號只填一次，勾選涵蓋的給付後依各筆應扣預填，可逐筆修改；合計須等於單據總額才可套用。僅限本合約，儲存合約後生效。</p>
+   <div class="lease-document-fields240">
+    <label class="field">單據種類<select id="leaseAllocPart248" class="select">${Object.entries(kindLabel).map(([value,label])=>`<option value="${value}">${label}</option>`).join('')}</select></label>
+    <label class="field">單據總額（元）<input id="leaseAllocTotal248" class="input" inputmode="decimal" autocomplete="off"></label>
+    <label class="field">單據日期（選填）<input id="leaseAllocDate248" class="input" type="date"></label>
+    <label class="field">單據編號／備註（選填）<input id="leaseAllocRef248" class="input" maxlength="120"></label>
+   </div>
+   <div class="lease-alloc-tools248">
+    <label><input type="checkbox" id="leaseAllocAll248"> 全選可分配</label>
+    <label><input type="checkbox" id="leaseAllocReplace248"> 取代既有單據</label>
+    <button type="button" class="btn small" id="leaseAllocDefault248">依應扣重新預填</button>
+    <button type="button" class="btn small" id="leaseAllocSettle248">差額併入最後一筆</button>
+   </div>
+   <div id="leaseAllocRows248" class="lease-alloc-rows248" role="table" aria-label="單據分配"></div>
+   <p id="leaseAllocSummary248" class="lease-alloc-summary248" role="status" aria-live="polite"></p>
+   <p class="notice warn" id="leaseAllocError248" role="alert" tabindex="-1" hidden></p>
+   <div class="lease-document-actions240"><button class="btn ghost" id="leaseAllocCancel248" type="button">取消</button><button class="btn" id="leaseAllocPending248" type="button">套用待核對</button><button class="btn primary" id="leaseAllocCheck248" type="button">確認單據</button></div>
+  </section>`;
+ }
+ function attach(api){
+  const root=$('#leaseIndividualReview238'),host=api?.host248;
+  if(!root||!host||$('#leaseAlloc248'))return api;
+  $('#leaseDocumentEditor240').insertAdjacentHTML('afterend',section());
+  for(const part of ['tax','nhi']){
+   const buttons=root.querySelector(`[data-review-part240="${part}"] .lease-review-buttons240`);
+   buttons?.insertAdjacentHTML('afterbegin',`<button class="btn small" type="button" data-alloc248="${part}" title="一張單據涵蓋多筆給付時，一次分配">一張單據分配</button>`);
+  }
+  const box=$('#leaseAlloc248'),list=$('#leaseAllocRows248'),error=$('#leaseAllocError248');
+  const get=key=>$('#leaseAlloc'+key+'248');
+  let part='tax',rows=[],chosen=new Set(),amounts=new Map(),initial='';
+  const others=()=>[...root.querySelectorAll('.lease-individual-main240 > *, .lease-individual-period240, .lease-individual-heading240')].filter(n=>n!==box);
+  const snapshot=()=>JSON.stringify([part,get('Total').value,get('Date').value,get('Ref').value,get('Replace').checked,[...chosen].sort(),[...amounts].sort()]);
+  const dirty=()=>!box.hidden&&snapshot()!==initial;
+  const prefill=id=>{const row=rows.find(r=>r.id===id);amounts.set(id,format(alloc.expected(row,part)));};
+  function read(){
+   // Returns {total, allocations} in cents; throws with the field to fix.
+   let total;
+   try{total=leaseEngine224.amount(get('Total').value);}catch{throw Error('請核對單據總額格式（最多兩位小數）');}
+   if(total===null)throw Error('請輸入單據總額');
+   const allocations=rows.filter(r=>chosen.has(r.id)).map(r=>{
+    let amount;
+    try{amount=leaseEngine224.amount(amounts.get(r.id)||'');}catch{throw Error(fmtDate(r.date)+' 的分配金額格式錯誤');}
+    if(amount===null)throw Error(fmtDate(r.date)+' 尚未填寫分配金額');
+    return {id:r.id,amount};
+   });
+   return {total,allocations};
+  }
+  function summary(){
+   const out=get('Summary'),count=chosen.size;
+   let total=null,sum=0,bad=false;
+   try{total=leaseEngine224.amount(get('Total').value);}catch{bad=true;}
+   for(const id of chosen){try{const v=leaseEngine224.amount(amounts.get(id)||'');if(v===null)bad=true;else sum+=v;}catch{bad=true;}}
+   const diff=!bad&&total!==null?total-sum:null;
+   out.dataset.state248=diff===0&&count>1?'ok':'diff';
+   out.textContent=`已選 ${count} 筆 · 分配合計 ${money(sum)} · 單據總額 ${total===null?'未填':money(total)}`+(diff===null?(bad?' · 請核對金額格式':''):diff===0?' · 合計相符':' · 差額 '+money(diff));
+   get('Settle').disabled=diff===null||diff===0||!count;
+   for(const b of [get('Pending'),get('Check')])b.disabled=!(diff===0&&count>1);
+  }
+  function draw(){
+   const replace=get('Replace').checked;
+   const eligible=rows.filter(r=>replace||!alloc.hasDocument(r,part));
+   for(const id of [...chosen])if(!eligible.some(r=>r.id===id)){chosen.delete(id);amounts.delete(id);}
+   list.innerHTML=rows.length?`<div class="lease-alloc-row248 lease-alloc-head248" role="row"><span role="columnheader"></span><span role="columnheader">給付日／總額</span><span role="columnheader">應扣</span><span role="columnheader">既有單據</span><span role="columnheader">分配金額（元）</span></div>`+rows.map(r=>{
+    const proof=r[alloc.parts[part].key],locked=!!proof&&!replace,on=chosen.has(r.id);
+    return `<div class="lease-alloc-row248${locked?' is-locked248':''}" role="row" data-alloc-row248="${esc(r.id)}">
+     <label role="cell"><input type="checkbox" data-alloc-pick248="${esc(r.id)}" ${on?'checked':''} ${locked?'disabled':''} aria-label="選取 ${esc(fmtDate(r.date))} 給付"></label>
+     <div role="cell"><time datetime="${esc(r.date)}">${esc(fmtDate(r.date))}</time><strong>${esc(money(r.amount))}</strong>${r.note?`<small>${esc(r.note)}</small>`:''}</div>
+     <div role="cell" data-label248="應扣">${esc(money(alloc.expected(r,part)))}</div>
+     <div role="cell" data-label248="既有單據">${proof?`${statusBadge(statusLabel[proof.status]||proof.status,proof.status==='checked'?'green':'orange')}${proof.amount!=null?`<small>${esc(money(proof.amount))}</small>`:''}`:'<small>無</small>'}</div>
+     <div role="cell" data-label248="分配金額"><input class="input" inputmode="decimal" data-alloc-amount248="${esc(r.id)}" value="${esc(on?amounts.get(r.id)||'':'')}" ${on?'':'disabled'} aria-label="${esc(fmtDate(r.date))} 分配金額"></div>
+    </div>`;
+   }).join(''):'<div class="lease-review-empty240">本合約尚無實際給付，請先新增給付。</div>';
+   const all=get('All'),count=eligible.filter(r=>chosen.has(r.id)).length;
+   all.disabled=!eligible.length;all.checked=!!eligible.length&&count===eligible.length;all.indeterminate=count>0&&count<eligible.length;
+   summary();
+  }
+  function setInert(on){for(const n of others()){if(on){n.dataset.allocInert248=n.inert?'1':'';n.inert=true;}else if('allocInert248' in n.dataset){n.inert=n.dataset.allocInert248==='1';delete n.dataset.allocInert248;}}}
+  function open(which){
+   if(host.busy()){toast('請先套用或取消目前編輯');return;}
+   part=which;rows=host.rows().sort((a,b)=>a.date.localeCompare(b.date)||a.id.localeCompare(b.id));
+   chosen=new Set(host.selected(part).filter(id=>rows.some(r=>r.id===id&&!alloc.hasDocument(r,part))));amounts=new Map();
+   for(const id of chosen)prefill(id);
+   get('Part').value=part;get('Total').value='';get('Date').value='';get('Ref').value='';get('Replace').checked=false;error.hidden=true;
+   box.hidden=false;setInert(true);draw();initial=snapshot();box.scrollIntoView({block:'nearest'});get('Total').focus();
+  }
+  function close(){box.hidden=true;error.hidden=true;setInert(false);list.replaceChildren();chosen.clear();amounts.clear();}
+  function apply(status){
+   try{
+    const {total,allocations}=read();
+    const result=alloc.plan({rows:host.rows(),part,total,date:get('Date').value,reference:get('Ref').value,allocations,replace:get('Replace').checked,status});
+    if(result.replaced&&!window.confirm('將以這張單據取代 '+result.replaced+' 筆既有'+(part==='tax'?'所得稅':'健保')+'單據紀錄？'))return;
+    host.apply(result.rows);close();
+    toast('已將單據分配到 '+result.count+' 筆給付'+(status==='checked'?'並確認':'（待核對）')+'，儲存合約後生效');
+    root.querySelector(`[data-alloc248="${part}"]`)?.focus();
+   }catch(failure){error.textContent=failure.message;error.hidden=false;error.focus();}
+  }
+  root.addEventListener('click',event=>{const b=event.target.closest('[data-alloc248]');if(b&&box.hidden)open(b.dataset.alloc248);});
+  get('Part').onchange=event=>{
+   if(chosen.size&&!window.confirm('切換單據種類會重新預填分配金額，繼續？')){event.target.value=part;return;}
+   part=event.target.value;chosen=new Set(host.selected(part).filter(id=>rows.some(r=>r.id===id&&!alloc.hasDocument(r,part))));amounts=new Map();for(const id of chosen)prefill(id);draw();
+  };
+  get('Replace').onchange=draw;
+  get('Total').oninput=summary;
+  get('All').onchange=event=>{
+   const replace=get('Replace').checked;
+   for(const r of rows){if(!replace&&alloc.hasDocument(r,part))continue;if(event.target.checked){if(!chosen.has(r.id)){chosen.add(r.id);prefill(r.id);}}else{chosen.delete(r.id);amounts.delete(r.id);}}
+   draw();
+  };
+  list.onchange=event=>{
+   const pick=event.target.closest('[data-alloc-pick248]');if(!pick)return;
+   const id=pick.dataset.allocPick248;
+   if(pick.checked){chosen.add(id);prefill(id);}else{chosen.delete(id);amounts.delete(id);}
+   draw();list.querySelector(`[data-alloc-amount248="${CSS.escape(id)}"]`)?.focus();
+  };
+  list.oninput=event=>{const input=event.target.closest('[data-alloc-amount248]');if(!input)return;amounts.set(input.dataset.allocAmount248,input.value);summary();};
+  get('Default').onclick=()=>{for(const id of chosen)prefill(id);draw();};
+  get('Settle').onclick=()=>{
+   try{
+    const {total,allocations}=read();
+    const next=alloc.settleDifference(total,allocations);
+    for(const item of next)amounts.set(item.id,format(item.amount));draw();
+   }catch(failure){error.textContent=failure.message;error.hidden=false;}
+  };
+  get('Cancel').onclick=()=>{if(dirty()&&!window.confirm('單據分配尚未套用，捨棄？'))return;close();root.querySelector(`[data-alloc248="${part}"]`)?.focus();};
+  get('Pending').onclick=()=>apply('pending');
+  get('Check').onclick=()=>apply('checked');
+  // The contract save collects payments: an open allocation must be applied or cancelled first.
+  const collectBefore=api.collect,snapshotBefore=api.snapshot;
+  api.collect=function(...args){
+   if(!box.hidden){if(dirty())throw Error('單據分配尚未套用，請先套用或取消');close();}
+   return collectBefore.apply(this,args);
+  };
+  api.snapshot=()=>JSON.stringify([snapshotBefore(),dirty()?snapshot():'']);
+  return api;
+ }
+ const mountBefore248=mountIndividualLease238;
+ mountIndividualLease238=function(baseline){return attach(mountBefore248(baseline));};
+})();
+
+/* VAT 2.48: renew several contracts at once. Pure planning that mirrors the single 續約 path:
+   openContract220(null,source) builds the draft, commit('save') builds the opening lease, and
+   writeContract220({renewalFrom}) checks the baseline and saves with previousContractId = source.id.
+   Reminders, to-dos and calendar items are derived from the saved contracts (contractReminderEvents220,
+   contractCalendarItems220), so linking the new term is the only side effect to reproduce. */
+function createContractRenew248(){
+ const node=typeof module!=='undefined'&&module.exports;
+ const contracts=(node?require('./contracts-core.js').createContractsEngine220:createContractsEngine220)();
+ const leases=(node?require('./lease-core.js').createLeaseEngine224:createLeaseEngine224)();
+ const fail=message=>{throw Error(message);};
+ const named=(title,error)=>Object.assign(Error((title||'合約')+'：'+(error?.message||error)),{field:error?.field});
+ // Same checks as the 續約 button (contractsRow) and openContract220's renewal guards, read from given rows.
+ function refsReady(row,{rows,clients,categories}){
+  if(!clients.some(c=>c.id===row.clientId)||![...contracts.builtins,...categories].some(t=>t.id===row.categoryId))return false;
+  if(!row.previousContractId)return true;
+  const previous=rows.find(r=>r.id===row.previousContractId);
+  return previous?.clientId===row.clientId&&row.startDate>previous.endDate;
+ }
+ function skipReason(row,data){
+  if(contracts.owned(row))return '自有據點不需續約';
+  if(!contracts.shiftDay(row.endDate,1))return '到期日無效，請在管理合約核對';
+  if(contracts.successors(data.rows).has(row.id))return '已續約，請到下一期處理';
+  if(!data.clients.some(c=>c.id===row.clientId))return '客戶已移除，請先在管理合約重新選擇';
+  if(![...contracts.builtins,...data.categories].some(t=>t.id===row.categoryId))return '類別待核對，請先在管理合約選擇';
+  if(!refsReady(row,data))return '上期連結待核對，請先在管理合約處理';
+  // Inputs the single dialog would ask for but a shared default cannot infer.
+  if((row.lease?.steps?.length||0)>1)return '上期有調租，續約月租請逐筆確認';
+  if(row.lease?.rentInvoices?.length)return '上期為多月一次開立發票，請逐筆設定發票區間';
+  if((row.rentInstallments||1)>1)return '每月分多次給付，請逐筆確認給付次數';
+  return '';
+ }
+ const dayIndex=date=>Date.parse(date+'T00:00:00.000Z')/864e5;
+ function monthsEnd(start,count){
+  const [y,m,d]=start.split('-').map(Number),index=(y*12+m-1)+count,year=Math.floor(index/12),month=index%12+1;
+  if(year>9999)return '';
+  const last=new Date(Date.UTC(year,month,0)).getUTCDate();
+  const target=String(year).padStart(4,'0')+'-'+String(month).padStart(2,'0')+'-'+String(Math.min(d,last)).padStart(2,'0');
+  return contracts.shiftDay(target,-1);
+ }
+ // Length of the previous term: whole years (same rule as the dialog's 1/2/3 年), whole months, else days.
+ function termLength(row){
+  if(!row.startDate||!row.endDate||row.startDate>row.endDate)return null;
+  for(const years of [1,2,3])if(contracts.termEnd(row.startDate,years)===row.endDate)return {years};
+  for(let months=1;months<=120;months++)if(monthsEnd(row.startDate,months)===row.endDate)return {months};
+  return {days:dayIndex(row.endDate)-dayIndex(row.startDate)};
+ }
+ const lengthLabel=length=>!length?'上期未填開始日':length.years?length.years+' 年':length.months?length.months+' 個月':(length.days+1)+' 天';
+ // mode: 'same' (previous length; 1 年 when unknown, as the dialog defaults) or '1' | '2' | '3' years.
+ function defaultEnd(row,mode='same'){
+  const start=contracts.shiftDay(row.endDate,1);
+  if(!start)return '';
+  if(mode!=='same')return contracts.termEnd(start,Number(mode));
+  const length=termLength(row);
+  if(length?.years)return contracts.termEnd(start,length.years);
+  if(length?.months)return monthsEnd(start,length.months);
+  if(length?.days!==undefined)return contracts.shiftDay(start,length.days);
+  return contracts.termEnd(start,1);
+ }
+ // Monthly rent prefilled by the dialog: the last rent step carried by renewalLease (cents or null).
+ function defaultRent(row){
+  const start=contracts.shiftDay(row.endDate,1);
+  return start?contracts.renewalLease(row,start)?.steps[0]?.cents??null:null;
+ }
+ /* The new-term draft exactly as openContract220 + commit('save') produce it for a renewal
+    when the user only changes the end date and the monthly rent text. */
+ function buildDraft(source,{id,endDate,rentText}){
+  const startDate=contracts.shiftDay(source.endDate,1);
+  if(!startDate)fail('上期到期日無效');
+  const renewalCosts=contracts.renewalLease(source,startDate);
+  const rental=source.rental||{};
+  const kind=rental.kind||'company';
+  const fields={id,title:source.title,clientId:source.clientId,categoryId:source.categoryId,startDate,endDate,
+   leadMonths:source.leadMonths,reminderEnabled:kind!=='owned'&&source.reminderEnabled,task:source.task,closed:false,note:'',
+   rentInstallments:1,rentPaidThrough:'',
+   rental:{kind,name:rental.name||'',address:rental.address||'',contact:rental.contact||''}};
+  const rent=typeof rentText==='string'?rentText:leases.format(renewalCosts?.steps[0]?.cents);
+  const costs=leases.updateDeposit(
+   leases.updateOpeningRent(renewalCosts?{...renewalCosts,steps:[]}:undefined,startDate,rent,renewalCosts?.rentBasis||'net'),
+   startDate,leases.format(renewalCosts?.deposit));
+  if(costs)fields.lease=costs;
+  return fields;
+ }
+ /* One transaction's worth of renewals. items: [{sourceId,id,endDate,rentText}]; baselines: the rows the
+    user saw. Returns the new records; throws (naming the contract) on the first refusal, so nothing is written. */
+ function plan({rows,clients,categories,baselines,items,at}){
+  if(!Array.isArray(items)||!items.length)fail('請至少勾選一筆合約');
+  const data={rows,clients,categories},base=new Map((baselines||[]).map(r=>[r.id,r]));
+  const ids=new Set(rows.map(r=>r.id)),sources=new Set();
+  const records=items.map(item=>{
+   const baseline=base.get(item.sourceId),source=rows.find(r=>r.id===item.sourceId);
+   const title=source?.title||baseline?.title;
+   try{
+    if(sources.has(item.sourceId))fail('同一合約不可重複續約');
+    sources.add(item.sourceId);
+    contracts.assertBaseline(source,baseline);
+    if(contracts.successors(rows).has(source.id))fail('此合約已續約，請開啟下一期合約');
+    const reason=skipReason(source,data);
+    if(reason)fail(reason);
+    if(!item.endDate)fail('請填寫新約到期日');
+    if(ids.has(item.id))fail('合約編號已存在，請重試');
+    ids.add(item.id);
+    const draft=buildDraft(source,item);
+    return contracts.save({draft,current:null,baseline:null,clients,categories,at,previousContractId:source.id});
+   }catch(error){throw named(title,error);}
+  });
+  const edited=new Set(records.map(r=>r.id));
+  contracts.validateLinks([...rows,...records],{changedIds:edited});
+  return records;
+ }
+ return {skipReason,termLength,lengthLabel,defaultEnd,defaultRent,buildDraft,plan};
+}
+if(typeof module!=='undefined'&&module.exports)module.exports={createContractRenew248};
+
+/* VAT 2.48: 批次續約. Each picked contract is renewed exactly as its own 續約 button would
+   (contract-renew248-core.js mirrors openContract220 + writeContract220 with renewalFrom), all in one
+   IndexedDB transaction: one refusal writes nothing. */
+(function(){
+ const renew=createContractRenew248();
+ const money=value=>value==null?'':leaseMoney224(value);
+ const clientName=id=>{const c=clientById(id);return c?[c.code,c.name].filter(Boolean).join(' · '):'客戶已移除';};
+ function renewTx(planner){return new Promise((resolve,reject)=>{
+  const stores=['contracts','clients','contractCategories'];
+  let tr;try{tr=db.transaction(stores,'readwrite');}catch(error){reject(error);return;}
+  const reads=stores.map(name=>tr.objectStore(name).getAll());let failure,result,done=false;
+  const run=()=>{
+   if(done||reads.some(r=>r.readyState!=='done'))return;done=true;
+   try{
+    result=planner({rows:reads[0].result,clients:reads[1].result,categories:reads[2].result},nowISO());
+    for(const row of result)tr.objectStore('contracts').put(row);
+   }catch(error){failure=error;try{tr.abort();}catch{}}
+  };
+  for(const r of reads)r.onsuccess=run;
+  tr.oncomplete=()=>resolve(result);tr.onabort=()=>reject(failure||tr.error||Error('續約未完成儲存，請重試'));tr.onerror=()=>{};
+ });}
+ const dueish=row=>['upcoming','expired'].includes(contractEngine220.status(row,localDate(),false));
+ function openBatchRenew248(){
+  const baselines=clone(contracts220());
+  if(!baselines.length){toast('尚無合約');return;}
+  const data={rows:baselines,clients:state.clients,categories:customContractTypes220()};
+  const candidates=[],skipped=[],counts={};
+  for(const row of baselines.slice().sort((a,b)=>compareClient243(clientById(a.clientId)?.code||'',clientById(b.clientId)?.code||'')||a.endDate.localeCompare(b.endDate))){
+   const reason=renew.skipReason(row,data);
+   if(!reason){candidates.push(row);continue;}
+   if(reason.startsWith('已續約')||reason.startsWith('自有')){counts[reason]=(counts[reason]||0)+1;continue;}
+   skipped.push({row,reason});
+  }
+  if(!candidates.length&&!skipped.length){toast('沒有可續約的合約');return;}
+  const anyDue=candidates.some(dueish);
+  const line=row=>{
+   const length=renew.termLength(row),start=contractEngine220.shiftDay(row.endDate,1),rent=renew.defaultRent(row);
+   return `<div class="renew248-row" role="row" data-renew-row248="${esc(row.id)}" data-due248="${dueish(row)?'1':''}">
+    <label role="cell"><input type="checkbox" class="renew248-pick" value="${esc(row.id)}" aria-label="續約 ${esc(row.title)}"></label>
+    <div role="cell" class="renew248-name"><strong>${esc(row.title)}</strong><small>${esc(clientName(row.clientId))} · ${esc(contractTypeName220(row.categoryId))}${row.closed?' · 已結案':''}</small>
+     <small>上期 ${row.startDate?esc(fmtDate(row.startDate))+'–':''}${esc(fmtDate(row.endDate))}（${esc(renew.lengthLabel(length))}）</small></div>
+    <div role="cell" data-label248="新約開始"><time datetime="${esc(start)}">${esc(fmtDate(start))}</time></div>
+    <label role="cell" class="field" data-label248="新約到期日"><input type="date" class="input" data-renew-end248 min="${esc(start)}" aria-label="${esc(row.title)} 新約到期日"></label>
+    <label role="cell" class="field" data-label248="月租（元）"><input class="input" inputmode="decimal" data-renew-rent248 value="${esc(leaseEngine224.format(rent))}" data-default248="${esc(leaseEngine224.format(rent))}" placeholder="${row.lease?'未設定':'無月租紀錄'}" aria-label="${esc(row.title)} 月租"></label>
+   </div>`;
+  };
+  const notes=Object.entries(counts).map(([k,n])=>`${k.split('，')[0]} ${n} 筆`).join('、');
+  const reset=guardedWorkspaceModal('批次續約',`<p class="small muted">每筆與合約上的「續約」相同：新約自上期到期日次日開始，沿用客戶、類別、出租方、到期提醒、待辦、月租基準與押金；備註不帶入，上期改為「已續約」。上期有調租、多月一次發票或每月分多次給付的合約請逐筆續約。</p>
+   <div class="renew248-defaults">
+    <label class="field">續約期限（套用至所有列）<select id="renew248Term" class="select"><option value="same">與上期同長度</option><option value="1">1 年</option><option value="2">2 年</option><option value="3">3 年</option></select></label>
+    <button type="button" class="btn small" id="renew248Rent">月租恢復沿用上期</button>
+    <label class="field">顯示<select id="renew248Filter" class="select"><option value="due" ${anyDue?'selected':''}>即將到期與已到期</option><option value="all" ${anyDue?'':'selected'}>全部可續約</option></select></label>
+    <input id="renew248Search" class="input" type="search" placeholder="搜尋合約或客戶" aria-label="搜尋合約或客戶">
+   </div>
+   <div class="renew248-tools"><label><input type="checkbox" id="renew248All"> 全選顯示中的合約</label><small id="renew248Count" role="status"></small></div>
+   <div class="renew248-table" role="table" aria-label="批次續約">
+    <div class="renew248-row renew248-head" role="row" aria-hidden="true"><span></span><span>合約</span><span>新約開始</span><span>新約到期日</span><span>月租（元）</span></div>
+    ${candidates.map(line).join('')}
+    <p class="empty" id="renew248Empty" hidden>沒有符合條件的合約</p>
+   </div>
+   ${skipped.length?`<details class="renew248-skipped"><summary>未列入 ${skipped.length} 筆（需逐筆處理）</summary><ul>${skipped.map(({row,reason})=>`<li data-renew-skip248="${esc(row.id)}"><strong>${esc(row.title)}</strong> · ${esc(clientName(row.clientId))}：${esc(reason)}</li>`).join('')}</ul></details>`:''}
+   ${notes?`<p class="small muted">另有 ${esc(notes)}，不需續約。</p>`:''}`,async()=>{
+   const picked=$$('.renew248-pick:checked').map(box=>box.closest('[data-renew-row248]'));
+   if(!picked.length)throw Error('請至少勾選一筆合約');
+   const items=picked.map(rowNode=>({sourceId:rowNode.dataset.renewRow248,id:uid('contract'),
+    endDate:rowNode.querySelector('[data-renew-end248]').value,rentText:rowNode.querySelector('[data-renew-rent248]').value}));
+   const saved=await renewTx(({rows,clients,categories},at)=>renew.plan({rows,clients,categories,baselines,items,at}));
+   if(state.view==='contracts')revealSavedContracts237(saved,{focusClient:new Set(saved.map(r=>r.clientId)).size===1});
+   await loadAll();
+   if($('#calendarDrawer')?.classList.contains('show'))openCalendarDrawer(state.calendarSelectedDate);
+   toast(`已續約 ${saved.length} 筆合約`);
+  },'renewBatchError248');
+  const rowsAll=()=>$$('[data-renew-row248]');
+  const fillEnds=()=>{const mode=$('#renew248Term').value;for(const node of rowsAll()){const row=baselines.find(r=>r.id===node.dataset.renewRow248);node.querySelector('[data-renew-end248]').value=renew.defaultEnd(row,mode);}};
+  function update(){
+   const q=$('#renew248Search').value.trim().toLowerCase(),due=$('#renew248Filter').value==='due';let shown=0,checked=0,picked=0;
+   for(const node of rowsAll()){
+    const box=node.querySelector('.renew248-pick');
+    node.hidden=(due&&!node.dataset.due248&&!box.checked)||(!!q&&!node.textContent.toLowerCase().includes(q));
+    if(box.checked)picked++;
+    if(!node.hidden){shown++;if(box.checked)checked++;}
+   }
+   const all=$('#renew248All');all.disabled=!shown;all.checked=!!shown&&checked===shown;all.indeterminate=checked>0&&checked<shown;
+   $('#renew248Empty').hidden=!!shown;
+   $('#renew248Count').textContent=`已選 ${picked} / ${candidates.length} 筆`;
+  }
+  $('#renew248Term').onchange=()=>{fillEnds();};
+  $('#renew248Rent').onclick=()=>{for(const input of $$('[data-renew-rent248]'))input.value=input.dataset.default248;};
+  $('#renew248Filter').onchange=update;$('#renew248Search').oninput=update;
+  $('#renew248All').onchange=event=>{for(const node of rowsAll())if(!node.hidden)node.querySelector('.renew248-pick').checked=event.target.checked;update();};
+  $('.renew248-table').addEventListener('change',event=>{if(event.target.matches('.renew248-pick'))update();});
+  fillEnds();update();reset();
+  const save=$('#modalRoot .modal-foot button:last-child');save.textContent='確認續約';
+  $('#modalRoot .modal').classList.add('renew248-modal');
+ }
+ window.openBatchRenew248=openBatchRenew248;
+ const mountBefore248=mountContracts220;
+ mountContracts220=function(){
+  const result=mountBefore248.apply(this,arguments);
+  const list=$('#contractBatchMenu247 .batch247-menu-list');
+  if(list&&!$('#contractRenewBatch248')){
+   list.insertAdjacentHTML('afterbegin','<button type="button" class="btn ghost" role="menuitem" id="contractRenewBatch248" title="勾選多筆合約，一次續約">批次續約</button>');
+   $('#contractRenewBatch248').onclick=()=>{const menu=$('#contractBatchMenu247');if(menu)menu.open=false;openBatchRenew248();};
+  }
+  return result;
+ };
 })();
 
 /* VAT 2.47 UI refresh: motion, focus and re-render smoothness. Presentation only:
