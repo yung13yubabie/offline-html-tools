@@ -93,7 +93,7 @@ let count=0;const check=async(name,fn)=>{await fn();count++};
   assert.deepEqual(plan.ok,[{pcId:'a',clientId:'c1',name:'甲',type:'便利帶',need:2,available:3,after:1}]);
   assert.deepEqual(plan.skipped.map(x=>[x.pcId,x.reason]),[['b','貼紙不足，需要 1 張，目前 0 張'],['c','請先選擇寄送種類'],['d','找不到這位客戶的貼紙資料'],['f','貼紙不足，需要 2 張，目前 1 張']]);
   assert.equal(ops.planPreShip([{pcId:'x',clientId:'c',type:'其他'}],new Map([['c',1]]),useFor).ok[0].after,0,'exact balance allowed');
-  const single=slice('async function markPreShipped(id)','\nfunction renderWorkDetail');
+  const single=slice('async function markPreShipped(id)','\nvar renderWorkDetail;');
   assert(single.includes('if(available<need)')&&single.includes("if(!sh.type)")&&single.includes('stickerUsed:need,stickerBalanceAfter:after'),'single path rule unchanged');
  });
 
