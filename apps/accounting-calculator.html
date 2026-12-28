@@ -306,11 +306,28 @@ body.book-focus-mode #taxPanel{animation:none!important;transform:none!important
 }
 </style>
 <!-- ALLOCATION_STYLE_END -->
+<style>
+#nhi{padding:14px 16px;min-width:0}
+#nhi summary{cursor:pointer;font-weight:700}
+#nhMode{color:var(--blue);font-size:13px;margin-left:8px}
+#nhi .nhRow{display:flex;gap:8px;flex-wrap:wrap;margin:16px 0}
+#nhi .nhRow>*{width:auto;min-height:38px}
+#nhClear{margin-left:auto}
+#nhi .nhGrid:not([hidden]){display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+#nhi label,#nhNote,#nhMore{font-size:14px;line-height:1.7}
+#nhi input,#nhi select{color:var(--text);background:var(--surface);border:1px solid var(--line-strong);border-radius:8px;padding:8px}
+#nhi input{display:block;width:100%;min-width:0;height:42px;margin-top:4px;font-size:16px}
+#nhOut,#nhMore,#nhNote{margin-top:12px}
+#nhOut{padding:14px;background:var(--blue-soft);border-radius:10px;font-size:13px}
+#nhOut b{display:block;color:var(--blue-strong);font-size:clamp(18px,2vw,24px);font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+#nhMore label{display:block;max-width:320px;margin:10px 0}
+@media(max-width:680px){#nhi .nhGrid:not([hidden]){grid-template-columns:1fr}#nhOut>div{display:flex;justify-content:space-between;align-items:center}}
+</style>
 </head>
 <body>
 <div class="app">
 <header class="topbar" data-review-id="accounting-calculator-header-1" data-review-name="頂端操作 1">
-<div class="brand"><span class="brand-symbol" aria-hidden="true">∑</span>離線計算工作台 <span class="brand-version">1.11.0</span></div>
+<div class="brand"><span class="brand-symbol" aria-hidden="true">∑</span>離線計算工作台 <span class="brand-version">1.12.0</span></div>
 <div class="session-actions"><div class="session-note">重新整理後會清空本次計算。</div><button type="button" class="btn" id="clearCalculationsBtn" aria-haspopup="dialog">清除計算資料…</button></div>
 </header>
 <dialog id="clearCalculationsDialog" class="clear-calculations-dialog" aria-labelledby="clearCalculationsTitle" aria-describedby="clearCalculationsDescription">
@@ -604,6 +621,18 @@ body.book-focus-mode #taxPanel{animation:none!important;transform:none!important
 <section id="insurancePanel" class="panel" data-review-id="accounting-calculator-insurancePanel" data-review-name="勞健保與勞退">
 <div class="insurance-wrap">
 <div class="card insurance-intro"><h2>勞健保入帳快速倒推</h2><p>輸入繳款單總額，以官方負擔比例快速推估投保單位負擔。若手上已有繳款單的「單位負擔」實際數字，可切換成實際值作為入帳金額。</p></div>
+<details class="card" id="nhi">
+<summary>健保滯納金 <span id="nhMode">從總額反推</span></summary>
+<div class="nhRow"><select aria-label="計算方式" id="nhDir"><option>總額反推</option><option>保費正算</option></select><select aria-label="繳費身分" id="nhWho"><option>投保單位</option><option>個人</option></select><button type="button" id="nhClear">清空</button></div>
+<div class="nhGrid">
+<label>保費年月（民國）<input id="nhMonth" placeholder="115/08" autocomplete="off"></label>
+<label>約定繳納日（西元）<input id="nhPay" type="date"></label>
+<label><span id="nhLabel">含滯納金總額（元）</span><input id="nhSum" inputmode="numeric" placeholder="151,479" autocomplete="off"></label></div>
+<div role="status"><div id="nhOut" class="nhGrid" hidden></div><div id="nhNote"></div></div>
+<details id="nhMore"><summary>計算依據與起算日調整</summary>
+<label>單據上的滯納金起算日（選填）<input type="date" id="nhStart"></label>
+次月底到期，寬限 15 天，翌日起計至繳納前一天。每日 0.1%，投保單位最高 15%，個人最高 5%。四捨五入至元，100 元以下免徵。僅適用單月一次繳清，不含其他欠款或分期。</details>
+</details>
 <div class="card insurance-bracket-card" data-review-id="accounting-calculator-insurance-bracket-card-1" data-review-name="薪資投保級距查詢">
   <div class="bracket-head">
     <div><h3>2026／民國115年 投保級距查詢</h3><p>輸入月薪，即可查看勞保、職災、健保與勞退的對應級距。適用一般全時受僱者。</p></div>
@@ -1092,6 +1121,7 @@ if(typeof module!=='undefined'&&module.exports)module.exports={createTaxWorkspac
    renderBookGrid(book,def);updateBookSummary(book,def);
   });
   updateAllSummaries();updateTaxTotals();
+  document.getElementById('nhClear').click();
   for(const id of ['salaryBracketInput','laborTotalInput','laborExactInput','healthTotalInput','healthExactInput'])document.getElementById(id).value='';
   renderBracketLookup();renderInsurance('labor');renderInsurance('health');
  });
@@ -2573,8 +2603,58 @@ if(typeof module!=='undefined'&&module.exports)module.exports={createAllocationC
 })();
 </script>
 <!-- ALLOCATION_SCRIPT_END -->
+<script>
+(()=>{
+ const get=id=>document.getElementById('nh'+id);
+ const [month,pay,sum,start,dir,who,out,note]=['Month','Pay','Sum','Start','Dir','Who','Out','Note'].map(get);
+ const day=86400000,fmt=t=>{const d=new Date(t);return (d.getUTCFullYear()-1911)+'/'+d.toISOString().slice(5,10).replace('-','/')};
+ function render(){
+  out.hidden=true;out.replaceChildren();
+  const forward=dir.selectedIndex===1;
+  get('Mode').textContent=(forward?'保費正算':'總額反推')+' · '+who.value;
+  get('Label').textContent=forward?'原始保費（元）':'含滯納金總額（元）';
+  const m=month.value.normalize('NFKC').trim().match(/^(\d{2,4})[/-]?(\d{2})$/)||month.value.trim().match(/^(\d{2,4})[/-](\d)$/);
+  note.textContent='請填單月保費年月、約定繳納日及金額。';
+  if(!month.value)return;
+  const y=m&&(m[1].length===4?+m[1]:1911+Number(m[1]));
+  if(!m||y<1912||y>2200||+m[2]<1||+m[2]>12){note.textContent='請確認年月，例如 115/08。';return}
+  const first=Date.UTC(y,+m[2]-1,1),due=Date.UTC(y,+m[2]+1,0),from=start.value?start.valueAsNumber:due+16*day;
+  if(from<=due||start.validity.badInput){note.textContent='請核對起算日，應晚於原期限。';return}
+  note.textContent='原期限 '+fmt(due)+' · '+(start.value?'手動':'預估')+'起算日 '+fmt(from)+(start.value?'':'（未套用假日或公告展延，請核對單據）');
+  if(!pay.value)return;
+  if(pay.valueAsNumber<first){note.textContent='繳納日早於保費所屬月份，請確認。';return}
+  const days=Math.max(0,(pay.valueAsNumber-from)/day),n=Math.min(days,who.selectedIndex?50:150);
+  note.textContent+=' · '+days+' 天 × 0.1%'+(days>n?'（已達上限）':'')+'，適用 '+(n/10).toFixed(1)+'%';
+  const raw=sum.value.normalize('NFKC').trim(),amount=Number(raw.replaceAll(',',''));
+  if(!raw)return;
+  if(!/^(?:\d+|\d{1,3}(?:,\d{3})+)$/.test(raw)||amount<1||amount>999999999999){note.textContent='請輸入 1 至 999,999,999,999 元的整數。';return}
+  const rounded=p=>Math.floor((p*n+500)/1000),fee=p=>rounded(p)>100?rounded(p):0;
+  let p=amount;
+  if(!forward){
+   let lo=1,hi=amount;
+   while(lo<hi){const mid=Math.floor((lo+hi)/2);if(mid+fee(mid)<amount)lo=mid+1;else hi=mid}
+   p=lo;
+   if(p+fee(p)!==amount){note.textContent+='。無法拆出相符整數，請核對日期、免徵門檻及其他款項。';return}
+  }
+  if(n&&fee(p)===0)note.textContent+=' · 小額免徵';
+  for(const [label,value] of [['原始保費',p],['滯納金',fee(p)],['應繳總額',p+fee(p)]]){
+   const cell=document.createElement('div'),b=document.createElement('b');
+   b.textContent=value.toLocaleString('en-US')+' 元';cell.append(label,b);out.append(cell)
+  }
+  out.hidden=false;
+ }
+ function clear(){for(const el of [month,pay,sum,start])el.value='';dir.selectedIndex=who.selectedIndex=0;get('More').open=false;render()}
+ get('Clear').onclick=clear;
+ document.getElementById('nhi').addEventListener('input',e=>{
+  if(e.target===month)start.value='';
+  if(e.target===dir)sum.value='';
+  render()
+ });
+ clear()
+})();
+</script>
 <!-- OFFLINE_REVIEW_BEGIN -->
-<script>window.OFFLINE_REVIEW_CONFIG={"appId": "accounting-calculator", "appVersion": "1.11.0"};</script>
+<script>window.OFFLINE_REVIEW_CONFIG={"appId": "accounting-calculator", "appVersion": "1.12.0"};</script>
 <script>
 /* Offline Review 1.1.0 — dependency-free, inline this file before </body>. */
 (() => {
