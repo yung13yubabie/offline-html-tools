@@ -99,7 +99,7 @@ async function batchRenew(p,h){
  await p.click('#contractRenewBatch248');
  await p.locator('#modalRoot .renew248-modal').waitFor();
  assert.equal(await p.locator('[data-renew-row248]').count(),2);
- assert.match(await p.innerText('.renew248-skipped'),/合成248 rsteps[\s\S]*調租/);
+ assert.match(await p.locator('.renew248-skipped').textContent(),/合成248 rsteps[\s\S]*調租/,'closed <details> still lists the skipped contract');
  const row=id=>p.locator('[data-renew-row248="'+id+'"]');
  assert(await row('ra').isVisible());assert(await row('rb').isHidden(),'not-yet-due hidden by the default filter');
  await p.selectOption('#renew248Filter','all');
