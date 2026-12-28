@@ -217,6 +217,21 @@ body.book-focus-mode #taxPanel{animation:none!important;transform:none!important
 <!-- ALLOCATION_STYLE_BEGIN -->
 <style>
 /* The date fields and the results each get their own full-width card. */
+#categoryPanel{max-width:1120px;margin:auto}
+.cat-layout{display:grid;grid-template-columns:1fr 1fr;gap:18px;align-items:start}
+.cat-layout p{font-size:14px;line-height:1.65;margin:12px 0}
+.cat-layout button{border:1px solid var(--line);background:var(--surface);color:var(--blue);border-radius:8px;padding:8px;cursor:pointer}
+.cat-layout button:hover{border-color:currentColor}
+.cat-row{display:grid;grid-template-columns:62px 1fr auto;gap:8px;align-items:center;padding:12px 0;border-top:1px solid var(--line)}
+.cat-row :is(input,textarea){min-width:0;width:100%;font:inherit;padding:9px;border:1px solid var(--line);border-radius:7px;background:var(--surface);color:inherit}
+.cat-row textarea{resize:vertical;min-height:44px}
+#formulaList input:first-child{grid-column:1/3;font-weight:bold}
+.cat-row :is(textarea,input):nth-child(3),.cat-row output{grid-column:1/-1}
+.cat-row output,.cat-total{text-align:right;font-variant-numeric:tabular-nums;color:var(--blue);overflow-wrap:anywhere}
+#formulaList output{font-size:21px;font-weight:600}
+.cat-row output.invalid{color:#bc4038;font-size:14px!important}
+.cat-total{display:flex;justify-content:space-between;gap:8px;padding:16px;background:#4087ed12;border-radius:10px;font-size:19px;font-weight:bold}
+@media(max-width:900px){.cat-layout{grid-template-columns:1fr}}
 #allocationPanel{max-width:1080px;margin:0 auto}
 .allocation-layout19{display:grid;gap:24px}
 .allocation-card19{min-width:0;padding:clamp(18px,3vw,30px);border:1px solid var(--line);border-radius:12px;background:var(--surface)}
@@ -295,7 +310,7 @@ body.book-focus-mode #taxPanel{animation:none!important;transform:none!important
 <body>
 <div class="app">
 <header class="topbar" data-review-id="accounting-calculator-header-1" data-review-name="頂端操作 1">
-<div class="brand"><span class="brand-symbol" aria-hidden="true">∑</span>離線計算工作台 <span class="brand-version">1.10.0</span></div>
+<div class="brand"><span class="brand-symbol" aria-hidden="true">∑</span>離線計算工作台 <span class="brand-version">1.11.0</span></div>
 <div class="session-actions"><div class="session-note">重新整理後會清空本次計算。</div><button type="button" class="btn" id="clearCalculationsBtn" aria-haspopup="dialog">清除計算資料…</button></div>
 </header>
 <dialog id="clearCalculationsDialog" class="clear-calculations-dialog" aria-labelledby="clearCalculationsTitle" aria-describedby="clearCalculationsDescription">
@@ -313,6 +328,7 @@ body.book-focus-mode #taxPanel{animation:none!important;transform:none!important
 <button data-panel="ratioTool"><span class="nav-symbol" aria-hidden="true">↔</span><span class="nav-copy">比例換算<small>數值・百分比</small></span></button>
 <button data-panel="poolPanel"><span class="nav-symbol" aria-hidden="true">⋮</span><span class="nav-copy">數字池<small>找組合・核對差額</small></span></button>
 <button data-panel="datePanel"><span class="nav-symbol" aria-hidden="true">▦</span><span class="nav-copy">日期帳期<small>相差天數・到期日</small></span></button>
+<button data-panel="categoryPanel"><span class="nav-symbol" aria-hidden="true">Σ</span><span class="nav-copy">類別加總<small>滯納金・多組公式</small></span></button>
 <button data-panel="allocationPanel"><span class="nav-symbol" aria-hidden="true">÷</span><span class="nav-copy">金額分攤<small>跨年・跨月・天數比例</small></span></button>
 <button data-panel="taxPanel"><span class="nav-symbol" aria-hidden="true">%</span><span class="nav-copy">稅額試算<small>銷項・進項・彙總</small></span></button>
 <button data-panel="insurancePanel"><span class="nav-symbol" aria-hidden="true">⌘</span><span class="nav-copy">勞健保<small>級距・負擔・成本</small></span></button>
@@ -498,6 +514,24 @@ body.book-focus-mode #taxPanel{animation:none!important;transform:none!important
 </section>
 <!-- DATE_TOOLS_MARKUP_END -->
 <!-- ALLOCATION_MARKUP_BEGIN -->
+<section id="categoryPanel" class="panel" data-review-id="accounting-calculator-categoryPanel" data-review-name="類別加總">
+ <div class="workspace-heading"><div><h1>類別加總</h1><p>滯納金試算會隨金額與公式即時更新。空白金額以 0 計。</p></div></div>
+ <div class="cat-layout">
+  <div class="allocation-card19">
+   <div class="allocation-heading19"><h2>類別金額</h2><button id="clearAmounts">清空金額</button></div>
+   <p>同類別多筆金額請用空格或換行分隔，可貼上 Excel 單欄資料。</p>
+   <div id="amountList"></div>
+   <button id="addAmount">＋ 新增類別</button>
+  </div>
+  <div class="allocation-card19">
+   <div class="allocation-heading19"><h2>試算公式</h2><button id="addFormula">＋ 新增公式</button></div>
+   <p>整數代表類別代碼，小數代表固定值。乘以 2 請寫 ×2.0。支援括號、加減乘除。</p>
+   <div id="formulaList"></div>
+   <div class="cat-total">各組合計 <output aria-live="polite"></output></div>
+   <p>合計會計入每組結果，重複引用的金額也會重複計入。結果最多顯示 8 位小數。</p>
+  </div>
+ </div>
+</section>
 <section id="allocationPanel" class="panel" data-review-id="accounting-calculator-allocationPanel" data-review-name="跨年跨月金額分攤">
   <div class="workspace-heading">
     <div><h1>金額分攤</h1><p>依實際天數按年或按月分攤，起日與迄日都計入。</p></div>
@@ -648,6 +682,79 @@ document.querySelectorAll(".mode-switch button").forEach(btn=>btn.addEventListen
 function tokenize(expr){const s=String(expr).replace(/×/g,"*").replace(/÷/g,"/").replace(/−/g,"-").replace(/,/g,"");const out=[];let i=0;while(i<s.length){const c=s[i];if(/\s/.test(c)){i++;continue}if(/[0-9.]/.test(c)){let j=i+1;while(j<s.length&&/[0-9.]/.test(s[j]))j++;const raw=s.slice(i,j);if((raw.match(/\./g)||[]).length>1)throw new Error("數字格式錯誤");out.push({t:"num",v:Number(raw)});i=j;continue}if("+-*/()%".includes(c)){out.push({t:c});i++;continue}throw new Error("無法辨識："+c)}return out}
 function evaluateExpression(expr){const t=tokenize(expr);let p=0;const peek=()=>t[p];const take=x=>{if(!peek()||peek().t!==x)throw new Error("算式格式錯誤");return t[p++]};function primary(){let sign=1;while(peek()&&(peek().t==="+"||peek().t==="-")){if(t[p++].t==="-")sign*=-1}let obj;if(peek()&&peek().t==="num")obj={value:take("num").v,percent:false};else if(peek()&&peek().t==="("){take("(");obj={value:addsub(),percent:false};take(")")}else throw new Error("算式不完整");obj.value*=sign;if(peek()&&peek().t==="%"){take("%");obj.percent=true}return obj}function normalize(o){return o.percent?o.value/100:o.value}function muldiv(){let left=primary();while(peek()&&(peek().t==="*"||peek().t==="/")){const op=t[p++].t,right=normalize(primary()),value=normalize(left);if(op==="/"&&right===0)throw new Error("不能除以 0");left={value:op==="*"?value*right:value/right,percent:false}}return left}function addsub(){let value=normalize(muldiv());while(peek()&&(peek().t==="+"||peek().t==="-")){const op=t[p++].t,right=muldiv(),amount=right.percent?value*right.value/100:normalize(right);value=op==="+"?value+amount:value-amount}return value}const result=addsub();if(p!==t.length)throw new Error("算式格式錯誤");if(!Number.isFinite(result))throw new Error("無法計算");return result}
 let calcExpr="",calcValue=0,memory=0;const calcExpression=document.getElementById("calcExpression"),calcResult=document.getElementById("calcResult"),calcError=document.getElementById("calcError"),copyComma=document.getElementById("copyComma");
+(()=>{
+ const panel=document.getElementById('categoryPanel');
+ const amounts=panel.querySelector('#amountList'), formulas=panel.querySelector('#formulaList');
+ const format=n=>n.toLocaleString('zh-TW',{maximumFractionDigits:8});
+ function add(list,first='',second=''){
+   const row=document.createElement('div');
+   row.className='cat-row';
+   row.innerHTML=list===amounts
+    ? '<input aria-label="類別代碼" inputmode="numeric" placeholder="代碼"><textarea rows="1" aria-label="金額" placeholder="輸入金額"></textarea><button aria-label="刪除類別">移除</button><output></output>'
+    : '<input aria-label="組別名稱" placeholder="組別名稱"><button aria-label="刪除公式">移除</button><input aria-label="公式" placeholder="例如 (11+41+71)×0.78+31"><output></output>';
+   const fields=row.querySelectorAll('input,textarea');
+   fields[0].value=first;
+   fields[1].value=second;
+   row.querySelector('button').onclick=()=>{row.remove();calculate()};
+   list.append(row);
+   return fields[0];
+ }
+ function show(row,value,error=false){
+   const out=row.querySelector('output');
+   out.textContent=value;
+   out.classList.toggle('invalid',error);
+ }
+ function calculate(){
+   const totals=new Map(), rows=[...amounts.children];
+   const codes=rows.map(row=>row.querySelector('input').value.normalize('NFKC').trim());
+   let valid=true;
+   rows.forEach((row,i)=>{
+     const code=codes[i], raw=row.querySelector('textarea').value.normalize('NFKC').trim();
+     const parts=raw?raw.split(/\s+/):[];
+     let error='';
+     if(!/^\d+$/.test(code)) error='請輸入數字代碼';
+     else if(codes.indexOf(code)!==codes.lastIndexOf(code)) error='類別代碼重複';
+     else if(parts.some(s=>!/^[-+]?(?:\d+|\d{1,3}(?:,\d{3})+)(?:\.\d+)?$/.test(s))) error='請檢查金額格式';
+     const sum=parts.reduce((a,s)=>a+Number(s.replaceAll(',','')),0);
+     if(!error && !(Math.abs(sum)<=Number.MAX_SAFE_INTEGER)) error='金額超出範圍';
+     if(error) valid=false;
+     totals.set(code,error?null:sum);
+     show(row,error||parts.length+' 筆 · 小計 '+format(sum),!!error);
+   });
+   let total=0;
+   for(const row of formulas.children){
+     try{
+       const expr=row.querySelectorAll('input')[1].value.normalize('NFKC').replace(/[xX]/g,'*');
+       if(!expr.trim()) throw Error('請輸入公式');
+       if(/[,％%]/.test(expr)) throw Error('請用小數表示倍率，公式內請勿加逗號');
+       const expanded=expr.replace(/[\d.]+/g,s=>{
+         if(/^\d*\.\d+$/.test(s)) return s;
+         if(!/^\d+$/.test(s)) throw Error('請檢查小數格式');
+         if(!totals.has(s)) throw Error('找不到類別 '+s);
+         const amount=totals.get(s);
+         if(amount===null) throw Error('請檢查類別 '+s);
+         return '('+amount.toFixed(12)+')';
+       });
+       const result=evaluateExpression(expanded);
+       total+=result;
+       show(row,'＝ '+format(result));
+     }catch(e){valid=false;show(row,e.message,true)}
+   }
+   panel.querySelector('.cat-total output').textContent=valid&&formulas.children.length&&Number.isFinite(total)?format(total):'—';
+ }
+ for(const code of ['11','12','31','41','42','71','72']) add(amounts,code);
+ add(formulas,'第一組','(11+41+71)×0.78+31');
+ add(formulas,'第二組','(12+42+72)');
+ panel.querySelector('#addAmount').onclick=()=>{add(amounts).focus();calculate()};
+ panel.querySelector('#addFormula').onclick=()=>{add(formulas).focus();calculate()};
+ panel.querySelector('#clearAmounts').onclick=()=>{
+   if(!confirm('清空所有金額？類別與公式會保留。')) return;
+   amounts.querySelectorAll('textarea').forEach(field=>field.value='');
+   calculate();
+ };
+ panel.addEventListener('input',calculate);
+ calculate();
+})();
 function renderCalc(){calcExpression.textContent=calcExpr||" ";calcResult.textContent=fmtCalc(calcValue)}function tryCalc(){if(!calcExpr.trim()){calcValue=0;calcError.textContent="";renderCalc();return}try{calcValue=evaluateExpression(calcExpr);calcError.textContent=""}catch(e){calcError.textContent=e.message}renderCalc()}
 function ce(){calcExpr=calcExpr.replace(/(\d+(?:\.\d+)?%?|\([^()]*\))\s*$/,"");tryCalc()}function toggleSign(){const m=calcExpr.match(/(\d+(?:\.\d+)?)\s*$/);if(m){const start=m.index,before=calcExpr.slice(0,start),num=m[1];calcExpr=before.endsWith("-")?before.slice(0,-1)+num:before+"-"+num}else if(!calcExpr)calcExpr="-";tryCalc()}
 document.getElementById("keypad").addEventListener("click",e=>{const b=e.target.closest("button[data-key]");if(!b)return;const k=b.dataset.key;if(k==="C"){calcExpr="";calcValue=0;calcError.textContent="";renderCalc();return}if(k==="CE"){ce();return}if(k==="+/-"){toggleSign();return}if(k==="="){tryCalc();return}calcExpr+=k;tryCalc()});
@@ -2467,7 +2574,7 @@ if(typeof module!=='undefined'&&module.exports)module.exports={createAllocationC
 </script>
 <!-- ALLOCATION_SCRIPT_END -->
 <!-- OFFLINE_REVIEW_BEGIN -->
-<script>window.OFFLINE_REVIEW_CONFIG={"appId": "accounting-calculator", "appVersion": "1.10.0"};</script>
+<script>window.OFFLINE_REVIEW_CONFIG={"appId": "accounting-calculator", "appVersion": "1.11.0"};</script>
 <script>
 /* Offline Review 1.1.0 — dependency-free, inline this file before </body>. */
 (() => {
