@@ -2654,6 +2654,45 @@ body:has(#modalRoot.show .cases-modal219) #toastWrap{z-index:90;pointer-events:n
   :is(.lease-alloc-row248,.renew248-row) [data-label248]::before{content:attr(data-label248);display:block;font-size:.8em;color:var(--muted)}
  }
 }
+/* inner-batch248-css-marker — VAT 2.48 inner-level batches: monthly rent ticks, plan date fill,
+   owned rent selection, office step ticks, accounting select-all. */
+@media screen {
+ .ticks248-modal [hidden]{display:none!important}
+ .ticks248-tools,.ticks248-shared,.plan-fill248,.owned-batch248{display:flex;flex-wrap:wrap;align-items:end;gap:8px 14px;margin:10px 0}
+ .ticks248-tools .field,.ticks248-shared .field{min-width:min(12rem,100%);margin:0}
+ .ticks248-tools .input[type=search]{flex:1 1 12rem;min-width:0}
+ .ticks248-section{margin-top:14px;border:1px solid var(--line);border-radius:10px;padding:10px 12px;min-width:0}
+ .ticks248-section h4{margin:0}
+ .ticks248-section h4 small{font-weight:400;color:var(--muted)}
+ .ticks248-section header p{margin:4px 0 0}
+ .ticks248-all,.owned-batch248 label,.owned-pick248{display:flex;align-items:center;gap:6px}
+ .ticks248-all{margin:8px 0}
+ :is(.ticks248-modal,.owned-batch248,.owned-pick248,.accounting-doc-table th) input[type=checkbox]{width:18px;height:18px;accent-color:var(--brand);flex-shrink:0}
+ .ticks248-table{max-height:min(40vh,380px);overflow:auto;border:1px solid var(--line);border-radius:8px}
+ .ticks248-row{display:grid;grid-template-columns:28px minmax(9rem,1.6fr) minmax(6rem,.8fr) minmax(8rem,1fr) minmax(8rem,1fr);gap:8px 12px;align-items:center;padding:8px 12px;border-bottom:1px solid var(--line);font-variant-numeric:tabular-nums;min-width:0;overflow-wrap:anywhere}
+ [data-ticks248="paid"] .ticks248-row{grid-template-columns:28px minmax(9rem,1.6fr) minmax(6rem,.8fr) minmax(8rem,1.2fr)}
+ [data-ticks248="owned"] .ticks248-row{grid-template-columns:28px minmax(9rem,1.6fr) minmax(6rem,.8fr) minmax(8rem,1fr)}
+ .ticks248-row:last-child{border-bottom:0}
+ .ticks248-row:has(.ticks248-choice:checked){background:var(--brand-soft)}
+ .ticks248-row>div{display:grid;gap:2px;min-width:0}
+ .ticks248-row small,.ticks248-name small{color:var(--muted)}
+ .ticks248-name{display:grid;gap:2px;min-width:0}
+ .ticks248-row .field{margin:0;min-width:0}
+ .ticks248-row .input{width:100%;min-width:0}
+ .ticks248-row .input[aria-invalid=true]{border-color:var(--red,#c62828)}
+ .ticks248-more{margin-top:12px}
+ .ticks248-more ul{margin:8px 0 0;padding-left:1.2em;display:grid;gap:4px}
+ .plan-fill248 .field{display:flex;align-items:center;gap:6px;margin:0}
+ .plan-fill248 .input{width:5.5rem}
+ .plan-fill248 small{flex:1 1 14rem;color:var(--muted)}
+ .owned-pick248{font-size:13px;color:var(--muted)}
+ .steps-bar248{justify-content:flex-start;margin-block:8px}
+ @media (max-width:720px){
+  .ticks248-row,[data-ticks248] .ticks248-row{grid-template-columns:28px 1fr}
+  .ticks248-row>:nth-child(n+3){grid-column:2 / -1}
+  .ticks248-row [data-label248]::before{content:attr(data-label248);display:block;font-size:.8em;color:var(--muted)}
+ }
+}
 /* VAT 2.47 UI refresh: one token layer, purposeful motion, consistent controls.
  * Appended LAST so it wins over earlier layers without changing ids, classes or behaviour.
  * Screen only: paper/print styles stay untouched. No web fonts, no network resources.
@@ -14373,6 +14412,467 @@ if(typeof module!=='undefined'&&module.exports)module.exports={createContractRen
   }
   return result;
  };
+})();
+
+/* VAT 2.48 inner-level batches: pure planning, no DOM, storage or clock access.
+   1. 租金收付勾選（依月份）: one month across every rent contract, written with the same
+      contract engine call as 儲存合約 (contracts.save + validateLinks), one record per contract.
+      - 個人房東: one independent payment linked to that month, exactly as 「批量登錄已給付月份」
+        (leasePlanApply242) builds it: taxActual/nhiActual null, no documents, coverageMonths [month].
+      - 公司出租方／一般租約: 租金已付至 (rentPaidThrough) advanced to that month.
+      - 自有據點: 實付 of that month's 租金核對 row set (only when the row is blank and not yet
+        covered by a linked payment, the same rule ownedPaid245 uses to display it).
+   2. 交辦步驟勾選: tick or untick one step text for several members of one office request. */
+function createInnerBatch248(){
+ const node=typeof module!=='undefined'&&module.exports;
+ const contracts=(node?require('./contracts-core.js').createContractsEngine220:createContractsEngine220)();
+ const leases=(node?require('./lease-core.js').createLeaseEngine224:createLeaseEngine224)();
+ const withholding=(node?require('./lease-withholding-core.js').createLeaseWithholding238:createLeaseWithholding238)();
+ const copy=x=>x==null?x:JSON.parse(JSON.stringify(x));
+ const named=(label,error)=>{const out=Error((label?label+'：':'')+(error?.message||error||'資料有誤'));if(error?.field)out.field=error.field;return out;};
+ const monthOK=m=>typeof m==='string'&&/^[1-9]\d{3}-(0[1-9]|1[0-2])$/.test(m);
+ const index=m=>Number(m.slice(0,4))*12+Number(m.slice(5,7))-1;
+ const label=i=>String(Math.floor(i/12)).padStart(4,'0')+'-'+String(i%12+1).padStart(2,'0');
+ const shift=(m,n)=>label(index(m)+n);
+ const span=(from,to)=>index(to)-index(from)+1;
+ const KINDS=['individual','paid','owned'];
+
+ // Which tick a contract takes, or '' when it is not a rent contract.
+ function kindOf(record){
+  if(contracts.owned(record))return record.ownedRent244?.enabled?'owned':'';
+  if(record.rental?.kind==='individual')return 'individual';
+  return record.categoryId==='lease'||!!record.lease||!!record.rentPaidThrough?'paid':'';
+ }
+ const covers=(record,month)=>!!record.startDate&&!!record.endDate&&record.startDate.slice(0,7)<=month&&month<=record.endDate.slice(0,7);
+ // Planned monthly rent from the same lease engine the review tab uses (cents, null if unset).
+ function plannedRent(record,month,rates=[]){
+  if(!record.lease?.steps?.length)return null;
+  let periods;try{periods=leases.calculate(record,rates);}catch{return null;}
+  const row=periods.flatMap(p=>p.rentRows).find(r=>r.begin.slice(0,7)===month);
+  return row?row.base:null;
+ }
+ // Defaults for 所得人身分／健保條件: the contract's most recent payment, else the batch editor's default.
+ function payee(record){
+  const last=(record.leasePayments||[]).slice().sort((a,b)=>a.date.localeCompare(b.date)||a.id.localeCompare(b.id)).at(-1);
+  if(!last)return {residency:'resident',nhiRule:'standard',nhiMin:null,source:'default'};
+  return {residency:last.residency,nhiRule:last.nhiRule,nhiMin:last.nhiRule==='special'?last.nhiMin:null,source:'last'};
+ }
+ function refsReason(record,{clients=[],categories=[]}){
+  if(!clients.some(c=>c.id===record.clientId))return '客戶已移除，請先在管理合約重新選擇';
+  if(![...contracts.builtins,...categories].some(t=>t.id===record.categoryId))return '類別待核對，請先在管理合約選擇';
+  return '';
+ }
+ // Owned 實付 shown in the row: a typed amount, else linked single-month payments up to today (ownedPaid245).
+ function ownedLinked(record,month,today){
+  const linked=(record.leasePayments||[]).filter(p=>p.date<=today&&p.coverageMonths?.length===1&&p.coverageMonths[0]===month);
+  return linked.length?linked.reduce((n,p)=>n+p.amount,0):null;
+ }
+ /* One contract, one month: {kind, state:'open'|'done'|'skip', reason, ...details}; null when the
+    contract has nothing for this month (not a rent contract, or the term does not reach it). */
+ function inspect(record,month,{rates=[],today,clients=[],categories=[]}={}){
+  if(!monthOK(month))throw Error('請選擇有效月份');
+  const kind=kindOf(record);
+  if(!kind)return null;
+  if(kind==='owned'){
+   const row=record.ownedRent244.rows.find(r=>r.month===month);
+   if(!row)return null;
+   const base={kind,record,due:row.due};
+   if(row.paid!==null)return {...base,state:'done',reason:'已填實付 '+leasesFormat(row.paid)+' 元',paid:row.paid};
+   const linked=ownedLinked(record,month,today);
+   if(linked!==null)return {...base,state:'done',reason:'已由連結的給付核對（'+leasesFormat(linked)+' 元）',paid:linked};
+   if(row.due===null)return {...base,state:'skip',reason:'此月未填應付，請在合約內填寫'};
+   const refs=refsReason(record,{clients,categories});
+   if(refs)return {...base,state:'skip',reason:refs};
+   return {...base,state:'open'};
+  }
+  if(!covers(record,month))return null;
+  const base={kind,record};
+  if(record.closed)return {...base,state:'skip',reason:'合約已結案'};
+  const refs=refsReason(record,{clients,categories});
+  if(kind==='paid'){
+   const through=record.rentPaidThrough||'';
+   if(through&&through>=month)return {...base,state:'done',reason:'已付至 '+through,through};
+   const from=through?shift(through,1):record.startDate.slice(0,7);
+   if(refs)return {...base,state:'skip',reason:refs,through};
+   return {...base,state:'open',through,from,months:span(from,month)};
+  }
+  const rent=plannedRent(record,month,rates);
+  const payments=record.leasePayments||[];
+  const linked=payments.filter(p=>p.coverageMonths?.includes(month));
+  if(linked.length)return {...base,state:'done',reason:'已登錄給付 '+linked.map(p=>p.date).sort().join('、'),rent};
+  if((record.rentInstallments||1)>1)return {...base,state:'skip',reason:'每月分多次給付，請在合約內逐次登錄',rent};
+  if(rent===null||rent===0)return {...base,state:'skip',reason:'此月沒有契約月租，請在合約內設定',rent};
+  if(payments.some(p=>!p.coverageMonths?.length&&p.date.startsWith(month+'-')))return {...base,state:'skip',reason:'此月有未指定租金月份的給付，請在合約內連結，避免重複登錄',rent};
+  if(refs)return {...base,state:'skip',reason:refs,rent};
+  return {...base,state:'open',rent,...payee(record)};
+ }
+ const leasesFormat=value=>leases.format(value);
+ function overview(records,month,options={}){
+  const out={individual:[],paid:[],owned:[],skipped:[],done:[]};
+  for(const record of records){
+   const item=inspect(record,month,options);
+   if(!item)continue;
+   if(item.state==='open')out[item.kind].push(item);
+   else (item.state==='done'?out.done:out.skipped).push(item);
+  }
+  return out;
+ }
+ function checkedRows(rows,baselines,ids){
+  const byId=new Map(rows.map(r=>[r.id,r])),base=new Map((baselines||[]).map(r=>[r.id,r]));
+  return [...new Set(ids)].map(id=>{
+   const current=byId.get(id),baseline=base.get(id);
+   if(!current)throw Error((baseline?.title||'合約')+'：合約已被刪除，請重新整理');
+   try{contracts.assertBaseline(current,baseline);}catch(error){throw named(current.title,error);}
+   return current;
+  });
+ }
+ // The payment leasePlanApply242 builds for one month, with the same duplicate guards.
+ function payment(current,month,item,date){
+  const nhiRule=item.nhiRule||'standard';
+  const entry={id:item.paymentId,date,amount:item.amount,residency:item.residency||'resident',nhiRule,...(nhiRule==='special'?{nhiMin:item.nhiMin}:{}),
+   taxActual:null,nhiActual:null,note:'',coverageMonths:[month]};
+  const rows=current.leasePayments||[];
+  if(rows.some(old=>old.id===entry.id))throw Error('給付編號重複，請重試');
+  if(rows.some(old=>old.date===entry.date&&old.amount===entry.amount))throw Error('已有相同日期金額的給付，請先核對既有紀錄');
+  return withholding.normalize([...rows,entry]);
+ }
+ /* items: [{contractId, kind, amount (cents; individual payment / owned 實付), residency, nhiRule, nhiMin, paymentId}]
+    date: shared 實際給付日 for 個人房東 rows. Every row is re-inspected on the stored contract. */
+ function plan({rows,clients,categories,baselines,month,date='',items,at,rates=[],today}){
+  if(!monthOK(month))throw Error('請選擇有效月份');
+  if(!Array.isArray(items)||!items.length)throw Error('請至少勾選一筆');
+  const byId=new Map();
+  for(const item of items){
+   if(!KINDS.includes(item?.kind))throw Error('未知的勾選類別');
+   if(byId.has(item.contractId))throw Error('同一合約只能勾選一次');
+   byId.set(item.contractId,item);
+  }
+  if([...byId.values()].some(i=>i.kind==='individual')&&(!date||date<withholding.minDate))throw Error('請填寫 '+withholding.minDate.slice(0,4)+' 年起的實際給付日');
+  const options={rates,today,clients,categories};
+  const records=checkedRows(rows,baselines,[...byId.keys()]).map(current=>{
+   const item=byId.get(current.id),seen=inspect(current,month,options);
+   if(!seen||seen.kind!==item.kind)throw named(current.title,'此合約的租金類別已變更，請重新開啟');
+   if(seen.state!=='open')throw named(current.title,seen.reason);
+   let changes;
+   try{
+    if(item.kind==='paid')changes={rentPaidThrough:month};
+    else if(item.kind==='individual'){
+     if(!Number.isSafeInteger(item.amount)||item.amount<=0)throw Error('請填寫大於 0 的給付總額');
+     changes={leasePayments:payment(current,month,item,date)};
+    }else{
+     if(!Number.isSafeInteger(item.amount)||item.amount<0)throw Error('請填寫有效的實付金額');
+     changes={ownedRent244:{...copy(current.ownedRent244),rows:current.ownedRent244.rows.map(r=>r.month===month?{...r,paid:item.amount}:r)}};
+    }
+    return contracts.save({draft:{...copy(current),...changes},current,baseline:current,clients,categories,at,previousContractId:current.previousContractId});
+   }catch(error){throw named(current.title,error);}
+  });
+  const edited=new Set(records.map(r=>r.id));
+  contracts.validateLinks([...rows.filter(r=>!edited.has(r.id)),...records],{changedIds:edited});
+  return records;
+ }
+
+ /* Office request: tick (done=true) or untick one step text for several members, one revision.
+    Members without that step are listed, never given a new one (that is 批次更新進度). */
+ function officeSteps(row,clientIds,text,done=true){
+  const ids=new Set(clientIds||[]),wanted=String(text||'').trim();
+  if(!wanted)throw Error('請選擇要勾選的步驟');
+  if(!ids.size)throw Error('請至少選擇一位客戶');
+  const known=new Set((row?.members||[]).map(m=>m.clientId));
+  for(const id of ids)if(!known.has(id))throw Error('交辦名單已變更，請重新開啟');
+  let changed=0,already=0;const missing=[];
+  const members=row.members.map(m=>{
+   if(!ids.has(m.clientId))return m;
+   if(!m.steps.some(s=>s.text===wanted)){missing.push(m.clientId);return m;}
+   if(m.steps.every(s=>s.text!==wanted||s.done===done)){already++;return m;}
+   changed++;
+   return {...m,steps:m.steps.map(s=>s.text===wanted?{...s,done}:s)};
+  });
+  return {members,changed,already,missing};
+ }
+ // Distinct step texts of a request with how many members have them and how many are done.
+ function officeStepTexts(row){
+  const map=new Map();
+  for(const m of row?.members||[])for(const s of new Map(m.steps.map(s=>[s.text,s])).values()){
+   const entry=map.get(s.text)||{text:s.text,members:0,done:0};
+   entry.members++;if(m.steps.filter(x=>x.text===s.text).every(x=>x.done))entry.done++;
+   map.set(s.text,entry);
+  }
+  return [...map.values()].sort((a,b)=>b.members-a.members||a.text.localeCompare(b.text,'zh-Hant'));
+ }
+ // 每月第 N 日 for the plan batch editor (clamped to the month's last day).
+ function dayOfMonth(month,day){
+  if(!monthOK(month)||!Number.isSafeInteger(day)||day<1||day>31)return '';
+  const [y,m]=month.split('-').map(Number),last=new Date(Date.UTC(y,m,0)).getUTCDate();
+  return month+'-'+String(Math.min(day,last)).padStart(2,'0');
+ }
+ return {kindOf,inspect,overview,plan,payee,plannedRent,officeSteps,officeStepTexts,dayOfMonth,shift,span};
+}
+if(typeof module!=='undefined'&&module.exports)module.exports={createInnerBatch248};
+
+/* VAT 2.48 inner-level batches (inner-batch248-core.js plans the writes):
+   1. 租金收付勾選（依月份）: tick one month across all rent contracts in one IndexedDB transaction.
+   2. Inside a contract: 每月第 N 日 fills the plan batch editor's dates; 自有租金核對 rows get
+      選取 + 「空白實付帶入應付」.
+   3. 事務所交辦: 全部勾選／取消 inside one member's steps; 批次勾選步驟 across members.
+   4. 帳務欠缺文件／待歸資料 tables: a select-all box for the existing batch buttons. */
+(function(){
+ const inner=createInnerBatch248();
+ const money=value=>value==null?'—':leaseMoney224(value);
+ const clientName=id=>{const c=clientById(id);return c?[c.code,c.name].filter(Boolean).join(' · '):'客戶已移除';};
+ const monthText=m=>m.slice(0,4)+'/'+m.slice(5,7);
+ const residencyText={resident:'境內居住者',nonresident:'非居住者'},nhiText={standard:'一般門檻',exempt:'免扣取',special:'其他門檻'};
+
+ /* ---------- 1. 租金收付勾選（依月份） ---------- */
+ function contractsTx(planner){return new Promise((resolve,reject)=>{
+  const stores=['contracts','clients','contractCategories'];
+  let tr;try{tr=db.transaction(stores,'readwrite');}catch(error){reject(error);return;}
+  const reads=stores.map(name=>tr.objectStore(name).getAll());let failure,result,done=false;
+  const run=()=>{
+   if(done||reads.some(r=>r.readyState!=='done'))return;done=true;
+   try{result=planner({rows:reads[0].result,clients:reads[1].result,categories:reads[2].result},nowISO());for(const row of result)tr.objectStore('contracts').put(row);}
+   catch(error){failure=error;try{tr.abort();}catch{}}
+  };
+  for(const r of reads)r.onsuccess=run;
+  tr.oncomplete=()=>resolve(result);tr.onabort=()=>reject(failure||tr.error||Error('租金勾選未完成儲存，請重試'));tr.onerror=()=>{};
+ });}
+ const sections=[
+  ['individual','個人房東｜登錄實際給付','每筆為一次已核實的付款，連結到此月租金；與合約內「批量登錄已給付月份」相同。實扣與單據仍待核對。'],
+  ['paid','公司出租方／一般租約｜租金已付至','把「租金已付至」改為此月。尚未標記的前幾個月會一併視為已付，請確認。不會新增給付或變更發票。'],
+  ['owned','自有據點｜實付＝應付','在此月的租金核對列填入實付金額（預設為應付）。只列實付空白且未由給付核對的月份。']];
+ function rowHtml(item,month){
+  const r=item.record,id=esc(r.id),title=`<div class="ticks248-name"><strong>${esc(r.title)}</strong><small>${esc(clientName(r.clientId))}${r.rental?.name?' · '+esc(r.rental.name):''}</small></div>`;
+  const pick=`<label class="ticks248-pick"><input type="checkbox" class="ticks248-choice" value="${id}" data-kind248="${item.kind}" aria-label="勾選 ${esc(r.title)}"></label>`;
+  if(item.kind==='individual'){
+   const due=leaseWithholding238.calculate({amount:item.rent,residency:item.residency,nhiRule:item.nhiRule,nhiMin:item.nhiMin});
+   return `<div class="ticks248-row" role="row" data-ticks-row248="${id}" data-residency248="${esc(item.residency)}" data-nhi248="${esc(item.nhiRule)}" data-nhimin248="${item.nhiMin??''}">${pick}${title}
+    <div data-label248="契約月租">${esc(money(item.rent))}</div>
+    <label class="field" data-label248="給付總額（元）"><input class="input" inputmode="decimal" data-ticks-amount248 value="${esc(leaseEngine224.format(item.rent))}" aria-label="${esc(r.title)} 給付總額"></label>
+    <div data-label248="身分／健保" data-ticks-payee248><small>${esc(residencyText[item.residency]||item.residency)} · ${esc(nhiText[item.nhiRule]||item.nhiRule)}${item.source==='last'?'（沿用最近一筆）':''}</small><small data-ticks-due248>應扣 ${esc(money(due.tax))}／${esc(money(due.nhi))}</small></div></div>`;
+  }
+  if(item.kind==='paid')return `<div class="ticks248-row" role="row" data-ticks-row248="${id}">${pick}${title}
+    <div data-label248="目前已付至">${item.through?esc(monthText(item.through)):'未填'}</div>
+    <div data-label248="勾選後">已付至 ${esc(monthText(month))}<small>${item.months>1?'含 '+esc(monthText(item.from))+' 起 '+item.months+' 個月':'僅此月'}</small></div></div>`;
+  return `<div class="ticks248-row" role="row" data-ticks-row248="${id}">${pick}${title}
+    <div data-label248="應付">${esc(money(item.due))}</div>
+    <label class="field" data-label248="實付（元）"><input class="input" inputmode="decimal" data-ticks-amount248 value="${esc(leaseEngine224.format(item.due))}" aria-label="${esc(r.title)} 實付"></label></div>`;
+ }
+ function openRentTicks248(month=localDate().slice(0,7)){
+  const baselines=clone(contracts220());
+  if(!baselines.some(r=>inner.kindOf(r))){toast('尚無租約或自有租金核對');return;}
+  const options=()=>({rates:leaseRates224(),today:localDate(),clients:state.clients,categories:customContractTypes220()});
+  let view;
+  const reset=guardedWorkspaceModal('租金收付勾選（依月份）',`<p class="small muted">選一個月份，勾選已收付的租約後一次儲存；每筆與在合約內操作後按「儲存合約」相同。任何一筆被拒絕時整批不儲存。</p>
+   <div class="ticks248-tools"><label class="field">月份<input type="month" class="input" id="ticks248Month" value="${esc(month)}"></label>
+    <input id="ticks248Search" class="input" type="search" placeholder="搜尋合約、客戶或出租方" aria-label="搜尋合約、客戶或出租方"><output id="ticks248Count" role="status"></output></div>
+   <div id="ticks248Body"></div>`,async()=>{
+   const m=$('#ticks248Month').value,picked=$$('.ticks248-choice:checked');
+   if(!picked.length)throw Error('請至少勾選一筆');
+   const date=$('#ticks248Date')?.value||'',res=$('#ticks248Res')?.value||'last',nhi=$('#ticks248Nhi')?.value||'last';
+   const items=picked.map(box=>{
+    const row=box.closest('[data-ticks-row248]'),kind=box.dataset.kind248,input=row.querySelector('[data-ticks-amount248]'),title=row.querySelector('strong').textContent;
+    let amount;
+    if(input){try{amount=leaseEngine224.amount(input.value);}catch(error){input.setAttribute('aria-invalid','true');input.focus();throw Error(title+'：'+error.message);}
+     if(amount===null){input.setAttribute('aria-invalid','true');input.focus();throw Error(title+'：請填寫金額');}}
+    const item={contractId:box.value,kind,amount};
+    if(kind==='individual'){
+     const nhiRule=nhi==='last'?row.dataset.nhi248:nhi;
+     Object.assign(item,{paymentId:uid('leasepay'),residency:res==='last'?row.dataset.residency248:res,nhiRule,nhiMin:nhiRule==='special'&&nhi==='last'?Number(row.dataset.nhimin248):null});
+    }
+    return item;
+   });
+   const people=items.filter(i=>i.kind==='individual').length;
+   if(people&&(!date||date<leaseWithholding238.minDate)){$('#ticks248Date').focus();throw Error('請填寫 '+leaseWithholding238.minDate.slice(0,4)+' 年起的實際給付日');}
+   const wide=items.filter(i=>i.kind==='paid'&&Number(view.paid.find(x=>x.record.id===i.contractId)?.months)>1).length;
+   const lines=[people&&`已核實這 ${people} 筆為各自獨立的實際給付？僅登錄給付，尚未核對所得稅或健保單據。`,wide&&`${wide} 筆租約的「租金已付至」會一併涵蓋之前未標記的月份。`].filter(Boolean);
+   if(lines.length&&!window.confirm(lines.join('\n')))throw Error('已取消，尚未儲存');
+   const saved=await contractsTx(({rows,clients,categories},at)=>inner.plan({rows,clients,categories,baselines,month:m,date,items,at,rates:leaseRates224(),today:localDate()}));
+   await loadAll();
+   if($('#calendarDrawer')?.classList.contains('show'))openCalendarDrawer(state.calendarSelectedDate);
+   toast(`已儲存 ${monthText(m)} 租金勾選 ${saved.length} 筆合約`);
+  },'ticks248Error');
+  function draw(){
+   const m=$('#ticks248Month').value;
+   if(!/^\d{4}-\d{2}$/.test(m)){$('#ticks248Body').innerHTML='<p class="empty">請選擇月份</p>';update();return;}
+   view=inner.overview(baselines.slice().sort((a,b)=>compareClient243(clientById(a.clientId)?.code||'',clientById(b.clientId)?.code||'')||a.title.localeCompare(b.title,'zh-Hant')),m,options());
+   const body=sections.map(([kind,title,help])=>{
+    const list=view[kind];if(!list.length)return '';
+    const extra=kind==='individual'?`<div class="ticks248-shared"><label class="field">實際給付日（套用至勾選列）<input type="date" class="input" id="ticks248Date" min="${leaseWithholding238.minDate}"></label>
+     <label class="field">所得人身分<select class="select" id="ticks248Res"><option value="last">沿用各租約最近一筆</option><option value="resident">境內居住者 · 10%</option><option value="nonresident">非居住者 · 20%</option></select></label>
+     <label class="field">健保條件<select class="select" id="ticks248Nhi"><option value="last">沿用各租約最近一筆</option><option value="standard">一般門檻</option><option value="exempt">符合免扣取規定</option></select></label></div>`:'';
+    return `<section class="ticks248-section" data-ticks248="${kind}" aria-labelledby="ticks248-${kind}"><header><h4 id="ticks248-${kind}">${esc(title)} <small>${list.length} 筆</small></h4><p class="small muted">${esc(help)}</p></header>${extra}
+     <label class="ticks248-all"><input type="checkbox" data-ticks-all248="${kind}"> 全選顯示中的${kind==='owned'?'據點':'租約'}</label>
+     <div class="ticks248-table" role="table" aria-label="${esc(title)}">${list.map(item=>rowHtml(item,m)).join('')}</div></section>`;
+   }).join('');
+   const note=(rows,titleText)=>rows.length?`<details class="ticks248-more"><summary>${titleText} ${rows.length} 筆</summary><ul>${rows.map(x=>`<li data-ticks-skip248="${esc(x.record.id)}"><strong>${esc(x.record.title)}</strong> · ${esc(clientName(x.record.clientId))}：${esc(x.reason)}</li>`).join('')}</ul></details>`:'';
+   $('#ticks248Body').innerHTML=(body||`<p class="empty">${esc(monthText(m))} 沒有待勾選的租金</p>`)+note(view.skipped,'需在合約內逐筆處理')+note(view.done,'此月已完成');
+   update();
+  }
+  function update(){
+   const q=$('#ticks248Search').value.trim().toLowerCase();let picked=0,total=0;
+   for(const row of $$('[data-ticks-row248]')){row.hidden=!!q&&!row.textContent.toLowerCase().includes(q);total++;if(row.querySelector('.ticks248-choice').checked)picked++;}
+   for(const all of $$('[data-ticks-all248]')){
+    const boxes=$$(`.ticks248-choice[data-kind248="${all.dataset.ticksAll248}"]`).filter(b=>!b.closest('[data-ticks-row248]').hidden),n=boxes.filter(b=>b.checked).length;
+    all.disabled=!boxes.length;all.checked=!!boxes.length&&n===boxes.length;all.indeterminate=n>0&&n<boxes.length;
+   }
+   $('#ticks248Count').textContent=`已勾選 ${picked} / ${total} 筆`;
+  }
+  function refreshDue(row){
+   const out=row.querySelector('[data-ticks-due248]');if(!out)return;
+   const res=$('#ticks248Res').value,nhi=$('#ticks248Nhi').value,nhiRule=nhi==='last'?row.dataset.nhi248:nhi;
+   try{const amount=leaseEngine224.amount(row.querySelector('[data-ticks-amount248]').value);
+    if(!(amount>0))throw 0;
+    const due=leaseWithholding238.calculate({amount,residency:res==='last'?row.dataset.residency248:res,nhiRule,nhiMin:nhiRule==='special'?Number(row.dataset.nhimin248):null});
+    out.textContent='應扣 '+money(due.tax)+'／'+money(due.nhi);}catch{out.textContent='應扣 —';}
+  }
+  const body=$('#ticks248Body');
+  $('#ticks248Month').onchange=()=>draw();
+  $('#ticks248Search').oninput=update;
+  body.addEventListener('change',event=>{
+   const all=event.target.closest('[data-ticks-all248]');
+   if(all){for(const b of $$(`.ticks248-choice[data-kind248="${all.dataset.ticksAll248}"]`))if(!b.closest('[data-ticks-row248]').hidden)b.checked=all.checked;}
+   if(event.target.matches('#ticks248Res,#ticks248Nhi'))for(const row of $$('[data-ticks248="individual"] [data-ticks-row248]'))refreshDue(row);
+   update();
+  });
+  body.addEventListener('input',event=>{
+   const input=event.target.closest('[data-ticks-amount248]');if(!input)return;
+   input.removeAttribute('aria-invalid');const row=input.closest('[data-ticks-row248]');row.querySelector('.ticks248-choice').checked=true;refreshDue(row);update();
+  });
+  draw();reset();
+  $('#modalRoot .modal').classList.add('ticks248-modal');
+  const save=$('#modalRoot .modal-foot button:last-child');save.textContent='儲存勾選';
+ }
+ window.openRentTicks248=openRentTicks248;
+ const mountBefore=mountContracts220;
+ mountContracts220=function(){
+  const result=mountBefore.apply(this,arguments);
+  const list=$('#contractBatchMenu247 .batch247-menu-list');
+  if(list&&!$('#contractRentTicks248')){
+   list.insertAdjacentHTML('afterbegin','<button type="button" class="btn ghost" role="menuitem" id="contractRentTicks248" title="選一個月份，一次勾選多筆租約的租金收付">租金收付勾選（依月份）</button>');
+   $('#contractRentTicks248').onclick=()=>{const menu=$('#contractBatchMenu247');if(menu)menu.open=false;openRentTicks248();};
+  }
+  return result;
+ };
+
+ /* ---------- 2a. Plan batch editor: 每月第 N 日 ---------- */
+ const planBefore=individualLeaseReview238;
+ individualLeaseReview238=function(){
+  return planBefore.apply(this,arguments).replace('<div id="leasePlanEditorRows242"></div>',`<div class="plan-fill248"><label class="field">每月第<input type="number" class="input" id="leasePlanDay248" min="1" max="31" step="1" inputmode="numeric" aria-label="每月第幾日"> 日</label><button type="button" class="btn small" id="leasePlanFill248">填入各月給付日</button><small>只代填日期，請依實際付款日修正；月底不足時取該月最後一日。</small></div><div id="leasePlanEditorRows242"></div>`);
+ };
+ document.addEventListener('click',event=>{
+  if(!event.target.closest('#leasePlanFill248'))return;
+  const day=Number($('#leasePlanDay248').value);
+  if(!Number.isInteger(day)||day<1||day>31){toast('請輸入 1 至 31 日');$('#leasePlanDay248').focus();return;}
+  let n=0;
+  for(const entry of $$('#leasePlanEditorRows242 [data-plan-entry242]')){
+   const input=entry.querySelector('[data-plan-date242]'),value=inner.dayOfMonth(entry.dataset.planEntry242,day);
+   if(value&&input){input.value=value;input.dispatchEvent(new Event('input',{bubbles:true}));n++;}
+  }
+  toast(n?`已填入 ${n} 個月份的給付日，請確認後套用`:'沒有可填入的月份');
+ });
+
+ /* ---------- 2b. 自有租金核對: 選取 + 空白實付帶入應付 ---------- */
+ const ownedBefore=mountOwnedRent244;
+ mountOwnedRent244=function(draft){
+  const api=ownedBefore.apply(this,arguments);
+  let payments=draft?.leasePayments||[];
+  const reconcile=api.reconcile;
+  api.reconcile=function(rows){payments=rows||[];return reconcile.apply(this,arguments);};
+  const list=$('#rentRows244');if(!list||$('#ownedBatch248'))return api;
+  const bar=vatElement214('div','owned-batch248');bar.id='ownedBatch248';
+  bar.innerHTML=`<label><input type="checkbox" id="ownedAll248"> 全選月份</label><button type="button" class="btn small" id="ownedFill248" disabled>空白實付帶入應付</button><small id="ownedCount248" role="status"></small>`;
+  list.before(bar);
+  const rows=()=>[...list.querySelectorAll('.rent-row244')];
+  const decorate=()=>{for(const row of rows())if(!row.querySelector('.owned-pick248')){const label=vatElement214('label','owned-pick248');label.innerHTML='<input type="checkbox" aria-label="選取此月"> 選取';row.append(label);}sync();};
+  function sync(){
+   const boxes=rows().map(r=>r.querySelector('.owned-pick248 input')).filter(Boolean),n=boxes.filter(b=>b.checked).length,all=$('#ownedAll248');
+   all.disabled=!boxes.length;all.checked=!!boxes.length&&n===boxes.length;all.indeterminate=n>0&&n<boxes.length;
+   $('#ownedFill248').disabled=!n;$('#ownedCount248').textContent=n?'已選 '+n+' 月':'';
+  }
+  new MutationObserver(decorate).observe(list,{childList:true});
+  list.addEventListener('change',event=>{if(event.target.closest('.owned-pick248'))sync();});
+  $('#ownedAll248').onchange=event=>{for(const row of rows())row.querySelector('.owned-pick248 input').checked=event.target.checked;sync();};
+  $('#ownedFill248').onclick=()=>{
+   let filled=0,skipped=0;
+   for(const row of rows()){
+    if(!row.querySelector('.owned-pick248 input')?.checked)continue;
+    const month=row.querySelector('[type=month]').value,due=row.querySelector('.due244').value.trim(),paid=row.querySelector('.paid244');
+    let linked=null;
+    try{linked=ownedPaid245({month,due:null,paid:null},payments);}catch{}
+    if(paid.value.trim()||!due||linked!==null){skipped++;continue;}
+    paid.value=due;row.dispatchEvent(new Event('input',{bubbles:true}));filled++;
+   }
+   toast(`已帶入 ${filled} 月實付${skipped?`；${skipped} 月已有實付、已由給付核對或未填應付，未變更`:''}。儲存合約後生效`);
+  };
+  decorate();
+  return api;
+ };
+
+ /* ---------- 3. 事務所交辦 ---------- */
+ const stepsBefore=editSteps244;
+ editSteps244=function(row,m,name){
+  const result=stepsBefore.apply(this,arguments);
+  const steps=$('#steps244');
+  if(steps&&!$('#stepsBar248')){
+   const bar=vatElement214('div','bar244 steps-bar248');bar.id='stepsBar248';
+   bar.innerHTML='<button type="button" class="btn small" id="stepsAll248">全部勾選完成</button><button type="button" class="btn small ghost" id="stepsNone248">全部取消勾選</button>';
+   steps.before(bar);
+   const set=done=>{for(const box of $$('#steps244 .step244 > input[type=checkbox]'))box.checked=done;};
+   $('#stepsAll248').onclick=()=>set(true);$('#stepsNone248').onclick=()=>set(false);
+  }
+  return result;
+ };
+ function openOfficeTicks248(row){
+  const texts=inner.officeStepTexts(row);
+  if(!texts.length){toast('此交辦尚無步驟，請先用「批次更新進度」新增步驟');return;}
+  const clients=new Map(state.clients.map(c=>[c.id,c]));
+  const reset=guardedWorkspaceModal('批次勾選交辦步驟',`<strong>${esc(row.title)}</strong>
+   <div class="form-grid two"><label class="field">步驟<select id="officeTickText248" class="select">${texts.map(t=>`<option value="${esc(t.text)}">${esc(t.text)}（已完成 ${t.done} / ${t.members} 家）</option>`).join('')}</select></label>
+   <label class="field">勾選為<select id="officeTickDone248" class="select"><option value="1">已完成</option><option value="0">未完成</option></select></label></div>
+   <p class="small muted">只列出有此步驟的客戶，預設勾選狀態不同者；不變更交辦狀態，也不新增步驟。</p><div id="officeTickPicker248"></div>`,async()=>{
+   const result=inner.officeSteps(row,pickedIds244(),$('#officeTickText248').value,$('#officeTickDone248').value==='1');
+   if(!result.changed)throw Error('所選客戶的此步驟都已是此狀態，沒有需要更新的內容');
+   await writeOffice244(row,{...row,members:result.members});
+   toast(`已更新 ${result.changed} 位客戶的步驟${result.already?`；${result.already} 位原本已是此狀態`:''}`);
+  },'officeError244');
+  function drawPicker(){
+   const text=$('#officeTickText248').value,done=$('#officeTickDone248').value==='1';
+   const people=row.members.filter(m=>m.steps.some(s=>s.text===text)).map(m=>{
+    const c=clients.get(m.clientId),isDone=m.steps.filter(s=>s.text===text).every(s=>s.done);
+    return {id:m.clientId,name:`${c?.name||'已移除客戶'}（${isDone?'已完成':'未完成'}）`,code:c?.code||'',pick:isDone!==done};
+   });
+   $('#officeTickPicker248').innerHTML=clientPicker244(people,people.filter(p=>p.pick).map(p=>p.id));
+   wirePicker244();
+  }
+  $('#officeTickText248').onchange=drawPicker;$('#officeTickDone248').onchange=drawPicker;
+  drawPicker();reset();
+ }
+ window.openOfficeTicks248=openOfficeTicks248;
+ const officeBefore=renderOffice244;
+ renderOffice244=function(){
+  officeBefore.apply(this,arguments);
+  const anchor=$('#batchOffice246')||$('#editOffice244'),row=(state.officeRequests||[]).find(r=>r.id===officeView244.id);
+  if(!anchor||!row||$('#officeTicks248'))return;
+  const button=vatElement214('button','btn','批次勾選步驟');button.type='button';button.id='officeTicks248';
+  button.onclick=()=>openOfficeTicks248((state.officeRequests||[]).find(r=>r.id===officeView244.id)||row);anchor.after(button);
+ };
+
+ /* ---------- 4. 帳務文件表：全選 ---------- */
+ const docRowsBefore=accountingDocRows;
+ accountingDocRows=function(items,kind,originPcId=''){
+  const html=docRowsBefore.apply(this,arguments);
+  if(originPcId||!items?.length)return html;
+  // The first header cell (above the row boxes) gets the select-all box; disabled rows keep it disabled.
+  const locked=/class="acct-row-check"[^>]*\sdisabled/.test(html);
+  return html.replace(/<th([^>]*)style="width:38px"><\/th>/,(_,attrs)=>`<th${attrs}style="width:38px"><input type="checkbox" class="acct-all248" data-kind="${esc(kind)}" aria-label="全選${kind==='missing'?'欠缺文件':'待歸資料'}" ${locked?'disabled':''}></th>`);
+ };
+ document.addEventListener('change',event=>{
+  const table=event.target.closest('.accounting-doc-table');if(!table)return;
+  const all=table.querySelector('.acct-all248');if(!all)return;
+  const boxes=[...table.querySelectorAll('.acct-row-check:not([data-origin-pc])')];
+  // Each row box gets its own change event so the existing 已選 N 筆 / batch buttons update.
+  if(event.target===all)for(const box of boxes)if(!box.disabled&&box.checked!==all.checked){box.checked=all.checked;box.dispatchEvent(new Event('change',{bubbles:true}));}
+  const n=boxes.filter(b=>b.checked).length;all.checked=!!boxes.length&&n===boxes.length;all.indeterminate=n>0&&n<boxes.length;
+ });
 })();
 
 /* VAT 2.47 UI refresh: motion, focus and re-render smoothness. Presentation only:

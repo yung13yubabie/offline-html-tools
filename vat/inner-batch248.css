@@ -1,0 +1,39 @@
+/* inner-batch248-css-marker — VAT 2.48 inner-level batches: monthly rent ticks, plan date fill,
+   owned rent selection, office step ticks, accounting select-all. */
+@media screen {
+ .ticks248-modal [hidden]{display:none!important}
+ .ticks248-tools,.ticks248-shared,.plan-fill248,.owned-batch248{display:flex;flex-wrap:wrap;align-items:end;gap:8px 14px;margin:10px 0}
+ .ticks248-tools .field,.ticks248-shared .field{min-width:min(12rem,100%);margin:0}
+ .ticks248-tools .input[type=search]{flex:1 1 12rem;min-width:0}
+ .ticks248-section{margin-top:14px;border:1px solid var(--line);border-radius:10px;padding:10px 12px;min-width:0}
+ .ticks248-section h4{margin:0}
+ .ticks248-section h4 small{font-weight:400;color:var(--muted)}
+ .ticks248-section header p{margin:4px 0 0}
+ .ticks248-all,.owned-batch248 label,.owned-pick248{display:flex;align-items:center;gap:6px}
+ .ticks248-all{margin:8px 0}
+ :is(.ticks248-modal,.owned-batch248,.owned-pick248,.accounting-doc-table th) input[type=checkbox]{width:18px;height:18px;accent-color:var(--brand);flex-shrink:0}
+ .ticks248-table{max-height:min(40vh,380px);overflow:auto;border:1px solid var(--line);border-radius:8px}
+ .ticks248-row{display:grid;grid-template-columns:28px minmax(9rem,1.6fr) minmax(6rem,.8fr) minmax(8rem,1fr) minmax(8rem,1fr);gap:8px 12px;align-items:center;padding:8px 12px;border-bottom:1px solid var(--line);font-variant-numeric:tabular-nums;min-width:0;overflow-wrap:anywhere}
+ [data-ticks248="paid"] .ticks248-row{grid-template-columns:28px minmax(9rem,1.6fr) minmax(6rem,.8fr) minmax(8rem,1.2fr)}
+ [data-ticks248="owned"] .ticks248-row{grid-template-columns:28px minmax(9rem,1.6fr) minmax(6rem,.8fr) minmax(8rem,1fr)}
+ .ticks248-row:last-child{border-bottom:0}
+ .ticks248-row:has(.ticks248-choice:checked){background:var(--brand-soft)}
+ .ticks248-row>div{display:grid;gap:2px;min-width:0}
+ .ticks248-row small,.ticks248-name small{color:var(--muted)}
+ .ticks248-name{display:grid;gap:2px;min-width:0}
+ .ticks248-row .field{margin:0;min-width:0}
+ .ticks248-row .input{width:100%;min-width:0}
+ .ticks248-row .input[aria-invalid=true]{border-color:var(--red,#c62828)}
+ .ticks248-more{margin-top:12px}
+ .ticks248-more ul{margin:8px 0 0;padding-left:1.2em;display:grid;gap:4px}
+ .plan-fill248 .field{display:flex;align-items:center;gap:6px;margin:0}
+ .plan-fill248 .input{width:5.5rem}
+ .plan-fill248 small{flex:1 1 14rem;color:var(--muted)}
+ .owned-pick248{font-size:13px;color:var(--muted)}
+ .steps-bar248{justify-content:flex-start;margin-block:8px}
+ @media (max-width:720px){
+  .ticks248-row,[data-ticks248] .ticks248-row{grid-template-columns:28px 1fr}
+  .ticks248-row>:nth-child(n+3){grid-column:2 / -1}
+  .ticks248-row [data-label248]::before{content:attr(data-label248);display:block;font-size:.8em;color:var(--muted)}
+ }
+}
