@@ -1,3 +1,21 @@
+<section id="categoryPanel" class="panel" data-review-id="accounting-calculator-categoryPanel" data-review-name="類別加總">
+ <div class="workspace-heading"><div><h1>類別加總</h1><p>滯納金試算會隨金額與公式即時更新。空白金額以 0 計。</p></div></div>
+ <div class="cat-layout">
+  <div class="allocation-card19">
+   <div class="allocation-heading19"><h2>類別金額</h2><button id="clearAmounts">清空金額</button></div>
+   <p>同類別多筆金額請用空格或換行分隔，可貼上 Excel 單欄資料。</p>
+   <div id="amountList"></div>
+   <button id="addAmount">＋ 新增類別</button>
+  </div>
+  <div class="allocation-card19">
+   <div class="allocation-heading19"><h2>試算公式</h2><button id="addFormula">＋ 新增公式</button></div>
+   <p>整數代表類別代碼，小數代表固定值。乘以 2 請寫 ×2.0。支援括號、加減乘除。</p>
+   <div id="formulaList"></div>
+   <div class="cat-total">各組合計 <output aria-live="polite"></output></div>
+   <p>合計會計入每組結果，重複引用的金額也會重複計入。結果最多顯示 8 位小數。</p>
+  </div>
+ </div>
+</section>
 <section id="allocationPanel" class="panel" data-review-id="accounting-calculator-allocationPanel" data-review-name="跨年跨月金額分攤">
   <div class="workspace-heading">
     <div><h1>金額分攤</h1><p>依實際天數按年或按月分攤，起日與迄日都計入。</p></div>

@@ -21,6 +21,7 @@
    renderBookGrid(book,def);updateBookSummary(book,def);
   });
   updateAllSummaries();updateTaxTotals();
+  document.getElementById('nhClear').click();
   for(const id of ['salaryBracketInput','laborTotalInput','laborExactInput','healthTotalInput','healthExactInput'])document.getElementById(id).value='';
   renderBracketLookup();renderInsurance('labor');renderInsurance('health');
  });
