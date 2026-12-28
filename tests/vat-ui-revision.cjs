@@ -15,7 +15,7 @@ const ctx={state,$:s=>nodes[s.slice(1)],esc:x=>String(x??'').replaceAll('&','&am
 vm.createContext(ctx);
 vm.runInContext(source.slice(source.indexOf('function parkWorkSave211()'),source.indexOf('function renderWork(){')),ctx);
 vm.runInContext(source.slice(source.indexOf('function renderWorkPeriodSummary229('),source.indexOf('function renderWorkQuickFilters229(')),ctx);
-vm.runInContext(source.slice(source.indexOf('renderWorkDetail=function(){const pc=state.workDateRefresh229'),source.indexOf('\nfunction applyWorkFocusV24')),ctx);
+vm.runInContext(source.slice(source.indexOf('renderWorkDetail=function(){const pc=state.workDateRefresh229'),source.indexOf('\nvar applyWorkFocusV24;')),ctx);
 check(()=>{assert.equal((source.match(/id="saveWorkBtn"/g)||[]).length,1);assert(!source.match(/<div class="page-head">[^\n]*id="saveWorkBtn"/));assert(source.includes("$('#saveWorkBtn').onclick=saveWorkDraft"))});
 check(()=>{ctx.renderWorkPeriodSummary229(period);assert.match(summary.innerHTML,/最晚匯款 <strong>2026-03-10/);assert.match(summary.innerHTML,/最晚寄出 <strong>預約日前 3 天/);assert.match(summary.innerHTML,/第一則共用備註 ／ 第二則共用備註/)});
 check(()=>{ctx.renderWorkPeriodSummary229({...period,latestDispatchDate:'2026-03-05'});assert.match(summary.innerHTML,/最晚寄出 <strong>2026-03-05/)});

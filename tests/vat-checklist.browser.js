@@ -1,0 +1,93 @@
+'use strict';
+const assert = require('node:assert/strict');
+module.exports = async function checklist(p, h) {
+  const nav = (v) => p.click('.nav-btn[data-view="' + v + '"]'),
+    row = p.locator('.wrow[data-id="synthetic-a"]');
+  const save = async () => {
+    await p.click('#modalRoot [data-modal-value="1"]');
+    await p.waitForTimeout(170);
+  };
+  await nav('wh');
+  await p.fill('#wm', '2026-01');
+  await row.locator('[data-w=config]').click();
+  for (const k of ['salary', 'pension', 'bonus']) await p.check('.wform [value="' + k + '"]');
+  await save();
+  const salary = row.locator('[data-k="b薪資扣繳"]');
+  await salary.click();
+  await p.selectOption('#wstatus', '3');
+  await p.fill('#wamt', '2500');
+  await p.fill('#wdate', '2026-02-03');
+  await p.fill('#wnote', '合成內部備註');
+  await p.click('.wdup248 summary');
+  await p.check('.wdup248 [value="2026-02"]');
+  await p.check('.wdup248 [value="2026-03"]');
+  await p.check('#wcopyamt248');
+  await h.screenshot(p, 'copy-wh-248');
+  await save();
+  await p.click('[data-w=next]');
+  await salary.click();
+  assert.equal(await p.inputValue('#wamt'), '2500');
+  assert.equal(await p.inputValue('#wdate'), '');
+  assert.equal(await p.inputValue('#wnote'), '');
+  await p.click('#modalRoot [data-modal-value="0"]');
+  await row.locator('[data-k="d薪資表"]').click();
+  await p.selectOption('#wstatus', '1');
+  await p.click('.wdup248 summary');
+  await p.check('.wdup248 [value="2026-03"]');
+  await save();
+  await p.click('[data-w=template]');
+  await p.waitForSelector('#wnText248');
+  await p.fill('#wnText248', '{客戶} 請補 {月份} 的資料\n{缺件}');
+  await p.click('#wnSave248');
+  await p.waitForTimeout(230);
+  assert.match(await p.innerText('#wnPreview248'), /請補.*2 月/);
+  await p.selectOption('#wnMode248', 'year');
+  assert.match(await p.innerText('#wnPreview248'), /3 月.*薪資表/);
+  assert.doesNotMatch(await p.innerText('#wnPreview248'), /合成內部備註/);
+  await h.screenshot(p, 'notice-wh-248');
+  await nav('wh');
+  await p.evaluate(() =>
+    Object.defineProperty(navigator, 'clipboard', {
+      configurable: true,
+      value: { writeText: async (t) => (window.copied248 = t) },
+    }),
+  );
+  await row.locator('[data-w=copy]').click();
+  assert.match(await p.evaluate(() => window.copied248), /請補.*2 月/);
+  await p.click('[data-w=print]');
+  assert.equal(await p.inputValue('#pdfScope'), 'whMonth248');
+  await p.selectOption('#whPrintMissing248', 'missing');
+  if (!(await p.locator('#pdfAdvanced217').evaluate((e) => e.open))) await p.click('#pdfAdvanced217>summary');
+  await p.click('#pdfLayoutTab212');
+  const preview248 = await h.printCapture(p);
+  assert.match(preview248, /薪資表/);
+  assert.doesNotMatch(preview248, /勞退計算名冊/);
+  await nav('wh');
+  await row.locator('[data-w=client-year]').click();
+  await p.click('[data-w=batch]');
+  await p.click('#wcheckall248');
+  await h.screenshot(p, 'batch-wh-248');
+  assert.equal(await p.locator('.wbatch248 input:disabled:checked').count(), 3);
+  await save();
+  assert.equal(await p.locator('tr[data-k="b薪資扣繳"] .ws3').count(), 12);
+  await p.click('[data-w=scope][data-scope=document]');
+  await p.click('[data-w=batch]');
+  await p.locator('[data-toggle-row]').first().click();
+  await save();
+  await p.click('[data-w=scope][data-scope=bill]');
+  await p.click('[data-w=print]');
+  assert.equal(await p.inputValue('#pdfScope'), 'whYear248');
+  assert.equal(await p.inputValue('#pdfRecordClient232'), 'synthetic-a');
+  if (!(await p.locator('#pdfAdvanced217').evaluate((e) => e.open))) await p.click('#pdfAdvanced217>summary');
+  await p.click('#pdfLayoutTab212');
+  const annualPreview248 = await h.printCapture(p);
+  assert.match(annualPreview248, /7,500/);
+  await h.screenshot(p, 'print-wh-248');
+  await h.reload(p);
+  await nav('wh');
+  await p.fill('#wm', '2026-12');
+  assert.match(await salary.innerText(), /已繳/);
+  await nav('templates');
+  await p.click('[data-template-tab=wh248]');
+  assert.match(await p.inputValue('#wnText248'), /請補/);
+};

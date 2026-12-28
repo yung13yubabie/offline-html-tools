@@ -264,7 +264,7 @@ function mountIndividualLease238(baseline){
   const ids=new Set([...lists[part].querySelectorAll('[data-pay-select240]:checked')].map(b=>b.dataset.paySelect240));if(!ids.size)return;
   const key=docKey(part),actual=actualKey(part);
   const eligible=rows.filter(r=>ids.has(r.id)&& (action!=='check'||r[key]?.amount!=null));
-  if(action==='check'&&!eligible.length){toast('請先逐筆輸入已核實的單據歸屬金額');return;}
+  if(action==='check'&&!eligible.length){toast('請先逐筆輸入已核實的單據歸屬金額，或用「一張單據分配」');return;}
   const message={actual:'僅補入'+partName(part)+'的空白實扣金額，須已核實；不更動另一項、不標記已繳納。',check:'確認所選 '+eligible.length+' 筆已填單據金額的紀錄？未填者略過；不代表申報繳納完成。',missing:'將所選標記為缺單，保留曾輸入的金額。',clear:'清除此項所選單據資料？保留實際給付及實扣，另一項不變。'}[action];
   if(!window.confirm(message))return;
   const idSet=new Set(eligible.map(r=>r.id));
@@ -300,5 +300,8 @@ function mountIndividualLease238(baseline){
    const [y,m]=localDate().split('-').map(Number);
    return {start:localDate(new Date(y,m-1,1)),end:localDate(new Date(y,m,0))};
   },
-  snapshot:()=>JSON.stringify([rows,dirtyEditor()?snapshot():'',dirtyDoc()?docSnapshot():'',!planEditor.hidden?[...planEditor.querySelectorAll('input,select')].map(n=>n.value):'']),collect};
+  snapshot:()=>JSON.stringify([rows,dirtyEditor()?snapshot():'',dirtyDoc()?docSnapshot():'',!planEditor.hidden?[...planEditor.querySelectorAll('input,select')].map(n=>n.value):'']),collect,
+  // 2.48 one-slip allocation (withholding-alloc248.js) reads and replaces the in-memory rows; saved with the contract.
+  host248:{rows:()=>clone(rows),busy:()=>!editor.hidden||!docEditor.hidden||!planEditor.hidden,selected:part=>[...selected[part]],
+   apply(next){rows=leaseWithholding238.normalize(next);clearSelections();render();}}};
 }
