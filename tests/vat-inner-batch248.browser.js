@@ -90,10 +90,11 @@ async function insideContract(p,h){
  assert.deepEqual([await date('2026-01'),await date('2026-02'),await date('2026-04')],['2026-01-31','2026-02-28','2026-04-30']);
  p.once('dialog',d=>d.accept());await p.click('#leasePlanApply242');
  await p.locator('#leasePlanEditor242').waitFor({state:'hidden'});
- await p.click('#saveContract220');await p.locator('#modalRoot .modal').waitFor({state:'detached'});
+ await p.click('#saveContract220');await toast(p,'租約費用已儲存');
  const saved=(await readStore(p,'contracts')).find(r=>r.id==='tp');
  assert.equal(saved.leasePayments.length,12);assert(saved.leasePayments.some(r=>r.date==='2026-02-28'&&r.coverageMonths[0]==='2026-02'));
  // 自有租金核對: select all, only the blank 實付 row is filled.
+ await h.reload(p);
  await openManage(p,'tw','synthetic-b');
  await p.locator('#ownedBatch248').waitFor();
  assert(await p.locator('#ownedFill248').isDisabled());

@@ -14752,7 +14752,9 @@ if(typeof module!=='undefined'&&module.exports)module.exports={createInnerBatch2
     }
     return item;
    });
-   const people=items.filter(i=>i.kind==='individual').length,wide=items.filter(i=>i.kind==='paid'&&Number(view.paid.find(x=>x.record.id===i.contractId)?.months)>1).length;
+   const people=items.filter(i=>i.kind==='individual').length;
+   if(people&&(!date||date<leaseWithholding238.minDate)){$('#ticks248Date').focus();throw Error('請填寫 '+leaseWithholding238.minDate.slice(0,4)+' 年起的實際給付日');}
+   const wide=items.filter(i=>i.kind==='paid'&&Number(view.paid.find(x=>x.record.id===i.contractId)?.months)>1).length;
    const lines=[people&&`已核實這 ${people} 筆為各自獨立的實際給付？僅登錄給付，尚未核對所得稅或健保單據。`,wide&&`${wide} 筆租約的「租金已付至」會一併涵蓋之前未標記的月份。`].filter(Boolean);
    if(lines.length&&!window.confirm(lines.join('\n')))throw Error('已取消，尚未儲存');
    const saved=await contractsTx(({rows,clients,categories},at)=>inner.plan({rows,clients,categories,baselines,month:m,date,items,at,rates:leaseRates224(),today:localDate()}));
