@@ -92,7 +92,7 @@ const uiRefresh247=(()=>{
  try{if(typeof renderFeeSearch211==='function')renderFeeSearch211=wrapRender(renderFeeSearch211)}catch{}
 
  /* Chinese IME: don't re-render a list on every bopomofo keystroke; render once on commit. */
- const IME_SEARCH=new Set(['clientSearch','workSearch','calendarSearch','casesSearch219','contractSearch220','globalSearch','gpSearch214','bulkModuleSearch216','bulkBillingSearch246','bulkSearch215','acctSearch245','pickSearch244','officeFind244','txtClientSearch','variableSearch']);
+ const IME_SEARCH=new Set(['clientSearch','workSearch','calendarSearch','casesSearch219','contractSearch220','globalSearch','gpSearch214','bulkModuleSearch216','bulkBillingSearch246','bulkSearch215','acctSearch245','pickSearch244','officeFind244','txtClientSearch','variableSearch','wquery']);
  document.addEventListener('input',e=>{if(e.isComposing&&e.target&&IME_SEARCH.has(e.target.id))e.stopImmediatePropagation()},true);
  document.addEventListener('compositionend',e=>{const t=e.target;if(t&&IME_SEARCH.has(t.id))setTimeout(()=>{if(t.isConnected)t.dispatchEvent(new Event('input',{bubbles:true}))},0)},true);
 
